@@ -1153,7 +1153,37 @@ ${webMode?`REFERENCE PLAN IS REQUIRED: after auditing, read the final answer as 
             if(!answer)continue;
             const units=answerUnits(answer);
             if (!webMode && units.length > 10) { feedback='Rewrite as one coherent paragraph of at most ten short sentences, keeping the essential supported information.'; continue; }
-            const review=await candidate.run(signal,reviewPrompt,[{role:'user',content:JSON.stringify({question:contextualQuestion,units})}],webMode?6500:3000);
+            const reviewContent = [
+  {
+    type: 'text',
+    text: JSON.stringify({
+      question: contextualQuestion,
+      units,
+      attachmentTypes
+    })
+  },
+  ...(Array.isArray(latestUserMessage?.content)
+    ? latestUserMessage.content.filter(
+        part => part?.type === 'image_url'
+      )
+    : [])
+];
+
+const review = await candidate.run(
+  signal,
+  reviewPrompt + '\nInspect the attached images and all visible text before deciding whether the request is unrelated to Islam. Meaningful Islamic content anywhere in an image qualifies as relevant. Do not reject Islamic content merely because external evidence is unavailable.',
+  [{
+    role: 'user',
+    content: imageParts.length
+      ? reviewContent
+      : JSON.stringify({
+          question: contextualQuestion,
+          units,
+          attachmentTypes
+        })
+  }],
+  webMode ? 6500 : 3000
+);
             const audit=parseAudit(review.choices[0].message.content,units,records);
             if(!['islamic','app','mixed','unrelated'].includes(audit.scope))throw Error('Missing scope review');
            if (audit.scope === 'unrelated') {
