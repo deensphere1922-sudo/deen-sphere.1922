@@ -18859,13 +18859,23 @@ if (webSearchToggle) {
   };
 }
 if (fileInput) {
-  fileInput.onchange = () => {
+  fileInput.onchange = async () => {
     const files = Array.from(fileInput.files || []);
     fileInput.value = '';
-    prepareGuideFiles(files).catch(error => {
+
+    try {
+      await prepareGuideFiles(files);
+
+      const input = $('#guide-input');
+
+      if (input && pendingAttachments.length > 0) {
+        input.focus();
+      }
+
+    } catch (error) {
       console.error('Could not prepare Deen Guide attachments:', error);
       toast(error.message || 'Could not read the selected file.');
-    });
+    }
   };
 }
 
