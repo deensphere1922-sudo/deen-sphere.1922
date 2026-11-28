@@ -904,10 +904,12 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
   if (!await requireUser(req,res)) return;
 
-  const {
-    action, audio, mimeType, messages, systemPrompt = '',
-    research, hasAttachments
-  } = req.body || {};
+const {
+  action, audio, mimeType, messages, systemPrompt = '',
+  research, hasAttachments, attachmentTypes
+} = req.body || {};
+
+const rejectionReply = getIslamOnlyReply(attachmentTypes);
 
   // Voice transcription remains on Groq Whisper.
   if (action === 'transcribe') {
@@ -1112,7 +1114,12 @@ ${webMode?`REFERENCE PLAN IS REQUIRED: after auditing, read the final answer as 
             const raw=draft.choices[0].message.content.trim();
             if(raw===ISLAM_ONLY_REPLY){
               // Do not let lack of retrieved evidence be misclassified as an unrelated question.
-              if(!isIslamDefinition(question)&&!chapter)return {...draft,sources:[]};
+            if (!isIslamDefinition(question) && !chapter) {
+  return {
+    ...makeOpenAIResponse(rejectionReply),
+    sources: []
+  };
+}
               feedback='The latest question is a valid Islamic question; answer it from evidence, or state the specific limitation.';
               continue;
             }
@@ -1123,7 +1130,12 @@ ${webMode?`REFERENCE PLAN IS REQUIRED: after auditing, read the final answer as 
             const review=await candidate.run(signal,reviewPrompt,[{role:'user',content:JSON.stringify({question:contextualQuestion,units})}],webMode?6500:3000);
             const audit=parseAudit(review.choices[0].message.content,units,records);
             if(!['islamic','app','mixed','unrelated'].includes(audit.scope))throw Error('Missing scope review');
-            if(audit.scope==='unrelated')return {...makeOpenAIResponse(ISLAM_ONLY_REPLY),sources:[]};
+           if (audit.scope === 'unrelated') {
+  return {
+    ...makeOpenAIResponse(rejectionReply),
+    sources: []
+  };
+}
             const full=reviewedResult(answer,units,audit,records,contextualQuestion,webMode,chapter,false,directEvidence.quran);
             if(full && (!webMode || audit.scope==='app' || full.sources.length))return full;
             const partial=reviewedResult(answer,units,audit,records,contextualQuestion,webMode,chapter,true,directEvidence.quran);
