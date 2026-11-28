@@ -18425,6 +18425,10 @@ const activeGuideStages = [
 ];
 
 activeGuideStages[0] = firstStage;
+
+if (hasImage || hasPdf) {
+  activeGuideStages.fill(firstStage);
+}
               if (guideWebSearchEnabled && text.length < 2) {
                 toast('Type a question of at least 2 characters to search the web.');
                 return;
@@ -18485,10 +18489,10 @@ activeGuideStages[0] = firstStage;
               let activeStageIndex = 0;
               showThinking(activeGuideStages[0]);
               const normalStageTimer = !wantsResearch
-                ? window.setTimeout(() => {
-                    if (requestVersion === guideRequestVersion && S.guideThinking) showGuideStage(guideNormalStages, 1);
-                  }, 650)
-                : null;
+  ? window.setTimeout(() => {
+      if (requestVersion === guideRequestVersion && S.guideThinking) showGuideStage(activeGuideStages, 1);
+    }, 650)
+  : null;
               if (requestVersion !== guideRequestVersion) return;
 
               try {
