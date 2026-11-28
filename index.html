@@ -237,6 +237,49 @@ textarea,
   user-select: text;
 }
 
+              /* ==================== DEEN GUIDE IMAGE PREVIEW ==================== */
+
+.guide-message-attachments img {
+  cursor: zoom-in;
+}
+
+.guide-image-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(10, 10, 10, 0.25);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: guideImageFadeIn .2s ease;
+}
+
+.guide-image-preview {
+  position: relative;
+  max-width: 100%;
+  max-height: 90vh;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .6);
+}
+
+.guide-image-preview img {
+  display: block;
+  max-width: min(900px, calc(100vw - 32px));
+  max-height: 90vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+@keyframes guideImageFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
         
 /* DEENSPHERE — IPHONE PWA MOBILE TAP FIX */
 
@@ -20506,6 +20549,54 @@ transform: translateX(-50%);
   });
 })();
 </script>
+      <script>
+document.addEventListener('click', function (event) {
+  const image = event.target.closest(
+    '.guide-message-attachments img'
+  );
 
+  if (!image) return;
+
+  if (document.getElementById('guide-image-overlay')) return;
+
+  const overlay = document.createElement('div');
+  overlay.id = 'guide-image-overlay';
+  overlay.className = 'guide-image-overlay';
+
+  const preview = document.createElement('div');
+  preview.className = 'guide-image-preview';
+
+  const fullImage = document.createElement('img');
+  fullImage.src = image.src;
+  fullImage.alt = image.alt || 'Image preview';
+
+  const closeButton = document.createElement('button');
+  closeButton.className = 'yt-close';
+  closeButton.type = 'button';
+  closeButton.setAttribute('aria-label', 'Close image');
+
+  closeButton.innerHTML = `
+    <svg width="20" height="20" viewBox="0 0 24 24"
+      fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round">
+      <path d="M18 6L6 18M6 6l12 12"/>
+    </svg>
+  `;
+
+  const previousOverflow = document.body.style.overflow;
+  document.body.style.overflow = 'hidden';
+
+  closeButton.addEventListener('click', function () {
+    overlay.remove();
+    document.body.style.overflow = previousOverflow;
+  });
+
+  preview.appendChild(fullImage);
+  preview.appendChild(closeButton);
+  overlay.appendChild(preview);
+  document.body.appendChild(overlay);
+  closeButton.focus();
+});
+</script>
       </body>
       </html>
