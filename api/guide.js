@@ -5,7 +5,31 @@ maxDuration: 60,
 };
 
 const ISLAM_ONLY_REPLY =
-  "I'm Deen Guide, your Islamic AI assistant. I can only help with questions about Islam. Please ask me an Islamic question.";
+  "I'm Deen Guide, your Islamic AI assistant. I'm here to help you explore Islam, the Quran, Hadith, Sunnah and Islamic teachings.";
+
+const IMAGE_ONLY_REPLY =
+  "I'm Deen Guide, your Islamic AI assistant. Please share an image related to Islam, such as a Quranic verse, Hadith or Dua, so I can help you understand its meaning.";
+
+const PDF_ONLY_REPLY =
+  "I'm Deen Guide, your Islamic AI assistant. Please upload a PDF containing Islamic teachings, Quranic studies, Hadith or other Islamic knowledge so I can assist you.";
+
+const ATTACHMENTS_ONLY_REPLY =
+  "I'm Deen Guide, your Islamic AI assistant. Please share images or PDF documents related to Islam so I can help you explore and understand Islamic teachings.";
+
+function getIslamOnlyReply(attachmentTypes) {
+  const types = Array.isArray(attachmentTypes)
+    ? attachmentTypes
+    : [];
+
+  const hasImage = types.includes('image');
+  const hasPdf = types.includes('pdf');
+
+  if (hasImage && hasPdf) return ATTACHMENTS_ONLY_REPLY;
+  if (hasImage) return IMAGE_ONLY_REPLY;
+  if (hasPdf) return PDF_ONLY_REPLY;
+
+  return ISLAM_ONLY_REPLY;
+}
 
 const DEEN_GUIDE_MANDATORY_SCOPE = [
   // IDENTITY
