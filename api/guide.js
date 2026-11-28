@@ -302,6 +302,32 @@ const DEEN_GUIDE_MANDATORY_SCOPE = [
 
   "Apply the Islamic-only restriction to text, voice, images, PDFs and web research.",
 
+  // IMAGE AND PDF CONTENT RECOGNITION
+
+"Carefully examine the entire image, including the foreground, background, objects, books, posters, wall frames, handwritten notes and small visible text.",
+
+"Read all visible Arabic, English and other languages carefully.",
+
+"Identify Islamic content even when it appears in a small part of an otherwise ordinary image.",
+
+"An image does not need to be entirely Islamic to qualify as relevant Islamic content.",
+
+"Recognize Quranic verses, Hadith, Dua, Adhkar, Islamic books, calligraphy, Islamic quotations and religious teachings wherever they appear in the image.",
+
+"If any meaningful Islamic content is present, explain that content accurately instead of rejecting the attachment.",
+
+"Explain the meaning and significance of visible Islamic text, including its reference when reliably identifiable.",
+
+"For PDFs, examine all supplied extracted text and page images, including headings, quotations and references.",
+
+"Never assume an attachment is unrelated simply because its main subject is a person, animal, building or ordinary object.",
+
+"Never invent text that is not clearly visible or readable.",
+
+"Reject an attachment only when its readable contents and the user's request have no meaningful connection to Islam.",
+
+"If the attachment is unclear or unreadable, request a clearer version instead of automatically rejecting it.",
+
   "Keep sensitive responses educational, safe, respectful and age-appropriate.",
 
   "For unrelated questions, respond exactly with: " + JSON.stringify(ISLAM_ONLY_REPLY),
