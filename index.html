@@ -237,6 +237,23 @@ textarea,
   user-select: text;
 }
 
+              /* Allow text selection only inside Deen Guide messages */
+#guide-thread > .guide-user-message > div:first-child,
+#guide-thread > div:not(.guide-user-message):not(.empty),
+#guide-input {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* Prevent selection of attachments and buttons */
+#guide-thread .guide-message-attachments,
+#guide-thread .guide-message-attachments *,
+#guide-thread button,
+#guide-thread img {
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
+
               /* ==================== DEEN GUIDE IMAGE PREVIEW ==================== */
 
 .guide-message-attachments img {
