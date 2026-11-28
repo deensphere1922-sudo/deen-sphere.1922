@@ -18547,7 +18547,8 @@ if (hasImage || hasPdf) {
                     messages: history,
                     question: text,
                      research: wantsResearch,
-                    hasAttachments: attachments.length > 0
+                   hasAttachments: attachments.length > 0,
+attachmentTypes: attachments.map(attachment => attachment.kind)
                   },
                   controller.signal
                 );
