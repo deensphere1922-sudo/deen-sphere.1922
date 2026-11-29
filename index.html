@@ -18786,685 +18786,127 @@ if (attachButton && plusMenu) {
 // Custom local attachment browser. No file contents are read until selected.
 const openGuideFilePicker = () => {
   if (guideWebSearchEnabled || !fileInput) return;
-
   const host = $('#deen-guide-screen');
   if (!host) return;
-
-  if (host.querySelector('#guide-local-picker')) return;
-
+  const old = host.querySelector('#guide-local-picker');
+  if (old) { old.remove(); }
   const dialog = document.createElement('dialog');
   dialog.id = 'guide-local-picker';
-
-  dialog.style.cssText = `
-    position:fixed;
-    inset:0;
-    margin:auto;
-    width:min(580px,calc(100% - 32px));
-    max-height:85dvh;
-    padding:0;
-    border:1px solid var(--border);
-    border-radius:20px;
-    background:var(--card);
-    color:var(--tx);
-    box-shadow:0 24px 80px #0008;
-    overflow:auto;
-  `;
-
+  dialog.setAttribute('aria-labelledby', 'guide-local-picker-title');
+  dialog.style.cssText = 'position:fixed;inset:0;margin:auto;width:min(480px,calc(100% - 32px));max-height:85dvh;padding:18px;border:1px solid var(--border);border-radius:18px;background:var(--card);color:var(--tx);overflow:auto;box-shadow:0 20px 65px #0006;';
   dialog.innerHTML = `
-    <style>
-      #guide-local-picker::backdrop {
-        background:rgba(0,0,0,.35);
-        backdrop-filter:blur(6px);
-      }
-
-      #guide-local-picker .picker-row {
-        display:flex;
-        align-items:center;
-        gap:12px;
-        padding:12px;
-        border:1px solid var(--border);
-        border-radius:12px;
-        background:var(--card-el);
-        cursor:pointer;
-        width:100%;
-        text-align:left;
-      }
-
-      #guide-local-picker .picker-row.selected {
-        border-color:var(--green-l);
-        background:var(--green-dim);
-      }
-
-      #guide-local-picker button:disabled {
-        opacity:.45;
-        cursor:not-allowed;
-      }
-
-      #guide-local-picker .picker-filter {
-        padding:8px 14px;
-        border-radius:8px;
-        font-size:12px;
-        color:var(--tx2);
-      }
-
-      #guide-local-picker .picker-filter.active {
-        background:var(--green-dim);
-        color:var(--green-l);
-      }
-    </style>
-
-    <div style="padding:22px;">
-
-      <div style="
-        display:flex;
-        justify-content:space-between;
-        align-items:center;
-        margin-bottom:20px;
-      ">
-        <div>
-          <h2 style="font-size:19px;font-weight:700;">
-            Attach files
-          </h2>
-
-          <p style="
-            font-size:12px;
-            color:var(--tx3);
-            margin-top:5px;
-          ">
-            Choose images or PDF documents
-          </p>
-        </div>
-
-        <button type="button" data-picker-close
-          aria-label="Close"
-          style="
-            width:32px;
-            height:32px;
-            border-radius:50%;
-            background:var(--card-el);
-            font-size:22px;
-          ">×</button>
-      </div>
-
-      <div style="
-        display:flex;
-        gap:8px;
-        margin-bottom:12px;
-      ">
-        <select data-picker-location
-          aria-label="File location"
-          style="flex:1;min-width:0;">
-          <option value="downloads">Downloads</option>
-          <option value="desktop">Desktop</option>
-          <option value="documents">Documents</option>
-        </select>
-
-        <button type="button"
-          class="btn btn-ghost"
-          data-picker-folder>
-          Choose folder
-        </button>
-
-        <button type="button"
-          class="btn btn-ghost"
-          data-picker-refresh
-          title="Refresh files">
-          ↻
-        </button>
-      </div>
-
-      <input
-        type="search"
-        data-picker-search
-        placeholder="Search your files..."
-        style="margin-bottom:12px;"
-      >
-
-      <div style="
-        display:flex;
-        gap:5px;
-        margin-bottom:16px;
-        background:var(--card-el);
-        padding:5px;
-        border-radius:10px;
-      ">
-        <button type="button"
-          class="picker-filter active"
-          data-filter="all">
-          All files
-        </button>
-
-        <button type="button"
-          class="picker-filter"
-          data-filter="image">
-          Images
-        </button>
-
-        <button type="button"
-          class="picker-filter"
-          data-filter="pdf">
-          PDFs
-        </button>
-      </div>
-
-      <div data-picker-status
-        role="status"
-        style="
-          font-size:12px;
-          color:var(--tx3);
-          margin-bottom:10px;
-        ">
-      </div>
-
-      <div data-picker-list style="
-        min-height:180px;
-        max-height:35dvh;
-        overflow-y:auto;
-        display:flex;
-        flex-direction:column;
-        gap:8px;
-        padding-right:3px;
-      "></div>
-
-      <div style="
-        margin-top:18px;
-        padding-top:16px;
-        border-top:1px solid var(--border);
-        display:flex;
-        align-items:center;
-        justify-content:space-between;
-        gap:12px;
-      ">
-
-        <div>
-          <div data-picker-count style="
-            font-size:14px;
-            font-weight:600;
-          ">
-            0 selected
-          </div>
-
-          <div style="
-            font-size:11px;
-            color:var(--tx3);
-            margin-top:4px;
-          ">
-            Images and PDFs only
-          </div>
-        </div>
-
-        <button type="button"
-          class="btn btn-primary"
-          data-picker-attach disabled>
-          Attach files
-        </button>
-
-      </div>
-
-      <button type="button"
-        class="btn-text"
-        data-picker-browse
-        style="
-          display:block;
-          margin:14px auto 0;
-          font-size:12px;
-          color:var(--tx3);
-        ">
-        Browse files from another location
-      </button>
-
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;">
+      <h2 id="guide-local-picker-title" style="font-size:17px;margin:0;">Attach image or PDF</h2>
+      <button type="button" data-picker-close aria-label="Close" style="font-size:24px;padding:4px 8px;">×</button>
     </div>
-  `;
-
+    <p style="font-size:12px;color:var(--tx2);line-height:1.5;margin-bottom:12px;">Choose a folder to list its PDFs and images. Files stay on your device until you attach and send them.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+      <button type="button" class="btn btn-ghost" data-picker-folder>Choose folder</button>
+      <button type="button" class="btn btn-ghost" data-picker-refresh>Refresh</button>
+      <button type="button" class="btn btn-ghost" data-picker-browse>Browse files</button>
+    </div>
+    <p data-picker-status role="status" aria-live="polite" style="font-size:12px;color:var(--tx2);margin-bottom:10px;"></p>
+    <div data-picker-list style="max-height:42dvh;overflow:auto;display:grid;gap:6px;"></div>
+    <button type="button" class="btn btn-primary" data-picker-attach style="width:100%;justify-content:center;margin-top:14px;" disabled>Attach selected files (0)</button>
+    <p style="font-size:11px;color:var(--tx3);margin-top:8px;">PDF, PNG, JPG, JPEG, WEBP · up to 12 MB each</p>`;
   host.appendChild(dialog);
-
   const q = selector => dialog.querySelector(selector);
-
   const status = q('[data-picker-status]');
   const list = q('[data-picker-list]');
-  const count = q('[data-picker-count]');
   const attach = q('[data-picker-attach]');
   const choose = q('[data-picker-folder]');
   const refresh = q('[data-picker-refresh]');
-  const location = q('[data-picker-location]');
-  const search = q('[data-picker-search]');
-
-  const supported =
-    typeof window.showDirectoryPicker === 'function';
-
-  window.__deenGuideFolderHandles =
-    window.__deenGuideFolderHandles || {};
-
-  const handles = window.__deenGuideFolderHandles;
-
   const selected = new Map();
-  const previewURLs = [];
-
-  let entries = [];
-  let filter = 'all';
-  let busy = false;
+  const supported = typeof window.showDirectoryPicker === 'function';
+  let handle = window.__deenGuideFolderHandle || null;
   let generation = 0;
-
-  const capacity = () =>
-    Math.max(0, 3 - pendingAttachments.length);
-
+  let busy = false;
+  const capacity = () => Math.max(0, 3 - pendingAttachments.length);
   const update = () => {
-    count.textContent = `${selected.size} selected`;
-
-    count.style.color = selected.size
-      ? 'var(--green-l)'
-      : 'var(--tx)';
-
-    attach.disabled =
-      busy ||
-      !selected.size ||
-      selected.size > capacity();
-
+    attach.textContent = `Attach selected files (${selected.size})`;
+    attach.disabled = busy || !selected.size || selected.size > capacity();
     choose.disabled = busy || !supported;
-
-    refresh.disabled =
-      busy || !handles[location.value];
-
-    location.disabled = busy;
+    refresh.disabled = busy || !supported || !handle;
   };
-
-  const clearPreviews = () => {
-    previewURLs.forEach(url =>
-      URL.revokeObjectURL(url)
-    );
-
-    previewURLs.length = 0;
-  };
-
-  const close = () => {
-    generation++;
-    clearPreviews();
-
-    if (dialog.open) dialog.close();
-    dialog.remove();
-
-    if (attachButton?.isConnected) {
-      attachButton.focus();
-    }
-  };
-
-  // Prevent Escape from closing the popup.
-  dialog.addEventListener('cancel', event => {
-    event.preventDefault();
-  });
-
-  // Only X or successful attachment closes it.
+  const close = () => { if (dialog.open) dialog.close(); else dialog.remove(); };
+  dialog.addEventListener('close', () => { generation++; dialog.remove(); if (attachButton?.isConnected) attachButton.focus(); }, {once:true});
   q('[data-picker-close]').onclick = close;
-
-  const renderFiles = () => {
-    clearPreviews();
-    list.replaceChildren();
-
-    const term = search.value.trim().toLowerCase();
-
-    const visibleFiles = entries.filter(item => {
-      const typeMatches =
-        filter === 'all' || item.type === filter;
-
-      return typeMatches &&
-        item.file.name.toLowerCase().includes(term);
-    });
-
-    if (!visibleFiles.length) {
-      const empty = document.createElement('div');
-
-      empty.style.cssText = `
-        padding:40px 15px;
-        text-align:center;
-        font-size:13px;
-        color:var(--tx3);
-      `;
-
-      empty.textContent = 'No matching files found.';
-      list.appendChild(empty);
-      update();
-      return;
-    }
-
-    for (const item of visibleFiles) {
-
-      const row = document.createElement('button');
-
-      row.type = 'button';
-
-      row.className =
-        'picker-row' +
-        (selected.has(item.key) ? ' selected' : '');
-
-      row.setAttribute(
-        'aria-pressed',
-        String(selected.has(item.key))
-      );
-
-      const preview = document.createElement('div');
-
-      preview.style.cssText = `
-        width:48px;
-        height:48px;
-        flex-shrink:0;
-        display:flex;
-        align-items:center;
-        justify-content:center;
-        border-radius:9px;
-        background:var(--bg);
-        overflow:hidden;
-      `;
-
-      if (item.type === 'image') {
-        const image = document.createElement('img');
-
-        const url = URL.createObjectURL(item.file);
-        previewURLs.push(url);
-
-        image.src = url;
-        image.alt = '';
-        image.loading = 'lazy';
-
-        image.style.cssText = `
-          width:100%;
-          height:100%;
-          object-fit:cover;
-        `;
-
-        preview.appendChild(image);
-
-      } else {
-        preview.textContent = 'PDF';
-
-        preview.style.color = '#EF7777';
-        preview.style.fontSize = '12px';
-        preview.style.fontWeight = '700';
-      }
-
-      const info = document.createElement('div');
-
-      info.style.cssText =
-        'flex:1;min-width:0;';
-
-      const name = document.createElement('div');
-
-      name.textContent = item.file.name;
-
-      name.style.cssText = `
-        font-size:13px;
-        font-weight:600;
-        overflow:hidden;
-        text-overflow:ellipsis;
-        white-space:nowrap;
-      `;
-
-      const details = document.createElement('div');
-
-      const size = item.file.size < 1048576
-        ? `${Math.max(1,Math.round(item.file.size / 1024))} KB`
-        : `${(item.file.size / 1048576).toFixed(1)} MB`;
-
-      details.textContent =
-        `${item.type === 'pdf' ? 'PDF document' : 'Image'} · ${size}`;
-
-      details.style.cssText = `
-        font-size:11px;
-        color:var(--tx3);
-        margin-top:5px;
-      `;
-
-      const check = document.createElement('span');
-
-      check.style.cssText = `
-        width:20px;
-        height:20px;
-        flex-shrink:0;
-        border:1px solid var(--tx3);
-        border-radius:50%;
-        display:flex;
-        align-items:center;
-        justify-content:center;
-        font-size:12px;
-      `;
-
-      if (selected.has(item.key)) {
-        check.textContent = '✓';
-        check.style.background = 'var(--green)';
-        check.style.color = '#fff';
-        check.style.borderColor = 'var(--green)';
-      }
-
-      row.onclick = () => {
-        if (busy) return;
-
-        if (selected.has(item.key)) {
-          selected.delete(item.key);
-
-        } else {
-          if (selected.size >= capacity()) {
-            toast('Attach up to 3 files per message.');
-            return;
-          }
-
-          selected.set(item.key, item);
-        }
-
-        renderFiles();
-        update();
-      };
-
-      info.append(name, details);
-      row.append(preview, info, check);
-      list.appendChild(row);
-    }
-
-    update();
-  };
-
-  const loadFiles = async () => {
+  q('[data-picker-browse]').onclick = () => { close(); if (!guideWebSearchEnabled) fileInput.click(); };
+  const load = async () => {
     const current = ++generation;
-    const place = location.value;
-    const handle = handles[place];
-
-    entries = [];
-    clearPreviews();
-    list.replaceChildren();
-
-    if (!handle) {
-      status.textContent =
-        'Choose a folder to view its images and PDFs.';
-
-      update();
-      return;
-    }
-
-    busy = true;
-    update();
-
-    status.textContent = 'Loading files...';
-
+    selected.clear(); list.replaceChildren(); busy = true; update();
+    status.textContent = 'Reading folder…';
     try {
-      const permission =
-        await handle.queryPermission({mode:'read'});
-
-      if (permission !== 'granted') {
-        status.textContent =
-          'Choose the folder again to allow access.';
-        return;
+      if (!handle) return;
+      if (await handle.queryPermission({mode:'read'}) !== 'granted') {
+        status.textContent = 'Choose the folder again to allow access.'; return;
       }
-
-      const result = [];
-
+      const entries = [];
       for await (const entry of handle.values()) {
-
-        if (current !== generation ||
-            !dialog.isConnected) return;
-
-        if (entry.kind !== 'file') continue;
-
-        if (!/\.(pdf|png|jpe?g|webp)$/i.test(entry.name)) {
-          continue;
-        }
-
-        try {
-          const file = await entry.getFile();
-
-          if (file.size > 12 * 1024 * 1024) {
-            continue;
-          }
-
-          result.push({
-            file,
-            key: `${place}:${file.name}`,
-            type: /\.pdf$/i.test(file.name)
-              ? 'pdf'
-              : 'image'
-          });
-
-        } catch (error) {
-          console.warn('File unavailable:', error);
-        }
+        if (entry.kind === 'file' && /\.(pdf|png|jpe?g|webp)$/i.test(entry.name)) entries.push(entry);
       }
-
-      if (current !== generation ||
-          !dialog.isConnected) return;
-
-      result.sort(
-        (a,b) => b.file.lastModified - a.file.lastModified
-      );
-
-      entries = result;
-
-      status.textContent =
-        `${handle.name} · ${entries.length} supported files`;
-
-      renderFiles();
-
+      if (current !== generation || !dialog.isConnected) return;
+      entries.sort((a,b) => a.name.localeCompare(b.name, undefined, {numeric:true}));
+      status.textContent = `${handle.name} · ${entries.length} supported file${entries.length === 1 ? '' : 's'}`;
+      for (const entry of entries) {
+        const row = document.createElement('label');
+        row.style.cssText = 'display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--card-el);cursor:pointer;';
+        const check = document.createElement('input');
+        check.type = 'checkbox'; check.style.cssText = 'width:18px;height:18px;flex:none;accent-color:var(--green-l);';
+        const kind = document.createElement('span');
+        kind.textContent = /\.pdf$/i.test(entry.name) ? 'PDF' : 'IMG';
+        kind.style.cssText = 'font-size:11px;font-weight:700;color:var(--green-l);flex:none;';
+        const name = document.createElement('span'); name.textContent = entry.name;
+        name.style.cssText = 'font-size:13px;overflow-wrap:anywhere;min-width:0;';
+        check.onchange = () => {
+          if (check.checked && selected.size >= capacity()) { check.checked = false; toast('Attach up to 3 files per message.'); return; }
+          if (check.checked) selected.set(entry.name, entry); else selected.delete(entry.name);
+          update();
+        };
+        row.append(check,kind,name); list.appendChild(row);
+      }
+      if (!entries.length) status.textContent += ' · No PDFs or images found.';
     } catch (error) {
-      status.textContent =
-        'Unable to access folder. Choose another folder.';
-
-    } finally {
-      if (current === generation) {
-        busy = false;
-        update();
-      }
-    }
+      if (current === generation) status.textContent = 'Could not read this folder. Choose another folder or Browse files.';
+      console.warn('Guide folder read:', error);
+    } finally { if (current === generation) { busy = false; update(); } }
   };
-
   choose.onclick = async () => {
     if (!supported || busy) return;
-
-    busy = true;
-    update();
-
-    const place = location.value;
-
+    busy = true; update();
     try {
-      const handle = await window.showDirectoryPicker({
-        mode:'read',
-        startIn:place
-      });
-
+      const next = await window.showDirectoryPicker({mode:'read', startIn:'downloads'});
       if (!dialog.isConnected) return;
-
-      handles[place] = handle;
-
-      selected.clear();
-
-      await loadFiles();
-
+      handle = next; window.__deenGuideFolderHandle = next;
+      await load();
     } catch (error) {
-      if (error.name !== 'AbortError') {
-        status.textContent =
-          'Folder access unavailable. Use Browse files.';
-      }
-
-    } finally {
-      busy = false;
-      update();
-    }
+      if (error.name !== 'AbortError' && dialog.isConnected) status.textContent = 'Folder access unavailable. Try another folder or Browse files.';
+    } finally { busy = false; update(); }
   };
-
-  location.onchange = loadFiles;
-  refresh.onclick = loadFiles;
-  search.oninput = renderFiles;
-
-  dialog.querySelectorAll('[data-filter]')
-    .forEach(button => {
-
-      button.onclick = () => {
-        filter = button.dataset.filter;
-
-        dialog.querySelectorAll('[data-filter]')
-          .forEach(b => b.classList.remove('active'));
-
-        button.classList.add('active');
-
-        renderFiles();
-      };
-    });
-
+  refresh.onclick = () => { if (!busy) load(); };
   attach.onclick = async () => {
-
-    if (busy ||
-        guideWebSearchEnabled ||
-        !selected.size ||
-        selected.size > capacity()) return;
-
-    const files = Array.from(
-      selected.values(),
-      item => item.file
-    );
-
-    busy = true;
-    update();
-
+    if (busy || guideWebSearchEnabled || !selected.size || selected.size > capacity()) return;
+    busy = true; update();
     try {
-      await prepareGuideFiles(files);
-      close();
-
-    } catch (error) {
-      status.textContent =
-        error.message || 'Unable to attach files.';
-
-      busy = false;
-      update();
-    }
+      const files = [];
+      for (const entry of selected.values()) files.push(await entry.getFile());
+      if (!dialog.isConnected || guideWebSearchEnabled) return;
+      close(); await prepareGuideFiles(files);
+    } catch (error) { if (dialog.isConnected) status.textContent = 'A selected file could not be opened. Refresh and try again.'; else toast('Could not attach selected files.'); }
+    finally { busy = false; update(); }
   };
-
-  // Native file picker fallback.
-  q('[data-picker-browse]').onclick = () => {
-    close();
-
-    if (!guideWebSearchEnabled) {
-      fileInput.click();
-    }
-  };
-
-  if (typeof dialog.showModal !== 'function') {
-    dialog.remove();
-    fileInput.click();
-    return;
-  }
-
+  if (typeof dialog.showModal !== 'function') { dialog.remove(); fileInput.click(); return; }
   dialog.showModal();
-
-  if (!supported) {
-    status.textContent =
-      'Folder access is unavailable on this browser. Use Browse files.';
-  } else {
-    loadFiles();
-  }
-
+  if (!supported) status.textContent = 'Folder access is not supported on this browser. Use Browse files.';
+  else if (handle) load();
+  else status.textContent = 'Choose Downloads or another folder to see available files.';
   update();
 };
 if (menuAttachButton && fileInput) {
   menuAttachButton.onclick = () => {
     if (guideWebSearchEnabled) return;
-
     closeGuidePlusMenu();
-    openGuideFilePicker();
+   fileInput.click();
   };
 }
 if (webSearchToggle) {
