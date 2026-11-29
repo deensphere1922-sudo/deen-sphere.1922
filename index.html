@@ -19980,32 +19980,38 @@ _notificationAdhanAudio.preload = 'auto';
 
 let _adhanUnlocked = false;
 let _adhanUnlockPending = false;
+let _adhanPlaybackSession = 0;
 
 document.addEventListener('click', function unlockAdhan() {
   if (_adhanUnlocked || _adhanUnlockPending) return;
   if (document.getElementById('in-app-banner')) return;
+  if (_adhanPlaybackSession !== 0) return;
+
+  const audio = _notificationAdhanAudio;
+  const session = _adhanPlaybackSession;
 
   _adhanUnlockPending = true;
-  _notificationAdhanAudio.muted = true;
+  audio.muted = true;
 
-  _notificationAdhanAudio.play().then(() => {
-    if (!document.getElementById('in-app-banner')) {
-      _notificationAdhanAudio.pause();
-      _notificationAdhanAudio.currentTime = 0;
-    }
+  audio.play().then(() => {
+    if (session !== _adhanPlaybackSession) return;
 
-    _notificationAdhanAudio.muted = false;
+    audio.pause();
+    audio.currentTime = 0;
+
     _adhanUnlocked = true;
 
     document.removeEventListener('click', unlockAdhan, true);
+
   }).catch(err => {
-    _notificationAdhanAudio.muted = false;
+    if (session !== _adhanPlaybackSession) return;
+
     console.warn('Audio activation failed:', err);
+
   }).finally(() => {
     _adhanUnlockPending = false;
   });
 }, true);
-
       // function _stopNotificationAdhan() {
       //   if (_notificationAdhanAudio) {
       //     try { _notificationAdhanAudio.pause(); } catch (e) {}
@@ -20021,36 +20027,45 @@ document.addEventListener('click', function unlockAdhan() {
       // }
 
 
-      function _stopNotificationAdhan() {
-        if (_notificationAdhanAudio) {
-          const audio = _notificationAdhanAudio;
+   function _stopNotificationAdhan() {
+  _adhanPlaybackSession++;
 
-         audio.onended = null;
-audio.onpause = null;
-audio.onerror = null;
+  if (_notificationAdhanAudio) {
+    const audio = _notificationAdhanAudio;
 
-          try {
-            audio.pause();
-            audio.currentTime = 0;
-          } catch (e) {
-            console.warn('Could not fully reset Adhan audio:', e);
-          }
-        }
+    audio.onended = null;
+    audio.onpause = null;
+    audio.onerror = null;
+    audio.onplaying = null;
 
-        if (window._activeAdhanKey) {
-          window._activeAdhanKey = null;
+    try {
+      audio.muted = true;
+      audio.pause();
+      audio.removeAttribute('src');
+      audio.load();
+    } catch (e) {
+      console.warn('Could not fully reset Adhan audio:', e);
+    }
+  }
 
-          if (S && S.screen === 'settings') {
-            render();
-          }
-        }
+  if (window._activeAdhanKey) {
+    window._activeAdhanKey = null;
 
-            const banner = document.getElementById('in-app-banner');
-        if (banner) {
-          if (typeof banner.__cleanup === 'function') banner.__cleanup();
-          banner.remove();
-        }
-      }
+    if (S && S.screen === 'settings') {
+      render();
+    }
+  }
+
+  const banner = document.getElementById('in-app-banner');
+
+  if (banner) {
+    if (typeof banner.__cleanup === 'function') {
+      banner.__cleanup();
+    }
+
+    banner.remove();
+  }
+}
 
 
       // function _playNotificationAdhan(prayer) {
@@ -20104,28 +20119,52 @@ audio.onerror = null;
         _stopNotificationAdhan();
 
         const prayerName = prayer.charAt(0).toUpperCase() + prayer.slice(1);
-        const adhanUrl = 'https://praytimes.org/audio/sunni/Adhan-Makkah.mp3';
+       const adhanUrl = 'https://praytimes.org/audio/sunni/Adhan-Makkah.mp3';
 
-    _notificationAdhanAudio.currentTime = 0;
-_notificationAdhanAudio.muted = false;
-_notificationAdhanAudio.preload = 'auto';
-_notificationAdhanAudio.volume = 1;
-_notificationAdhanAudio.loop = false;
-        _notificationAdhanAudio.onended = () => {
-          _stopNotificationAdhan();
-        };
+const audio = _notificationAdhanAudio;
+const session = _adhanPlaybackSession;
 
-       _notificationAdhanAudio.onpause = () => {
-  if (document.getElementById('in-app-banner')) {
+audio.src = adhanUrl;
+audio.currentTime = 0;
+audio.muted = false;
+audio.preload = 'auto';
+audio.volume = 1;
+audio.loop = false;
+
+audio.onended = () => {
+  if (session === _adhanPlaybackSession) {
     _stopNotificationAdhan();
   }
 };
 
-_notificationAdhanAudio.onerror = () => {
-  _stopNotificationAdhan();
+audio.onpause = () => {
+  if (
+    session === _adhanPlaybackSession &&
+    audio.paused &&
+    document.getElementById('in-app-banner')
+  ) {
+    _stopNotificationAdhan();
+  }
 };
 
-_notificationAdhanAudio.play().catch(err => {
+audio.onerror = () => {
+  if (session === _adhanPlaybackSession) {
+    _stopNotificationAdhan();
+  }
+};
+
+audio.onplaying = () => {
+  if (
+    session === _adhanPlaybackSession &&
+    !document.getElementById('in-app-banner')
+  ) {
+    _stopNotificationAdhan();
+  }
+};
+
+audio.play().catch(err => {
+  if (session !== _adhanPlaybackSession) return;
+
   console.warn('Adhan playback blocked by browser:', err);
   _stopNotificationAdhan();
 });
