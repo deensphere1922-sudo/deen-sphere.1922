@@ -20764,5 +20764,89 @@ document.addEventListener('click', function (event) {
   closeButton.focus();
 });
 </script>
+
+            <script>
+/* DEEN SPHERE — Mobile single-tap fix */
+(() => {
+  if (window.__deenMobileSingleTap) return;
+  window.__deenMobileSingleTap = true;
+
+  const selector = '[data-nav], [data-adk], [data-adkcat]';
+
+  let tap = null;
+
+  document.addEventListener('touchstart', e => {
+    tap = null;
+
+    if (e.touches.length !== 1) return;
+
+    const button = e.target.closest(selector);
+
+    if (!button || button.disabled) return;
+
+    const t = e.touches[0];
+
+    tap = {
+      button,
+      id: t.identifier,
+      x: t.clientX,
+      y: t.clientY,
+      time: Date.now()
+    };
+  }, { passive: true });
+
+  document.addEventListener('touchmove', e => {
+    if (!tap) return;
+
+    const t = e.touches[0];
+
+    if (
+      e.touches.length !== 1 ||
+      Math.abs(t.clientX - tap.x) > 10 ||
+      Math.abs(t.clientY - tap.y) > 10
+    ) {
+      tap = null;
+    }
+  }, { passive: true });
+
+  document.addEventListener('touchcancel', () => {
+    tap = null;
+  }, { passive: true });
+
+  document.addEventListener('touchend', e => {
+    const current = tap;
+    tap = null;
+
+    if (!current || e.defaultPrevented) return;
+    if (Date.now() - current.time > 500) return;
+
+    const button = current.button;
+
+    if (!button.isConnected || button.disabled) return;
+
+    const t = Array.from(e.changedTouches)
+      .find(t => t.identifier === current.id);
+
+    if (!t) return;
+
+    if (
+      Math.abs(t.clientX - current.x) > 10 ||
+      Math.abs(t.clientY - current.y) > 10
+    ) return;
+
+    const target = document.elementFromPoint(
+      t.clientX, t.clientY
+    );
+
+    if (!target || target.closest(selector) !== button) return;
+
+    if (!e.cancelable) return;
+
+    e.preventDefault();
+    button.click();
+
+  }, { passive: false });
+})();
+</script>
       </body>
       </html>
