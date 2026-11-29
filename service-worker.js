@@ -1,6 +1,6 @@
 importScripts('/push-service-worker.js');
 
-const CACHE_VERSION = 'v14-firebase';
+const CACHE_VERSION = 'v15-firebase';
 
 self.addEventListener('install', () => self.skipWaiting());
 
