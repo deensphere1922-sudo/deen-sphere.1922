@@ -7717,8 +7717,8 @@ if (key === 'routine-struct' && typeof val === 'string') {
         subscribeToKey(key, (remoteDay) => {
     if (!remoteDay) return;
 
-    // Routine has its own dedicated sync path — don't clobber it here
-    if (S.screen === 'routine') return;
+    // // Routine has its own dedicated sync path — don't clobber it here
+    // if (S.screen === 'routine') return;
 
     const prev = JSON.stringify(S.dayCache[ds] || {});
     const next = JSON.stringify(remoteDay);
@@ -7727,9 +7727,10 @@ if (key === 'routine-struct' && typeof val === 'string') {
     S.dayCache[ds] = remoteDay;
 
     const s = S.screen;
-    if (s === 'home' || s === 'salah') repaintHomeFromCache(ds);
-    else if (s === 'tracker') repaintTrackerFromCache();
-    else if (s === 'adhkar')  repaintAdhkarFromCache(ds);
+  if (s === 'home' || s === 'salah') repaintHomeFromCache(ds);
+else if (s === 'routine') repaintRoutineFromCache(ds);
+else if (s === 'tracker') repaintTrackerFromCache();
+else if (s === 'adhkar') repaintAdhkarFromCache(ds);
   });
           }
 
@@ -19072,14 +19073,25 @@ if (micButton) {
       }
     }
 
-    // Live listener per day — a tick on mobile repaints desktop instantly
-    daysToTrack.forEach(ds => {
-      subscribeToKey('day:' + ds, (remoteDay) => {
-        if (!remoteDay) return;
-        S.dayCache[ds] = remoteDay;
-        if (S.screen === 'tracker') repaintTrackerFromCache();
-      });
-    });
+   daysToTrack.forEach(ds => {
+  subscribeToKey('day:' + ds, (remoteDay) => {
+    if (!remoteDay) return;
+
+    S.dayCache[ds] = remoteDay;
+
+    if (S.screen === 'tracker') {
+      repaintTrackerFromCache();
+    } else if (S.screen === 'routine') {
+      repaintRoutineFromCache(ds);
+    } else if (ds === dateStr(new Date())) {
+      if (S.screen === 'home' || S.screen === 'salah') {
+        repaintHomeFromCache(ds);
+      } else if (S.screen === 'adhkar') {
+        repaintAdhkarFromCache(ds);
+      }
+    }
+  });
+});
   }
               else if (s === 'profile') { bindProfile(); }
               else if (s === 'settings') {
