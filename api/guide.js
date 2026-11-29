@@ -1005,6 +1005,66 @@ const question = typeof latestUserMessage?.content === 'string'
         .join(' ')
     : '';
 
+  const appQuestion = question.trim().toLowerCase();
+
+const isDeenSphereLink =
+  /\bdeen[\s-]*sphere\b/i.test(appQuestion) &&
+  /^(?=.*\b(?:link|url|website|address)\b)[\w\s?.!'-]+$/i.test(appQuestion) &&
+  !/\b(?:change|edit|build|fix|fake|clone)\b/i.test(appQuestion);
+
+if (!hasAttachments && isDeenSphereLink) {
+  return res.status(200).json({
+    ...makeOpenAIResponse(
+      "You can visit the official Deen Sphere website at https://deen-sphere1922.vercel.app"
+    ),
+    sources: []
+  });
+}
+
+  const islamicAppDirectory = [
+  {
+    name: 'Deen Sphere',
+    description: 'Islamic knowledge, prayer reminders, worship tracking and Deen Guide AI.',
+    url: 'https://deen-sphere1922.vercel.app'
+  },
+  {
+    name: 'Muslim Pro',
+    description: 'Prayer times, Quran and Islamic resources.',
+    url: 'https://www.muslimpro.com/'
+  },
+  {
+    name: 'Quran.com',
+    description: 'Quran reading, translations and recitations.',
+    url: 'https://quran.com/'
+  },
+  {
+    name: 'Pillars',
+    description: 'Prayer times and prayer tracking.',
+    url: 'https://www.thepillarsapp.com/'
+  },
+  {
+    name: 'IslamicFinder',
+    description: 'Prayer times, Islamic calendar and resources.',
+    url: 'https://www.islamicfinder.org/'
+  }
+];
+
+const isAppListRequest =
+  /^(?:(?:tell me|show me|list|recommend|suggest|what are|give me)\s+)?(?:some\s+)?(?:best\s+|good\s+|existing\s+|other\s+|popular\s+)?(?:islamic|muslim)\s+(?:apps|applications|websites)(?:\s+with\s+links)?[?.!]*$/i.test(appQuestion);
+
+if (!hasAttachments && isAppListRequest) {
+  const answer = islamicAppDirectory
+    .map(app =>
+      `**${app.name}** — ${app.description}\n${app.url}`
+    )
+    .join('\n\n');
+
+  return res.status(200).json({
+    ...makeOpenAIResponse(answer),
+    sources: []
+  });
+}
+
 const webMode = webModeEnabled(req.body || {});
 const previousQuestion=messages.filter(m=>m?.role==='user' && m!==latestUserMessage && typeof m.content==='string').slice(-1)[0]?.content || '';
 const contextualQuestion = /^(?:and\b|what about\b|its\b|tell me more\b|continue\b|(?:the |full )?stor(?:y|ies)(?: in it)?[?.!]*$|benefits?[?.!]*$)/i.test(question.trim()) && previousQuestion && !detectSurah(question) ? `${previousQuestion.slice(0,350)}\n${question}` : question;
