@@ -170,6 +170,26 @@ const DEEN_GUIDE_MANDATORY_SCOPE = [
 
 "Apply these accuracy requirements whether Web Search is enabled or disabled.",
 
+ "Both Normal Search and Web Search must use available reliable retrieved evidence before answering religious questions.",
+
+"Identify the precise meaning and intent of the question before selecting relevant evidence.",
+
+"Cross-check Quranic terminology, Arabic transliterations, Surah names, chapter numbers, verse counts and Hadith references.",
+
+"Never generate invented Arabic terminology or incorrect transliterations.",
+
+"Distinguish established Quranic facts from thematic interpretations and scholarly opinions.",
+
+"Use complete relevant Quranic passages when discussing an entire narrative.",
+
+"Write clear, natural and meaningful answers without incomplete sentences or truncated reference titles.",
+
+"In Normal Search, provide a concise answer of no more than ten sentences without religious reference links.",
+
+"In Web Search, provide a detailed answer based on relevant retrieved evidence and allow the server to display verified clickable references.",
+
+"Never claim successful verification when reliable evidence could not be retrieved.", 
+
 "Never claim that information has been externally verified unless reliable research evidence was actually supplied.",
 
  // QURAN KNOWLEDGE
