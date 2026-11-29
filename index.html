@@ -17097,7 +17097,49 @@ ISLAMIC EVIDENCE AND ACCURACY:
                 return citation;
               }
             });
-            let html = escapeGuideSourceHtml(text)
+            const officialLinks = [];
+const allowedAppHosts = new Set([
+  'deen-sphere1922.vercel.app',
+  'muslimpro.com',
+  'www.muslimpro.com',
+  'quran.com',
+  'www.quran.com',
+  'thepillarsapp.com',
+  'www.thepillarsapp.com',
+  'islamicfinder.org',
+  'www.islamicfinder.org'
+]);
+
+const linkedText = text.replace(
+  /https:\/\/[^\s<>"']+/g,
+  value => {
+    try {
+      const url = new URL(value);
+
+      if (!allowedAppHosts.has(url.hostname)) {
+        return value;
+      }
+
+      const token =
+        `\u0000GUIDE_OFFICIAL_${officialLinks.length}\u0000`;
+
+      officialLinks.push(
+        `<a href="${escapeGuideSourceHtml(url.href)}"
+          target="_blank"
+          rel="noopener noreferrer"
+          style="color:var(--green-l);text-decoration:underline;">
+          ${escapeGuideSourceHtml(value)}
+        </a>`
+      );
+
+      return token;
+    } catch {
+      return value;
+    }
+  }
+);
+
+let html = escapeGuideSourceHtml(linkedText)
               .replace(/\*\*(.+?)\*\*/g, '<strong style="color:var(--tx);font-weight:600;">$1</strong>')
               .replace(/\*([^*\n]+)\*/g, '<em>$1</em>')
               .replace(/`([^`\n]+)`/g, '<code>$1</code>')
@@ -17106,6 +17148,12 @@ ISLAMIC EVIDENCE AND ACCURACY:
             citationLinks.forEach((link, index) => {
               html = html.replace(`\u0000GUIDE_CITATION_${index}\u0000`, link);
             });
+                officialLinks.forEach((link, index) => {
+  html = html.replace(
+    `\u0000GUIDE_OFFICIAL_${index}\u0000`,
+    link
+  );
+});
             return html;
           };
 
