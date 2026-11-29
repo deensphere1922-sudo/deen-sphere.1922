@@ -20025,7 +20025,9 @@ document.addEventListener('click', function unlockAdhan() {
         if (_notificationAdhanAudio) {
           const audio = _notificationAdhanAudio;
 
-          audio.onended = null;
+         audio.onended = null;
+audio.onpause = null;
+audio.onerror = null;
 
           try {
             audio.pause();
@@ -20113,9 +20115,20 @@ _notificationAdhanAudio.loop = false;
           _stopNotificationAdhan();
         };
 
-        _notificationAdhanAudio.play().catch(err => {
-          console.warn('Adhan playback blocked by browser:', err);
-        });
+       _notificationAdhanAudio.onpause = () => {
+  if (document.getElementById('in-app-banner')) {
+    _stopNotificationAdhan();
+  }
+};
+
+_notificationAdhanAudio.onerror = () => {
+  _stopNotificationAdhan();
+};
+
+_notificationAdhanAudio.play().catch(err => {
+  console.warn('Adhan playback blocked by browser:', err);
+  _stopNotificationAdhan();
+});
 
         const oldBanner = document.getElementById('in-app-banner');
         if (oldBanner) oldBanner.remove();
