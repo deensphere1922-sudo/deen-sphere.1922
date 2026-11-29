@@ -4582,8 +4582,12 @@ if (typeof window !== 'undefined' && window.speechSynthesis) {
               const unsub = window.fb.onSnapshot(ref, (snap) => {
                 if (!snap.exists() || snap.metadata.hasPendingWrites) return;
                 const val = snap.data().value;
-                if (key === 'routine-struct' && pendingRoutineWrite() !== null) return;
-                if (_isLocalEcho(key, val) || _hasFreshLocalWrite(key)) return;
+               if (key === 'routine-struct') {
+  if (pendingRoutineWrite() !== null) return;
+  if (_isLocalEcho(key, val)) return;
+} else {
+  if (_isLocalEcho(key, val) || _hasFreshLocalWrite(key)) return;
+}
                 try { localStorage.setItem(_lsKey(key), JSON.stringify(val)); } catch (e) {}
                 onRemoteChange(val);
               }, (err) => {
@@ -4654,13 +4658,30 @@ if (typeof window !== 'undefined' && window.speechSynthesis) {
                 return;
               }
 
-              if (key === 'routine-struct') {
-                if (Array.isArray(val) && val.length) {
-                  S.routineStruct = val;
-                  if (S.screen === 'routine') hydrateRoutine();
-                }
-                return;
-              }
+             if (key === 'routine-struct') {
+  if (
+    val &&
+    Array.isArray(val.weekday) &&
+    Array.isArray(val.weekend)
+  ) {
+    S.routineStruct = val;
+  } else if (Array.isArray(val) && val.length) {
+    S.routineStruct = {
+      weekday: cloneStructure(val),
+      weekend: cloneStructure(ROUTINE_STRUCT_WEEKEND)
+    };
+  } else {
+    return;
+  }
+
+  if (S.screen === 'routine') {
+    hydrateRoutine();
+  } else if (S.screen === 'tracker') {
+    repaintTrackerFromCache();
+  }
+
+  return;
+}
 
               if (key === 'guide-history') {
                 if (!Array.isArray(val)) return;
