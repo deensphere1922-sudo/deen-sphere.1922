@@ -587,10 +587,16 @@ self.addEventListener('push', (event) => {
       await savePendingPrayer(prayer, tag);
     }    
     // Always show notification
-    await self.registration.showNotification(title, options);
+  await self.registration.showNotification(title, options);
 
-    // Ping open app windows for audio/modals
-    for (const client of appWindows) {
+// Refresh open app windows after notification arrives
+const activeWindows = await self.clients.matchAll({
+  type: 'window',
+  includeUncontrolled: true
+});
+
+// Trigger Azaan banner and prayer check popup
+for (const client of activeWindows) {
       if (prayer && kind === 'time') {
         client.postMessage({ type: 'PLAY_ADHAN', prayer });
       }
