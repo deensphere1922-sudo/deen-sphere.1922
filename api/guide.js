@@ -1045,6 +1045,16 @@ const question = typeof latestUserMessage?.content === 'string'
 const normalizedQuestion = appQuestion
   .replace(/[’']/g, '')
   .replace(/[?.!]+$/g, '')
+
+  // Correct common typing mistakes
+  .replace(/\b(?:rotine|routien|routin|routne|rutine|rouitne|rou tine|routinne)\b/gi, 'routine')
+  .replace(/\b(?:qurn|quraan|koran|qran|quarn)\b/gi, 'quran')
+  .replace(/\b(?:adkar|azkar|adkhar|adhkaar|adkhaar)\b/gi, 'adhkar')
+  .replace(/\b(?:hadees|hadeeth|hadis|hadiths)\b/gi, 'hadith')
+  .replace(/\b(?:trakcer|traker|trackr)\b/gi, 'tracker')
+  .replace(/\bdeen[\s-]*s+p+h+e+r+e+\b/gi, 'deen sphere')
+
+  .replace(/\s+/g, ' ')
   .trim();
 
 const appPages = [
