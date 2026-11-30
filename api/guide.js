@@ -977,7 +977,9 @@ function reviewedResult(answer,units,audit,records,question,webMode,chapter,part
   if(webMode && substantive.some(r=>r.status==='supported') && !sources.length)return null;
   let out=complete?answer:units.filter(u=>substantive.some(r=>r.id===u.id)).map(u=>u.text).join(webMode?'\n\n':' ');
   if(!webMode)out=out.replace(/\n+/g,' ');
-  if(!complete && webMode)out+='\n\nOther requested details could not be verified from the available sources.';
+ if (!complete && webMode && sources.length === 0) {
+  out += '\n\nReliable references for this specific claim are currently unavailable.';
+}
   else if (substantive.every(r => r.status === 'general')) {
   if (!webMode && substantive.length >= 10) {
     out = units
