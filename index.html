@@ -11090,7 +11090,9 @@ try {
     // Clone so we never mutate the stored structure
     const finalStruct = baseStruct.map(section => {
       const [secKey, secLabel, items] = section;
-      const filteredItems = (items || []).filter(item => !S.deletedRoutineItems.includes(item[0]));
+     const filteredItems = (items || [])
+  .filter(item => !S.deletedRoutineItems.includes(item[0]))
+  .map(item => [...item]);
       return [secKey, secLabel, filteredItems];
     });
 
@@ -11944,10 +11946,11 @@ try {
     };
   }
 
-                        function cloneRoutineStruct() {
-    const viewDate = S.routineViewDate
-      ? new Date(S.routineViewDate + 'T12:00:00')
-      : new Date();
+                      function cloneRoutineStruct(ds) {
+    const selectedDate =
+      ds || S.routineViewDate || dateStr(new Date());
+
+    const viewDate = new Date(selectedDate + 'T12:00:00');
       
     const isEditingPast = S.routineEditModeDate === (S.routineViewDate || dateStr(new Date()));
     const sourceStruct = (isEditingPast && S.routineDraftStruct) ? S.routineDraftStruct : S.routineStruct;
@@ -11977,7 +11980,9 @@ try {
 
     const finalStruct = baseStruct.map(section => {
       const [secKey, secLabel, items] = section;
-      const filteredItems = (items || []).filter(item => !S.deletedRoutineItems.includes(item[0]));
+      const filteredItems = (items || [])
+  .filter(item => !S.deletedRoutineItems.includes(item[0]))
+  .map(item => [...item]);
       return [secKey, secLabel, filteredItems];
     });
 
