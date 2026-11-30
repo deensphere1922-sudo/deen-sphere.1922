@@ -20637,8 +20637,7 @@ transform: translateX(-50%);
       return;
     }
 
-    _openPrayerKey = key;
-    _markPrompted(key);
+  _openPrayerKey = key;
 
     const dismissNotification = () => {
       if (!notifTag) return;
@@ -20661,6 +20660,7 @@ transform: translateX(-50%);
       titleEl.textContent = PRAYER_LABEL[key];
       subEl.textContent = 'Did you offer ' + PRAYER_LABEL[key] + ' prayer?';
       modal.style.display = 'flex';
+_markPrompted(key);
 
 
       document.querySelectorAll('.prayer-modal-btn').forEach(btn => {
