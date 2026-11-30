@@ -1048,19 +1048,44 @@ const normalizedQuestion = appQuestion
   .trim();
 
 const appPages = [
-  ['home', 'Home', 'View prayer times, daily reminders and worship progress.'],
-  ['quran', 'Quran', 'Read the Quran, explore translations and listen to recitations.'],
-  ['adhkar', 'Adhkar & Duas', 'Explore daily remembrances and authentic supplications.'],
-  ['hadith', 'Hadith', 'Explore Islamic narrations.'],
-  ['aqeedah', 'Aqeedah', 'Learn the foundations of Islamic belief.'],
-  ['sunnah', 'Sunnah', 'Explore Sunnah practices and good deeds.'],
-  ['videos', 'Islamic Videos', 'Explore Islamic educational videos.'],
-  ['ummahhub', 'Ummah Hub', 'Explore Islamic news and community content.'],
-  ['ramadan', 'Ramadan', 'Explore Ramadan-related worship and guidance.'],
-  ['routine', 'Daily Routine', 'Create, customize and track your daily routine.'],
-  ['tracker', 'Tracker', 'Monitor your daily worship and progress.'],
-  ['profile', 'Profile', 'View your personal information and saved progress.'],
-  ['settings', 'Settings', 'Manage your application preferences.']
+  ['home', 'Home',
+    'The **Home** screen in Deen Sphere provides a central dashboard for your daily Islamic activities. You can view prayer times, daily reminders and worship progress, helping you stay organized throughout the day.'],
+
+  ['quran', 'Quran',
+    'The **Quran** section in Deen Sphere helps you read, understand and reflect upon the Holy Quran. It provides access to all 114 Surahs, Arabic text, translations and audio recitations. You can bookmark verses, track your reading progress and continue from where you left off.'],
+
+  ['adhkar', 'Adhkar & Duas',
+    'The **Adhkar & Duas** section in Deen Sphere helps you remember Allah throughout the day. It includes morning and evening Adhkar, daily supplications and Islamic remembrances. You can mark your Adhkar as completed and maintain consistent daily worship habits.'],
+
+  ['hadith', 'Hadith',
+    'The **Hadith** section in Deen Sphere helps you explore the narrations and teachings of Prophet Muhammad ﷺ. It is designed to strengthen your understanding of Islamic teachings and encourage their practical application in everyday life.'],
+
+  ['aqeedah', 'Aqeedah',
+    'The **Aqeedah** section in Deen Sphere helps you understand the foundations of Islamic belief, including Tawheed, faith in Allah and the essential principles of Islam.'],
+
+  ['sunnah', 'Sunnah & Good Deeds',
+    'The **Sunnah & Good Deeds** section in Deen Sphere encourages you to follow the teachings and practices of Prophet Muhammad ﷺ and incorporate good deeds into your daily life.'],
+
+  ['videos', 'Islamic Videos',
+    'The **Islamic Videos** section in Deen Sphere provides educational Islamic video content to help you expand your knowledge and understanding of the Deen.'],
+
+  ['ummahhub', 'Ummah Hub',
+    'The **Ummah Hub** section in Deen Sphere helps you stay informed about Islamic news and relevant developments within the Muslim community.'],
+
+  ['ramadan', 'Ramadan',
+    'The **Ramadan** section in Deen Sphere helps you organize your worship and spiritual activities during the blessed month of Ramadan.'],
+
+  ['routine', 'Daily Routine',
+    'The **Daily Routine** feature in Deen Sphere helps you organize your daily worship, Islamic habits and personal responsibilities. You can customize weekday and weekend routines, add or remove items, organize sections and track your daily completion. This feature helps you stay consistent with your spiritual and personal goals.'],
+
+  ['tracker', 'Tracker',
+    'The **Tracker** section in Deen Sphere helps you monitor your worship, daily habits and overall progress. It allows you to review your consistency and stay mindful of your spiritual goals.'],
+
+  ['profile', 'Profile',
+    'The **Profile** section in Deen Sphere allows you to manage your personal information and view your saved worship and reading progress.'],
+
+  ['settings', 'Settings',
+    'The **Settings** section in Deen Sphere allows you to customize your application preferences, including appearance, prayer settings, notifications and other available options.']
 ];
 
 const asksAboutDeenSphere =
@@ -1084,7 +1109,7 @@ if (!hasAttachments && asksAboutDeenSphere) {
 
     return res.status(200).json({
       ...makeOpenAIResponse(
-        `The **${name}** section in Deen Sphere helps you with the following:\n\n${description}\n\nOpen ${name}:\n${appBase}/${route}`
+        `${description} You can access this feature at ${appBase}/${route}`
       ),
       sources: []
     });
