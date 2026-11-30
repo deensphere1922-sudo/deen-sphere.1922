@@ -911,7 +911,20 @@ function cleanAnswer(text) {
   return text.replace(/^\s*(?:#{1,6}\s*)?(?:\*\*)?(?:Sources|References|Citations)(?:\*\*)?\s*:?\s*$/im,'\u0000').split('\u0000')[0]
     .replace(/^\s*(?:\*\*)?(?:Reference|Citation|Source)(?:\*\*)?\s*:[^\n]*$/gim,'')
     .replace(/\[([^\]\n]+)\]\(https?:\/\/[^\s)]+\)/g,'$1')
-    .replace(/https?:\/\/[^\s<>]+/g,'')
+   .replace(/https?:\/\/[^\s<>]+/g, url => {
+  try {
+    const parsed = new URL(url);
+
+    if (
+      parsed.origin ===
+      'https://deen-sphere1922.vercel.app'
+    ) {
+      return url;
+    }
+  } catch (e) {}
+
+  return '';
+})
     .replace(/\(\s*(?:Quran\s*)?\d{1,3}:\d{1,3}(?:\s*[-–]\s*\d+)?(?:\s*,\s*\d{1,3}:\d{1,3}(?:\s*[-–]\s*\d+)?) *\)/gi,'')
     .replace(/\s+(?:as\s+(?:stated|noted|mentioned|described|emphasized|explained|indicated|recorded|reported|shown)\s+in|according\s+to)\s+(?:\*\*)?Qur['’]?an\s*\d{1,3}:\d{1,3}(?:\s*[-–]\s*\d+)?(?:\s*\*\*)?(?:(?:\s*,\s*|\s+(?:and|or)\s+)(?:\*\*)?(?:Qur['’]?an\s*)?\d{1,3}:\d{1,3}(?:\s*[-–]\s*\d+)?(?:\s*\*\*)?)*/gi,'')
     .replace(/(?:\*\*)?Qur['’]?an\s+\d{1,3}:\d{1,3}(?:\s*[-–]\s*\d+)?(?:\s*\*\*)?/gi,'')
@@ -1026,6 +1039,90 @@ const question = typeof latestUserMessage?.content === 'string'
     : '';
 
   const appQuestion = question.trim().toLowerCase();
+
+  const appBase = 'https://deen-sphere1922.vercel.app';
+
+const normalizedQuestion = appQuestion
+  .replace(/[’']/g, '')
+  .replace(/[?.!]+$/g, '')
+  .trim();
+
+const appPages = [
+  ['home', 'Home', 'View prayer times, daily reminders and worship progress.'],
+  ['quran', 'Quran', 'Read the Quran, explore translations and listen to recitations.'],
+  ['adhkar', 'Adhkar & Duas', 'Explore daily remembrances and authentic supplications.'],
+  ['hadith', 'Hadith', 'Explore Islamic narrations.'],
+  ['aqeedah', 'Aqeedah', 'Learn the foundations of Islamic belief.'],
+  ['sunnah', 'Sunnah', 'Explore Sunnah practices and good deeds.'],
+  ['videos', 'Islamic Videos', 'Explore Islamic educational videos.'],
+  ['ummahhub', 'Ummah Hub', 'Explore Islamic news and community content.'],
+  ['ramadan', 'Ramadan', 'Explore Ramadan-related worship and guidance.'],
+  ['routine', 'Daily Routine', 'Create, customize and track your daily routine.'],
+  ['tracker', 'Tracker', 'Monitor your daily worship and progress.'],
+  ['profile', 'Profile', 'View your personal information and saved progress.'],
+  ['settings', 'Settings', 'Manage your application preferences.']
+];
+
+const asksAboutDeenSphere =
+  /\bdeen[\s-]*sphere\b/i.test(normalizedQuestion);
+
+if (!hasAttachments && asksAboutDeenSphere) {
+  const page = appPages.find(([route, name]) => {
+    const label = name.toLowerCase();
+    return (
+      new RegExp(`\\b${route}\\b`, 'i')
+        .test(normalizedQuestion) ||
+      normalizedQuestion.includes(label) ||
+      (route === 'ummahhub' &&
+        normalizedQuestion.includes('ummah hub'))
+    );
+  });
+
+  if (page && !/\b(?:fix|code|build|clone|hack)\b/i.test(normalizedQuestion)) {
+    const [route, name, description] = page;
+
+    return res.status(200).json({
+      ...makeOpenAIResponse(
+        `The **${name}** section in Deen Sphere helps you with the following:\n\n${description}\n\nOpen ${name}:\n${appBase}/${route}`
+      ),
+      sources: []
+    });
+  }
+}
+
+const isDailyRoutineRequest =
+  /^(?:(?:i need|give me|show me|create|make|suggest|prepare|send me)\s+)?(?:a\s+|an\s+|my\s+)?(?:daily\s+)?(?:islamic\s+|muslim\s+)?(?:daily\s+)?routine(?:\s+(?:for me|please|i need))?$/i
+    .test(normalizedQuestion);
+
+if (
+  !hasAttachments &&
+  !asksAboutDeenSphere &&
+  isDailyRoutineRequest
+) {
+  const routine = [
+    '**Your Daily Islamic Routine**',
+    '',
+    '- [ ] Wake up and prepare for Fajr',
+    '- [ ] Pray Fajr',
+    '- [ ] Recite Morning Adhkar',
+    '- [ ] Read Quran',
+    '- [ ] Have breakfast and prepare for the day',
+    '- [ ] Study, work or complete daily responsibilities',
+    '- [ ] Pray Dhuhr',
+    '- [ ] Pray Asr',
+    '- [ ] Recite Evening Adhkar',
+    '- [ ] Pray Maghrib',
+    '- [ ] Pray Isha',
+    '- [ ] Recite bedtime duas and rest',
+    '',
+    'Completed tasks: 0/12'
+  ].join('\n');
+
+  return res.status(200).json({
+    ...makeOpenAIResponse(routine),
+    sources: []
+  });
+}
 
 const isDeenSphereLink =
   /\bdeen[\s-]*sphere\b/i.test(appQuestion) &&
