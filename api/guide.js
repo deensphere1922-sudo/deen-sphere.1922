@@ -1270,9 +1270,9 @@ const normalizedQuestion = appQuestion
   .replace(/[?.!]+$/g, '')
 
   // Correct common typing mistakes
-  .replace(/\b(?:rotine|routien|routin|routne|rutine|rouitne|rou tine|routinne)\b/gi, 'routine')
-  .replace(/\b(?:qurn|quraan|koran|qran|quarn)\b/gi, 'quran')
-  .replace(/\b(?:adkar|azkar|adkhar|adhkaar|adkhaar)\b/gi, 'adhkar')
+ .replace(/\b(?:rotine|routien|routin|routne|rutine|rouitne|rou tine|routinne|routibe|rotien|routie|rouine)\b/gi, 'routine')
+.replace(/\b(?:qurn|quraan|koran|qran|quarn|quraan|qur an|quraen)\b/gi, 'quran')
+.replace(/\b(?:adkar|azkar|adkhar|adhkaar|adkhaar|adkaar|adkaarh|adkarr|azkaar)\b/gi, 'adhkar')
   .replace(/\b(?:hadees|hadeeth|hadis|hadiths)\b/gi, 'hadith')
   .replace(/\b(?:trakcer|traker|trackr)\b/gi, 'tracker')
   .replace(/\bdeen[\s-]*s+p+h+e+r+e+\b/gi, 'deen sphere')
@@ -1351,14 +1351,32 @@ if (!hasAttachments && asksAboutDeenSphere) {
   });
 
   if (page && !/\b(?:fix|code|build|clone|hack)\b/i.test(normalizedQuestion)) {
-    const [route, name, description] = page;
+  const [route, name, description] = page;
 
-    return res.status(200).json({
-      ...makeOpenAIResponse(
-        `${description} You can access this feature at ${appBase}/${route}`
-      ),
-      sources: []
-    });
+const pageRoutes = {
+  home: '/',
+  quran: '/quran',
+  adhkar: '/adhkar-duas',
+  hadith: '/hadith',
+  aqeedah: '/aqeedah',
+  sunnah: '/sunnah-good-deeds',
+  videos: '/islamic-videos',
+  ummahhub: '/ummah-hub',
+  ramadan: '/ramadan',
+  routine: '/daily-routine',
+  tracker: '/tracker',
+  profile: '/profile',
+  settings: '/settings'
+};
+
+const pageUrl = appBase + pageRoutes[route];
+
+return res.status(200).json({
+  ...makeOpenAIResponse(
+    `${description}\n\nYou can access this feature at ${pageUrl}`
+  ),
+  sources: []
+});
   }
 }
 
