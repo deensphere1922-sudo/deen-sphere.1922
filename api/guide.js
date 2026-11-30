@@ -1672,8 +1672,30 @@ the examples provided.  after auditing, read the final answer as a whole and ret
               feedback='The latest question is a valid Islamic question; answer it from evidence, or state the specific limitation.';
               continue;
             }
-            const answer=cleanAnswer(raw);
-            if(!answer)continue;
+
+            
+            const answer = cleanAnswer(raw);
+
+if (!answer) continue;
+
+const incompleteEnding =
+  /\b(?:at|such as|including|according to|for example|because|which|and|or|the|to|with|of|from|as)\s*[:,-]?\s*$/i
+    .test(answer.trim());
+
+const finishReason =
+  draft.choices?.[0]?.finish_reason;
+
+if (incompleteEnding || finishReason === 'length') {
+  feedback = `
+    The previous response was incomplete.
+    Regenerate the answer with complete sentences
+    and a natural ending.
+    Preserve accuracy, relevance and supporting evidence.
+    Do not leave unfinished phrases or missing information.
+  `;
+
+  continue;
+}
             const units=answerUnits(answer);
             if (!webMode && units.length > 10) { feedback='Rewrite as one coherent paragraph of at most ten short sentences, keeping the essential supported information.'; continue; }
             const reviewContent = [
