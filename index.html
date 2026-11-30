@@ -12707,50 +12707,46 @@ try {
                 });
               }
 
-              // --- SYNC ROUTINE WITH TODAY'S BOOKMARK COUNT ---
-              const dsNow = dateStr(new Date());
-              const day = S.dayCache[dsNow] || await getDay(dsNow);
-              
-              if (!day.routine) day.routine = {};
+            // --- SYNC QURAN BOOKMARK WITH DAILY ROUTINE ---
 
-              // Count bookmarks that belong to TODAY
-              const todayBookmarks = S.bookmarks.filter(bm => {
-                if (!bm || !bm.date) return false;
-                return bm.date.startsWith(dsNow);
-              });
+if (idx === -1) {
+  const now = new Date();
+  const dsNow = dateStr(now);
+  const day = S.dayCache[dsNow] || await getDay(dsNow);
 
-              // Tick if there is at least 1 bookmark today, untick if 0
-              const shouldTick = todayBookmarks.length > 0;
+  if (!day.routine) day.routine = {};
 
-              // 1. Set default routine IDs
-              day.routine['r_mquran'] = shouldTick; 
-              day.routine['r_nquran'] = shouldTick;
+  const activeStruct = getRoutineStruct(now);
+  let routineChanged = false;
 
-              // 2. Find ANY custom/renamed routine item that has "Qur'an" or "Quran" in the title
-              const activeStruct = getRoutineStruct(new Date()); 
-              activeStruct.forEach(section => {
-                section[2].forEach(item => {
-                  const itemKey = item[0];
-                  const itemLabel = item[1].toLowerCase();
-                  if (itemLabel.includes("qur'an") || itemLabel.includes("quran")) {
-                    day.routine[itemKey] = shouldTick;
-                  }
-                });
-              });
+  activeStruct.forEach(section => {
+    (section[2] || []).forEach(item => {
+      const itemKey = item[0];
 
-              // 3. Save to memory and cloud
-              S.dayCache[dsNow] = day;
-              saveDay(dsNow, day).catch(console.error);
+      const itemLabel = String(item[1])
+        .toLowerCase()
+        .replace(/[’‘']/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
 
-              // INSTANT UI UPDATE (if looking at the Routine tab)
-              if (S.screen === 'routine') {
-                const body = document.getElementById('routine-body');
-                if (body) {
-                  body.innerHTML = _buildRoutineBodyHTML(dsNow, day);
-                  _bindRoutineButtons();
-                }
-              }
-              // -------------------------------------------------
+      if (itemLabel === 'reciting quran') {
+        day.routine[itemKey] = true;
+        routineChanged = true;
+      }
+    });
+  });
+
+  if (routineChanged) {
+    S.dayCache[dsNow] = day;
+    await saveDay(dsNow, day);
+
+    if (S.screen === 'routine') {
+      repaintRoutineFromCache(dsNow);
+    }
+  }
+}
+
+// --- END QURAN ROUTINE SYNC ---
 
               // Bookmarking persists ONLY the bookmarks list. 
               await setJSON('bookmarks', S.bookmarks);
