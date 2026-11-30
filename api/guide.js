@@ -978,7 +978,24 @@ function reviewedResult(answer,units,audit,records,question,webMode,chapter,part
   let out=complete?answer:units.filter(u=>substantive.some(r=>r.id===u.id)).map(u=>u.text).join(webMode?'\n\n':' ');
   if(!webMode)out=out.replace(/\n+/g,' ');
   if(!complete && webMode)out+='\n\nOther requested details could not be verified from the available sources.';
-  else if(substantive.every(r=>r.status==='general')){if(!webMode&&substantive.length>=10)out=units.filter(u=>substantive.some(r=>r.id===u.id)).slice(0,9).map(u=>u.text).join(' ');out+=' I could not verify this against the retrieved sources.';}
+  else if (substantive.every(r => r.status === 'general')) {
+  if (!webMode && substantive.length >= 10) {
+    out = units
+      .filter(u => substantive.some(r => r.id === u.id))
+      .slice(0, 10)
+      .map(u => u.text)
+      .join(' ');
+  }
+}
+
+if (
+  webMode &&
+  sources.length === 0 &&
+  audit.scope !== 'app' &&
+  complete
+) {
+  out += '\n\nReliable references for this specific claim are currently unavailable.';
+}
   return {...makeOpenAIResponse(out.trim()),sources};
 }
 
