@@ -1064,7 +1064,8 @@ const appPages = [
 ];
 
 const asksAboutDeenSphere =
-  /\bdeen[\s-]*sphere\b/i.test(normalizedQuestion);
+  /\bdeen[\s-]*s+p+h+e+r+e+\b/i
+    .test(normalizedQuestion);
 
 if (!hasAttachments && asksAboutDeenSphere) {
   const page = appPages.find(([route, name]) => {
