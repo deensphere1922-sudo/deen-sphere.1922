@@ -10650,13 +10650,12 @@ function _calculateQuranReadStats(targetDateStr) {
       _prayerLastDate = currentDate;
 
 // Automatically update Tracker to the current date.
+// Automatically update Tracker when the date changes.
 S.trackerPeriodDate = currentDate;
 
 try {
-  localStorage.setItem(
-    'tracker-period-date',
-    S.trackerPeriodDate
-  );
+  localStorage.setItem('tracker-period-date', currentDate);
+  localStorage.setItem('tracker-last-date', currentDate);
 } catch (e) {}
 
             // ✅ Old global holidayMode is no longer used — dates are tracked individually.
@@ -19231,12 +19230,18 @@ if (micButton) {
                 localStorage.setItem('tracker-range', 'week');
               }
              // Always open Tracker on the current date.
-S.trackerPeriodDate = dateStr(new Date());
+const trackerToday = dateStr(new Date());
+const trackerLastDate = localStorage.getItem('tracker-last-date');
+const savedTrackerPeriod = localStorage.getItem('tracker-period-date');
 
-localStorage.setItem(
-  'tracker-period-date',
-  S.trackerPeriodDate
-);
+if (trackerLastDate === trackerToday && savedTrackerPeriod) {
+  S.trackerPeriodDate = savedTrackerPeriod;
+} else {
+  S.trackerPeriodDate = trackerToday;
+}
+
+localStorage.setItem('tracker-period-date', S.trackerPeriodDate);
+localStorage.setItem('tracker-last-date', trackerToday);
             } catch (e) {}
             // One-time migration: drop old Uthmani surah caches so returning
             // users get the new Indo-Pak (Junagarhi) script.
