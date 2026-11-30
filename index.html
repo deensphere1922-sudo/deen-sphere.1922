@@ -2834,18 +2834,24 @@ body:has(#guide-thread) #back-to-top {
 }
 
 .guide-task-checkbox:checked {
-  background: transparent !important;
-  border-color: var(--green-l) !important;
+  background: var(--green) !important;
+  background-image: none !important;
+  border-color: var(--green) !important;
 }
 
 .guide-task-checkbox:checked::after {
   content: "";
   width: 5px;
   height: 9px;
-  border: solid var(--green-l);
+  border: solid #FFFFFF;
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
   margin-top: -2px;
+}
+
+.guide-task-checkbox:checked + span {
+  text-decoration: line-through;
+  color: var(--tx2);
 }
 
 .guide-task-checkbox:focus-visible {
