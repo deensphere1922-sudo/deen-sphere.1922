@@ -17237,8 +17237,8 @@ let html = escapeGuideSourceHtml(linkedText)
             return formatGuidePlainText(text, sources);
           };
 
-          const guideTaskStorageKey = (messageText, taskIndex) => {
-            const value = String(messageText || '');
+          const guideTaskStorageKey = (messageText, taskIndex, messageId = '') => {
+  const value = String(messageText || '') + (messageId ? '|' + messageId : '');
             let hash = 2166136261;
             for (let i = 0; i < value.length; i++) {
               hash ^= value.charCodeAt(i);
@@ -17247,14 +17247,14 @@ let html = escapeGuideSourceHtml(linkedText)
             return `guide_${(hash >>> 0).toString(36)}_${taskIndex}`;
           };
 
-          const renderGuideMessageText = (value, sources) => {
+          const renderGuideMessageText = (value, sources, messageId = '') => {
             const messageText = String(value || '');
             let taskIndex = 0;
             let progressRendered = false;
             const taskTotal = (messageText.match(/^\s*(?:[•*-]\s*)?\[[ xX]\]\s*.+$/gm) || []).length;
             const taskDate = dateStr(new Date());
             const taskMatches = [...messageText.matchAll(/^\s*(?:[•*-]\s*)?\[[ xX]\]\s*(.*)$/gm)];
-            const initialCompleted = taskMatches.filter((match, index) => !!S.dayCache?.[taskDate]?.routine?.[guideTaskStorageKey(messageText, index)]).length;
+            const initialCompleted = taskMatches.filter((match, index) => !!S.dayCache?.[taskDate]?.routine?.[guideTaskStorageKey(messageText, index, messageId)]).length;
             const progressHtml = `<div class="guide-task-count" style="margin-top:12px;font-weight:600;"><strong>Completed tasks:</strong> <span class="guide-completed">${initialCompleted}</span>/<span class="guide-total">${taskTotal}</span> <span style="font-weight:400;color:var(--tx2);">(update as you tick each box)</span></div>`;
             const renderedLines = messageText.split('\n').map(rawLine => {
               const line = rawLine
@@ -17264,7 +17264,7 @@ let html = escapeGuideSourceHtml(linkedText)
               if (!line) return '';
               const task = line.match(/^\s*(?:[•*-]\s*)?\[([ xX])\]\s*(.*)$/);
               if (task) {
-                const key = guideTaskStorageKey(messageText, taskIndex++);
+                const key = guideTaskStorageKey(messageText, taskIndex++, messageId);
                 const checked = !!S.dayCache?.[taskDate]?.routine?.[key];
                 return `<label style="display:flex;align-items:center;gap:10px;margin:4px 0;cursor:pointer;"><input type="checkbox" class="guide-task-checkbox" data-guide-task-key="${key}" data-guide-task-date="${taskDate}" ${checked ? 'checked' : ''} style="appearance:none;-webkit-appearance:none;width:19px;height:19px;min-width:19px;flex-shrink:0;margin:0;padding:0;border:1.5px solid ${checked ? 'var(--green-l)' : '#A1A1AA'};border-radius:50%;background:${checked ? 'var(--green-l)' : 'transparent'};background-image:${checked ? "url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27 fill=%27none%27 stroke=%27white%27 stroke-width=%272.2%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27m3 8 3 3 7-7%27/%3E%3C/svg%3E')" : 'none'};background-repeat:no-repeat;background-position:center;background-size:12px;cursor:pointer;"><span>${formatGuideInlineText(task[2], sources)}</span></label>`;
               }
@@ -17323,7 +17323,7 @@ let html = escapeGuideSourceHtml(linkedText)
                   if (m.role === 'user') {
                   return `<div class="guide-user-message" style="align-self:flex-end;display:flex;flex-direction:column;align-items:stretch;flex:0 0 auto;width:fit-content;min-width:0;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;word-break:break-word;white-space:normal;overflow-x:hidden;background:var(--green-dim);padding:12px 16px;border-radius:16px 16px 4px 16px;font-size:14px;line-height:1.6;color:var(--tx);"><div style="white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;min-width:0;">${esc(m.text || '')}</div>${renderAttachments(m.attachments)}</div>`;
                   } else {
-                  return `<div style="align-self:flex-start;flex-shrink:0;min-width:0;width:100%;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;word-break:break-word;white-space:normal;overflow-x:hidden;text-align:left;background:var(--card-el);padding:12px 14px;border-radius:16px 16px 16px 4px;font-size:15.5px;line-height:1.62;color:var(--tx);border-left:2px solid var(--green);">${renderGuideMessageText(m.text, m.sources)}${renderGuideSources(m.sources, m.text)}</div>`;
+                  return `<div style="align-self:flex-start;flex-shrink:0;min-width:0;width:100%;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;word-break:break-word;white-space:normal;overflow-x:hidden;text-align:left;background:var(--card-el);padding:12px 14px;border-radius:16px 16px 16px 4px;font-size:15.5px;line-height:1.62;color:var(--tx);border-left:2px solid var(--green);">${renderGuideMessageText(m.text, m.sources, m.id || '')}${renderGuideSources(m.sources, m.text)}</div>`;
                   }
                 }).join('')
                                 : `<div class="empty guide-suggestions" style="margin:auto;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;width:100%;">
@@ -17555,7 +17555,7 @@ let html = escapeGuideSourceHtml(linkedText)
               container.appendChild(list);
             };
 
-           const appendMessage = (role, text, attachments = [], sources = [], animate = false) => {
+          const appendMessage = (role, text, attachments = [], sources = [], animate = false, messageId = '') => {
   if (!thread) return;
   const empty = thread.querySelector('.empty');
   if (empty) empty.remove();
@@ -17585,7 +17585,7 @@ let html = escapeGuideSourceHtml(linkedText)
     const taskTotal = (text.match(/^\s*(?:[•*-]\s*)?\[[ xX]\]\s*.+$/gm) || []).length;
     const taskDate = dateStr(new Date());
     const taskLines = [...text.matchAll(/^\s*(?:[•*-]\s*)?\[[ xX]\]\s*(.*)$/gm)];
-    const initialCompleted = taskLines.filter((match, index) => !!S.dayCache?.[taskDate]?.routine?.[guideTaskStorageKey(text, index)]).length;
+    const initialCompleted = taskLines.filter((match, index) => !!S.dayCache?.[taskDate]?.routine?.[guideTaskStorageKey(text, index, messageId)]).length;
     const progressHtml = `<div class="guide-task-count" style="margin-top:12px;font-weight:600;"><strong>Completed tasks:</strong> <span class="guide-completed">${initialCompleted}</span>/<span class="guide-total">${taskTotal}</span> <span style="font-weight:400;color:var(--tx2);">(update as you tick each box)</span></div>`;
 
     const formatText = value => formatGuideInlineText(value, sources);
@@ -17600,7 +17600,7 @@ let html = escapeGuideSourceHtml(linkedText)
 
       if (task) {
         const taskIndex = totalTasks++;
-        const taskKey = guideTaskStorageKey(text, taskIndex);
+       const taskKey = guideTaskStorageKey(text, taskIndex, messageId);
         const taskDate = dateStr(new Date());
         const checked = !!S.dayCache?.[taskDate]?.routine?.[taskKey];
         if (checked) completedTasks++;
@@ -17642,7 +17642,7 @@ let html = escapeGuideSourceHtml(linkedText)
     });
 
    const formattedHtml =
-  renderGuideMessageText(text, sources) +
+ renderGuideMessageText(text, sources, messageId) +
   renderGuideSources(sources, text);
     div.innerHTML = animate ? '' : formattedHtml;
 
@@ -18704,8 +18704,16 @@ attachmentTypes: attachments.map(attachment => attachment.kind)
                 S.guideThinking = false;
                 S.guideThinkStage = '';
                 hideThinking();
-                S.guideMsgs.push({ role: 'assistant', text: out, ...(researchSources.length ? { sources: researchSources } : {}) });
-                appendMessage('assistant', out, [], researchSources, true);
+               const messageId = crypto.randomUUID();
+
+S.guideMsgs.push({
+  id: messageId,
+  role: 'assistant',
+  text: out,
+  ...(researchSources.length ? { sources: researchSources } : {})
+});
+
+appendMessage('assistant', out, [], researchSources, true, messageId);
                 setInputBusy(false);
                 ensureClearButton();
                 setJSON('guide-history', S.guideMsgs).catch(error =>
