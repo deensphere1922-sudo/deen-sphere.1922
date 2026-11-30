@@ -587,7 +587,11 @@ self.addEventListener('push', (event) => {
       await savePendingPrayer(prayer, tag);
     }    
     // Always show notification
+  try {
   await self.registration.showNotification(title, options);
+} catch (error) {
+  console.error('[push] Notification display failed:', error);
+}
 
 // Refresh open app windows after notification arrives
 const activeWindows = await self.clients.matchAll({
