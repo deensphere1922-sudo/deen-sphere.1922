@@ -15409,7 +15409,24 @@ ${hasQuranReading ? `
           // Islamic allow list — a query opens if it contains ANY of these.
           // Every common scholar, reciter, topic, story and page is included.
           // Add new names here if you want them to open.
-          const ISLAMIC_ALLOWED = [
+         const ISLAMIC_ALLOWED = [
+
+    // Additional Islamic search keywords
+    'fiqh', 'figh', 'fiq', 'fikah',
+    'dua', 'duas', 'duaa', 'duaas', "du'a",
+    'supplication', 'supplications',
+    'reminder', 'reminders',
+    'islamic reminder', 'islamic reminders',
+    'daily islamic reminders',
+    'lecture', 'lectures',
+    'hadith', 'hadees', 'ahadith',
+    'seerah', 'sirah', 'seera',
+    'quran', "qur'an", 'qur’an',
+    'recitation', 'recitations',
+    'tafsir', 'tafseer',
+    'adhkar', 'azkar',
+    'salah', 'salat', 'namaz',
+    'azaan', 'adhan', 'azan',
             // Core
             'islam', 'islamic', 'muslim', 'muslims', 'muslimah', 'ummah',
             'muhammad', 'rasul', 'rasool', 'messenger', 'nabi', 'prophet',
@@ -15556,13 +15573,15 @@ ${hasQuranReading ? `
             'imam omar'
           ];
 
-          function _normalizeQuery(q) {
-            return (q || '')
-              .toLowerCase()
-              .replace(/[^a-z0-9\u0600-\u06FF\s'-]/g, ' ')
-              .replace(/\s+/g, ' ')
-              .trim();
-          }
+         function _normalizeQuery(q) {
+    return String(q || '')
+      .toLowerCase()
+      .normalize('NFKC')
+      .replace(/[’‘`ʼ]/g, "'")
+      .replace(/[^a-z0-9\u0600-\u06FF\s'-]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+}
 
           // Small edit-distance helper for likely misspellings of known Islamic terms.
           // It is deliberately conservative: only individual words of 5+ letters
