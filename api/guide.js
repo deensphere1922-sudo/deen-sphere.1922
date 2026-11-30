@@ -564,7 +564,9 @@ function detectSurah(question) {
   for (let i=0;i<words.length;i++) {
     for (let size=3;size>=1;size--) {
       const key=words.slice(i,i+size).join('');
-      if (aliases.has(key) && (i>0 && /^(surah|sura|chapter)$/.test(words[i-1]) || /^(al|ar|as|an|at|az|ad|ash|adh)$/.test(words[i]) && size>=2 || words.length<=2 && key.length>=4)) return aliases.get(key);
+      if (aliases.has(key) && (i>0 && /^(surah|sura|chapter)$/.test(words[i-1]) || /^(al|ar|as|an|at|az|ad|ash|adh)$/.test(words[i]) && size>=2 || words.length <= 2 && (
+  key.length >= 4 || words.length === 1
+))) return aliases.get(key);
     }
   }
   return null;
@@ -630,10 +632,15 @@ if (broadStories ||
   return hints;
 }
 
-async function retrieveDirectEvidence(question, sources) {
+async function retrieveDirectEvidence(
+  question,
+  sources,
+  detectedChapter = null
+) {
   const surahNumbers = new Set();
   const hadithIds = new Set();
-  const named = detectSurah(question);
+ const named =
+  detectedChapter || detectSurah(question);
   if (isIslamDefinition(question)) surahNumbers.add(3);
   if (named) surahNumbers.add(named);
   for (const hint of topicVerseHints(question)) surahNumbers.add(hint.chapter);
@@ -1447,7 +1454,9 @@ const retrievalQuestion =
   normalizedIntent.query || contextualQuestion;
 
 const chapter =
-  detectSurah(retrievalQuestion);
+  detectSurah(retrievalQuestion) ||
+  detectSurah(question) ||
+  detectSurah(contextualQuestion);
 let rawSources = [];
 
 if (question.trim()) {
@@ -1505,7 +1514,8 @@ const researchSources = rawSources.filter(source => {
 }).slice(0, 12);
 const directEvidence = await retrieveDirectEvidence(
   retrievalQuestion,
-  researchSources
+  researchSources,
+  chapter
 );
 
 const expanded = evidenceForProvider(
