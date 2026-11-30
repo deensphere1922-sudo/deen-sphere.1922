@@ -12707,7 +12707,7 @@ try {
                 });
               }
 
-            // --- SYNC QURAN BOOKMARK WITH DAILY ROUTINE ---
+         // --- SYNC QURAN BOOKMARK WITH DAILY ROUTINE ---
 
 if (idx === -1) {
   const now = new Date();
@@ -12729,7 +12729,11 @@ if (idx === -1) {
         .replace(/\s+/g, ' ')
         .trim();
 
-      if (itemLabel === 'reciting quran') {
+      if (
+        itemLabel === 'reciting quran' ||
+        itemLabel === 'quran (optional)' ||
+        itemLabel === 'read quran'
+      ) {
         day.routine[itemKey] = true;
         routineChanged = true;
       }
@@ -12739,10 +12743,6 @@ if (idx === -1) {
   if (routineChanged) {
     S.dayCache[dsNow] = day;
     await saveDay(dsNow, day);
-
-    if (S.screen === 'routine') {
-      repaintRoutineFromCache(dsNow);
-    }
   }
 }
 
@@ -16784,16 +16784,15 @@ function closeYouTubePlayer() {
 
               toast('Erasing your worship data…');
 
-              const KEYS_TO_ERASE = [
-                'quran-progress',
-                'quran-bookmark',
-                'bookmarks',
-                'tawhid-progress',
-                'audio-position',
-                'completed-surahs',
-                'routine-struct',
-                'guide-history'
-              ];
+             const KEYS_TO_ERASE = [
+  'quran-progress',
+  'quran-bookmark',
+  'bookmarks',
+  'tawhid-progress',
+  'audio-position',
+  'completed-surahs',
+  'guide-history'
+];
 
               const dayKeysToWipe = new Set(Object.keys(S.dayCache || {}));
               dayKeysToWipe.add(dateStr(new Date()));
@@ -16820,7 +16819,6 @@ function closeYouTubePlayer() {
               S.tawhidProgress    = {};
               S.dayCache          = {};
               S.completedSurahs   = [];
-              S.routineStruct     = null;
               S.guideMsgs         = [];
               S.profile           = keepProfile;
               S.settings          = keepSettings;
@@ -16835,7 +16833,14 @@ function closeYouTubePlayer() {
               _lockedSurahNum     = null;
 
               try {
-                const PROTECTED_SUFFIXES = [':settings', ':profile', ':pfp', ':onboarding-done'];
+              const PROTECTED_SUFFIXES = [
+  ':settings',
+  ':profile',
+  ':pfp',
+  ':onboarding-done',
+  ':routine-struct',
+  ':deleted-routine-items'
+];
                 const rm = [];
                 for (let i = 0; i < localStorage.length; i++) {
                   const k = localStorage.key(i);
@@ -16875,7 +16880,6 @@ function closeYouTubePlayer() {
                       k === 'bookmarks'        ? [] :
                       k === 'tawhid-progress'  ? {} :
                       k === 'completed-surahs' ? [] :
-                      k === 'routine-struct'   ? null :
                       k === 'audio-position'   ? null :
                       k === 'guide-history'    ? [] : null;
                     return window.fb.setDoc(ref, { value: val, updatedAt: Date.now() });
