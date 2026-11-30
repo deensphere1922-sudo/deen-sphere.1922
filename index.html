@@ -2814,7 +2814,16 @@ body:has(#guide-thread) #back-to-top {
     opacity: 1 !important;
     pointer-events: auto !important;
   }
-}      
+}    
+
+#guide-thread label:has(.guide-task-checkbox) + br {
+  display: none;
+}
+
+#guide-thread label:has(.guide-task-checkbox) {
+  min-height: 30px;
+  margin: 4px 0 !important;
+}
 
               
 /* Deen Guide - Circular checklist checkbox */
@@ -17257,7 +17266,7 @@ let html = escapeGuideSourceHtml(linkedText)
               if (task) {
                 const key = guideTaskStorageKey(messageText, taskIndex++);
                 const checked = !!S.dayCache?.[taskDate]?.routine?.[key];
-                return `<label style="display:flex;align-items:center;gap:10px;margin:9px 0;cursor:pointer;"><input type="checkbox" class="guide-task-checkbox" data-guide-task-key="${key}" data-guide-task-date="${taskDate}" ${checked ? 'checked' : ''} style="appearance:none;-webkit-appearance:none;width:19px;height:19px;min-width:19px;flex-shrink:0;margin:0;padding:0;border:1.5px solid ${checked ? 'var(--green-l)' : '#A1A1AA'};border-radius:50%;background:${checked ? 'var(--green-l)' : 'transparent'};background-image:${checked ? "url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27 fill=%27none%27 stroke=%27white%27 stroke-width=%272.2%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27m3 8 3 3 7-7%27/%3E%3C/svg%3E')" : 'none'};background-repeat:no-repeat;background-position:center;background-size:12px;cursor:pointer;"><span>${formatGuideInlineText(task[2], sources)}</span></label>`;
+                return `<label style="display:flex;align-items:center;gap:10px;margin:4px 0;cursor:pointer;"><input type="checkbox" class="guide-task-checkbox" data-guide-task-key="${key}" data-guide-task-date="${taskDate}" ${checked ? 'checked' : ''} style="appearance:none;-webkit-appearance:none;width:19px;height:19px;min-width:19px;flex-shrink:0;margin:0;padding:0;border:1.5px solid ${checked ? 'var(--green-l)' : '#A1A1AA'};border-radius:50%;background:${checked ? 'var(--green-l)' : 'transparent'};background-image:${checked ? "url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27 fill=%27none%27 stroke=%27white%27 stroke-width=%272.2%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27m3 8 3 3 7-7%27/%3E%3C/svg%3E')" : 'none'};background-repeat:no-repeat;background-position:center;background-size:12px;cursor:pointer;"><span>${formatGuideInlineText(task[2], sources)}</span></label>`;
               }
               if (/^\s*Completed(?:\s+tasks)?:\s*\d+\s*\/\s*\d+/i.test(line)) {
                 if (taskTotal > 0 && !progressRendered) {
@@ -17596,7 +17605,7 @@ let html = escapeGuideSourceHtml(linkedText)
         const checked = !!S.dayCache?.[taskDate]?.routine?.[taskKey];
         if (checked) completedTasks++;
         return `
-          <label style="display:flex;align-items:center;gap:10px;margin:9px 0;cursor:pointer;">
+          <label style="display:flex;align-items:center;gap:10px;margin:4px 0;cursor:pointer;">
             <input type="checkbox" class="guide-task-checkbox" data-guide-task-key="${taskKey}" data-guide-task-date="${taskDate}"
               ${checked ? 'checked' : ''}
               style="appearance:none;-webkit-appearance:none;width:19px;height:19px;min-width:19px;flex-shrink:0;margin:0;padding:0;border:1.5px solid ${checked ? 'var(--green-l)' : '#A1A1AA'};border-radius:50%;background:${checked ? 'var(--green-l)' : 'transparent'};background-image:${checked ? "url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27 fill=%27none%27 stroke=%27white%27 stroke-width=%272.2%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27m3 8 3 3 7-7%27/%3E%3C/svg%3E')" : 'none'};background-repeat:no-repeat;background-position:center;background-size:12px;cursor:pointer;">
