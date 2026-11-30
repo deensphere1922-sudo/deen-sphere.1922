@@ -8943,8 +8943,46 @@ if (!window.__deenHandlingPopState) {
         'sources', 'deenguide', 'jumuah', 'birthday', 'reflection'
       ];
 
-          function readLastScreen() {
-        let lastScreen = null, lastArg = null;
+        function readLastScreen() {
+  const path = window.location.pathname
+    .replace(/\/+$/, '') || '/';
+
+  const directRoutes = {
+    '/home': 'home',
+    '/quran': 'quran-library',
+    '/adhkar': 'adhkar',
+    '/adhkar-duas': 'adhkar',
+    '/hadith': 'hadith',
+    '/aqeedah': 'tawhid',
+    '/sunnah': 'sunnah',
+    '/sunnah-good-deeds': 'sunnah',
+    '/videos': 'videos',
+    '/islamic-videos': 'videos',
+    '/ummahhub': 'news',
+    '/ummah-hub': 'news',
+    '/ramadan': 'ramadan',
+    '/routine': 'routine',
+    '/daily-routine': 'routine',
+    '/tracker': 'tracker',
+    '/deen-guide': 'deenguide',
+    '/profile': 'profile',
+    '/settings': 'settings'
+  };
+
+  if (directRoutes[path]) {
+    const screen = directRoutes[path];
+
+    if (
+      ['videos', 'news'].includes(screen) &&
+      window.matchMedia('(max-width: 880px)').matches
+    ) {
+      return { screen: 'home', arg: undefined };
+    }
+
+    return { screen, arg: undefined };
+  }
+
+  let lastScreen = null, lastArg = null;
         try {
           lastScreen = sessionStorage.getItem('__lastScreen');
           lastArg = sessionStorage.getItem('__lastArg');
