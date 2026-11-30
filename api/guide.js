@@ -90,6 +90,26 @@ const DEEN_GUIDE_MANDATORY_SCOPE = [
 
 // ANSWER QUALITY
 
+  "Web Search must provide a substantially developed explanation for broad Islamic knowledge questions.",
+
+"Do not return a short Normal Search style paragraph when Web Search is enabled and the subject warrants detail.",
+
+"For broad Islamic topics, begin with a clear introduction, explain the central teachings, and develop each major theme separately.",
+
+"When multiple narratives or concepts are mentioned, explain each individually using meaningful bold headings or clearly structured paragraphs.",
+
+"Maintain the same depth, structure, accuracy and reference quality regardless of spelling mistakes or transliteration variations.",
+
+"For Web Search, aim for 250 to 500 words for broad topics when sufficient reliable evidence is available.",
+
+"For simple or specific questions, provide a proportionate answer without unnecessary elaboration.",
+
+"Prefer complete relevant Quranic passages with descriptive reference titles when discussing narratives.",
+
+"Include authentic Hadith references for Hadith-based claims, or omit unsupported claims.",
+
+"Apply this response pattern globally to every Islamic subject, not just Surah Al-Kahf.",
+
   "Maintain consistent answer quality regardless of spelling mistakes, grammatical errors, abbreviations or transliteration variations.",
 
 "Generate natural and independently worded answers while maintaining factual accuracy, relevance, completeness and professional presentation.",
