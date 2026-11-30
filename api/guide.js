@@ -487,7 +487,18 @@ function normalizeSurahName(value) {
     .replace(/[^a-z0-9]/g, '');
 }
 function detectSurah(question) {
-  const text = question.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '');
+ const text = question
+  .toLowerCase()
+  .normalize('NFKD')
+  .replace(/\p{M}/gu, '')
+  .replace(/\b(?:surh|srah|sura|surha|suarh)\b/g, 'surah')
+  .replace(/\b(?:khf|kafh|kahaf|khaf|kahff)\b/g, 'kahf')
+  .replace(/\b(?:yaseen|yseen|yasen)\b/g, 'yasin')
+  .replace(/\b(?:mlk|mulk|mulkh)\b/g, 'mulk')
+  .replace(/\b(?:baqrah|bakara|baqara)\b/g, 'baqarah')
+  .replace(/\b(?:fatha|fatiha|fatihah)\b/g, 'fatihah')
+  .replace(/\b(?:iklas|ikhlass)\b/g, 'ikhlas')
+  .replace(/\b(?:rahmn|rehman|rahmaan)\b/g, 'rahman');
   const explicit = text.match(/\b(?:surah|sura|chapter)\s+(\d{1,3})\b/);
   if (explicit && Number(explicit[1]) >= 1 && Number(explicit[1]) <= 114) return Number(explicit[1]);
   const words = text.match(/[a-z0-9]+/g) || [];
