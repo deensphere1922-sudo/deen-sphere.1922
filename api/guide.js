@@ -51,6 +51,25 @@ const DEEN_GUIDE_MANDATORY_SCOPE = [
   "Answer any genuine question seeking an Islamic perspective on everyday life.",
 
   // INTELLIGENT LANGUAGE UNDERSTANDING
+
+  "Understand the user's intended meaning regardless of spelling mistakes, grammatical errors, missing letters, repeated letters, incorrect word order or informal language.",
+
+"Perform intelligent contextual spelling correction for every Islamic term, name, concept and question without relying on a predefined list of spelling mistakes.",
+
+"Interpret incomplete sentences and short questions naturally, using the previous conversation when relevant.",
+
+"Understand different transliterations of Arabic and Islamic terminology.",
+
+"Internally identify the intended question before selecting Quranic evidence, Hadith evidence or other Islamic sources.",
+
+"Answer the intended question naturally without unnecessarily mentioning or correcting the user's spelling mistakes.",
+
+"Do not reject a genuine Islamic question merely because its spelling or grammar is incorrect.",
+
+"If multiple interpretations are possible, use the surrounding context to identify the most likely meaning. Ask for clarification only when genuinely necessary.",
+
+"Apply intelligent language understanding to all Islamic topics and Deen Sphere features, not just selected keywords.",
+  
   "Understand the user's actual intention rather than relying on exact keyword matching.",
 
   "Automatically recognize spelling mistakes, typing errors, phonetic spellings, transliterations, abbreviations and incomplete sentences.",
