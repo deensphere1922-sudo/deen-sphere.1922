@@ -10647,7 +10647,17 @@ function _calculateQuranReadStats(targetDateStr) {
       _prayerDateRefreshBusy = true;
 
       try {
-        _prayerLastDate = currentDate;
+      _prayerLastDate = currentDate;
+
+// Automatically update Tracker to the current date.
+S.trackerPeriodDate = currentDate;
+
+try {
+  localStorage.setItem(
+    'tracker-period-date',
+    S.trackerPeriodDate
+  );
+} catch (e) {}
 
             // ✅ Old global holidayMode is no longer used — dates are tracked individually.
 
@@ -10659,9 +10669,12 @@ function _calculateQuranReadStats(targetDateStr) {
           await hydrateHome();
         } else if (S.screen === 'routine') {
           await hydrateRoutine();
-        } else if (S.screen === 'settings') {
-          render();
-        }
+       } else if (S.screen === 'tracker') {
+  repaintTrackerFromCache();
+  await hydrateTracker();
+} else if (S.screen === 'settings') {
+  render();
+}
 
         // Update the header and countdown again after hydration.
         tickCountdown();
@@ -19217,8 +19230,13 @@ if (micButton) {
                 S.trackerRange = 'week';
                 localStorage.setItem('tracker-range', 'week');
               }
-              const savedTrackerPeriod = localStorage.getItem('tracker-period-date');
-              if (savedTrackerPeriod) S.trackerPeriodDate = savedTrackerPeriod;
+             // Always open Tracker on the current date.
+S.trackerPeriodDate = dateStr(new Date());
+
+localStorage.setItem(
+  'tracker-period-date',
+  S.trackerPeriodDate
+);
             } catch (e) {}
             // One-time migration: drop old Uthmani surah caches so returning
             // users get the new Indo-Pak (Junagarhi) script.
