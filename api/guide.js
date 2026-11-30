@@ -1325,6 +1325,19 @@ const asksAboutDeenSphere =
   /\bdeen[\s-]*s+p+h+e+r+e+\b/i
     .test(normalizedQuestion);
 
+  const isDeenSphereOverview =
+  /^(?:(?:what is|tell me about|explain|about|describe)\s+)?deen sphere$/i
+    .test(normalizedQuestion);
+
+if (!hasAttachments && isDeenSphereOverview) {
+  return res.status(200).json({
+    ...makeOpenAIResponse(
+      "**Deen Sphere** is an Islamic web application designed to help Muslims strengthen their faith and organize their daily Islamic practices. It provides access to the Holy Quran, Hadith, Adhkar, Aqeedah, Sunnah, Islamic videos, Ummah Hub, Ramadan, daily routines and worship tracking. It also includes Deen Guide, an Islamic AI assistant that helps users explore Islamic knowledge.\n\nYou can access the official Deen Sphere website at:\nhttps://deen-sphere1922.vercel.app/"
+    ),
+    sources: []
+  });
+}
+
 if (!hasAttachments && asksAboutDeenSphere) {
   const page = appPages.find(([route, name]) => {
     const label = name.toLowerCase();
