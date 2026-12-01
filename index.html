@@ -12712,11 +12712,22 @@ try {
                 });
               }
 
-         // --- SYNC QURAN BOOKMARK WITH DAILY ROUTINE ---
+        // --- SYNC QURAN BOOKMARK WITH DAILY ROUTINE ---
 
-if (idx === -1) {
+{
   const now = new Date();
   const dsNow = dateStr(now);
+
+  // Check whether any Quran verse bookmarked today remains.
+  const hasBookmarkToday = S.bookmarks.some(bookmark => {
+    if (!bookmark.date) return false;
+
+    const bookmarkDate = new Date(bookmark.date);
+
+    return !isNaN(bookmarkDate.getTime()) &&
+           dateStr(bookmarkDate) === dsNow;
+  });
+
   const day = S.dayCache[dsNow] || await getDay(dsNow);
 
   if (!day.routine) day.routine = {};
@@ -12739,7 +12750,7 @@ if (idx === -1) {
         itemLabel === 'quran (optional)' ||
         itemLabel === 'read quran'
       ) {
-        day.routine[itemKey] = true;
+        day.routine[itemKey] = hasBookmarkToday;
         routineChanged = true;
       }
     });
