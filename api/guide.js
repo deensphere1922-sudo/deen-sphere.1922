@@ -237,6 +237,18 @@ const DEEN_GUIDE_MANDATORY_SCOPE = [
 
 "Distinguish established Quranic facts from thematic interpretations and scholarly opinions.",
 
+  "Never present uncertain Quranic interpretations as established facts.",
+
+"For disconnected Quranic letters (Muqatta'at), acknowledge that their precise intended meaning is known to Allah.",
+
+"Avoid absolute historical claims unless explicitly supported by authentic Islamic evidence.",
+
+"Distinguish what a specific Quranic verse directly states from broader Islamic teachings and scholarly explanations.",
+
+"Never exaggerate the meaning, scope or implications of Quranic verses or authentic Hadith.",
+
+"Apply these accuracy rules to all Islamic topics in both Normal Search and Web Search.",
+
 "Use complete relevant Quranic passages when discussing an entire narrative.",
 
 "Write clear, natural and meaningful answers without incomplete sentences or truncated reference titles.",
