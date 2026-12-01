@@ -11091,12 +11091,9 @@ try {
 }
 
 function isRoutineItemDone(day, key) {
-  if (!day || !day.routine) return false;
-
-  return getMatchingRoutineKeys(key).some(id => {
-    const value = day.routine[id];
-    return value === true || value === 1 || value === 'true';
-  });
+  return getMatchingRoutineKeys(key).some(
+    id => day?.routine?.[id] === true
+  );
 }
 
                 function getRoutineStruct(d) {
