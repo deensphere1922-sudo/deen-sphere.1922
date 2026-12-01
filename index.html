@@ -11833,8 +11833,28 @@ function isRoutineItemDone(day, key) {
 
       for (const [k, , items] of st) {
         if (k === secKey) {
-          const ik = 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-          items.push([ik, trimmed]); 
+         const source = S.routineDraftStruct || S.routineStruct;
+
+const allItems = [
+  source?.weekday || ROUTINE_STRUCT_DEFAULT,
+  source?.weekend || ROUTINE_STRUCT_WEEKEND
+].flatMap(list =>
+  list.flatMap(section => section[2] || [])
+);
+
+const normalize = value =>
+  String(value).trim().toLowerCase().replace(/\s+/g, ' ');
+
+const existingItem = allItems.find(item =>
+  normalize(item[1]) === normalize(trimmed)
+);
+
+const ik = existingItem
+  ? existingItem[0]
+  : 'x' + Date.now().toString(36) +
+    Math.random().toString(36).slice(2, 5);
+
+items.push([ik, trimmed]);
         }
       }
       instantUpdate(st, 'Item added.');
