@@ -10420,7 +10420,7 @@ return `<div class="scr" style="
       for (let i = 0; i < items.length; i++) {
         const ik = items[i][0];
         total++;
-        if (day && day.routine && day.routine[ik]) done++;
+        if (isRoutineItemDone(day, ik)) done++;
       }
     }
     return { done, total };
@@ -10867,7 +10867,7 @@ try {
     el.querySelectorAll('[data-r]').forEach(btn => {
       const k = btn.dataset.r;
       if (!activeKeys.has(k)) return; 
-      const done = !!day.routine?.[k];
+      const done = isRoutineItemDone(day, k);
 
       btn.classList.toggle('done', done);
 
@@ -11062,6 +11062,39 @@ try {
               ['r_witr', 'Witr \u2014 Sunnah'],
             ]],
           ];
+
+          function getMatchingRoutineKeys(key) {
+  const source = S.routineDraftStruct || S.routineStruct;
+
+  const lists = [
+    source?.weekday || ROUTINE_STRUCT_DEFAULT,
+    source?.weekend || ROUTINE_STRUCT_WEEKEND
+  ];
+
+  const items = lists.flatMap(list =>
+    list.flatMap(section => section[2] || [])
+  );
+
+  const normalize = name =>
+    String(name).trim().toLowerCase().replace(/\s+/g, ' ');
+
+  const current = items.find(item => item[0] === key);
+
+  if (!current) return [key];
+
+  return [...new Set([
+    key,
+    ...items
+      .filter(item => normalize(item[1]) === normalize(current[1]))
+      .map(item => item[0])
+  ])];
+}
+
+function isRoutineItemDone(day, key) {
+  return getMatchingRoutineKeys(key).some(
+    id => day?.routine?.[id] === true
+  );
+}
 
                 function getRoutineStruct(d) {
     const dateToCheck = d || new Date();
@@ -11327,7 +11360,7 @@ try {
               <div class="card" style="margin-bottom:6px;">
               ${cleanItems.length === 0 ? `<div class="rowsub" style="padding:8px 4px;">Nothing here yet — add your first item.</div>` : ''}
               ${cleanItems.map(([ik, il], itemIndex) => {
-                const done = !!(day && day.routine && day.routine[ik]);
+              const done = isRoutineItemDone(day, ik);
                 
                 // Hide the X button if it is a protected item OR has Kahf/Mulk in the name
                 const isProtected = PROTECTED_ITEMS.includes(ik) || il.toLowerCase().includes('mulk') || il.toLowerCase().includes('kahf');
@@ -12107,7 +12140,7 @@ try {
       }
 
       const cached = (isEditingPastDay && S.routineDraft) ? S.routineDraft : S.dayCache[dsNow];
-      const currentlyDone = !!cached.routine?.[k];
+     const currentlyDone = isRoutineItemDone(cached, k);
       const nowDone = !currentlyDone;
 
       // Update UI instantly
@@ -12123,7 +12156,9 @@ try {
 
       // Update the data object
       if (!cached.routine) cached.routine = {};
-      cached.routine[k] = nowDone;
+     getMatchingRoutineKeys(k).forEach(id => {
+  cached.routine[id] = nowDone;
+});
 
       if (['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].includes(baseKey)) {
         if (!cached.salah) cached.salah = {};
