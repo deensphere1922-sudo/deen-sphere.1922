@@ -2,6 +2,7 @@
 import webpush from 'web-push';
 import { db } from '../lib/firebase-admin.js';
 import { createHash } from 'node:crypto';
+import { computePrayerTimesFor } from '../lib/prayer-times.js';
 
 // ==========================================
 // VAPID + FIRESTORE
@@ -65,35 +66,65 @@ function isWithinExactWindow(targetMinute, currentMinute) {
 }
 
 // ==========================================
-// ALADHAN — PRAYER TIMES
 // ==========================================
-const METHOD_MAP = { MWL: 3, ISNA: 2, EGYPT: 5, KARACHI: 1, UMMALQURA: 4 };
+// LOCAL PRAYER TIMES — SAME AS WEBSITE
+// ==========================================
+function getLocalPrayerTimings(
+  lat, lng, tzName, calcMethod, asrMethod, localDate
+) {
+  const date = new Date(
+    localDate.year,
+    localDate.month - 1,
+    localDate.day,
+    12
+  );
 
-const timingsCache = new Map();
-async function getAladhanTimings(lat, lng, tzName, calcMethod, asrMethod, localDate) {
-  const dd = pad(localDate.day);
-  const mm = pad(localDate.month);
-  const yyyy = localDate.year;
-  const methodId = METHOD_MAP[calcMethod] || 3;
-  const school = asrMethod === 'hanafi' ? 1 : 0;
+  const wallNoon = Date.UTC(
+    localDate.year,
+    localDate.month - 1,
+    localDate.day,
+    12
+  );
 
-  const url = `https://api.aladhan.com/v1/timings/${dd}-${mm}-${yyyy}?latitude=${lat}&longitude=${lng}&method=${methodId}&school=${school}&timezonestring=${encodeURIComponent(tzName)}`;
-  const cached=timingsCache.get(url); if(cached) return cached;
-  const response = await fetch(url,{signal:AbortSignal.timeout(5000)});
+  const offsetAt = instant => {
+    const parts = localPartsFor(tzName, instant);
 
-  if (!response.ok) throw new Error(`AlAdhan HTTP ${response.status}`);
-  const json = await response.json();
-  if (!json || !json.data || !json.data.timings) throw new Error('AlAdhan invalid');
+    const localMs = Date.UTC(
+      parts.year,
+      parts.month - 1,
+      parts.day,
+      Math.floor(parts.minutes / 60),
+      parts.minutes % 60
+    );
 
-  const timings = json.data.timings;
-  const result = {
-    fajr: timeStringToMinutes(timings.Fajr),
-    dhuhr: timeStringToMinutes(timings.Dhuhr),
-    asr: timeStringToMinutes(timings.Asr),
-    maghrib: timeStringToMinutes(timings.Maghrib),
-    isha: timeStringToMinutes(timings.Isha)
+    return (
+      localMs -
+      Math.floor(instant.getTime() / 60000) * 60000
+    ) / 3600000;
   };
-  if(timingsCache.size>=500) timingsCache.clear(); timingsCache.set(url,result); return result;
+
+  let candidate = new Date(wallNoon);
+
+  for (let i = 0; i < 3; i++) {
+    candidate = new Date(
+      wallNoon - offsetAt(candidate) * 3600000
+    );
+  }
+
+  const times = computePrayerTimesFor(
+    date,
+    lat,
+    lng,
+    offsetAt(candidate),
+    calcMethod,
+    asrMethod
+  );
+
+  return Object.fromEntries(
+    ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].map(
+      key => [key, localPartsFor(tzName, times[key]).minutes]
+    )
+  );
 }
 
 // ==========================================
@@ -287,8 +318,24 @@ export default async function handler(req, res) {
           await send({ title: "📖 Qur'an Reminder", body: "A moment with the Qur'an brings peace." }, `quran-${today}`);
         }
 
-        let userMin;
-        try { userMin = await getAladhanTimings(lat, lng, tzName, calcMethod, asrMethod, localDate); } catch { return; }
+      let userMin;
+
+try {
+  userMin = getLocalPrayerTimings(
+    lat,
+    lng,
+    tzName,
+    calcMethod,
+    asrMethod,
+    localDate
+  );
+} catch (error) {
+  console.error(
+    'PRAYER CALCULATION FAILED:',
+    error.message
+  );
+  return;
+}
 
         const getTargetTime = (minuteOfDay, baseDate) => {
           const dayOffset = Math.floor(minuteOfDay / 1440);
