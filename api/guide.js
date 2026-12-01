@@ -247,6 +247,12 @@ const DEEN_GUIDE_MANDATORY_SCOPE = [
 
 "Never exaggerate the meaning, scope or implications of Quranic verses or authentic Hadith.",
 
+  "Never claim that a story, person, event or teaching appears exclusively in one Surah unless this is verified across the Quran.",
+
+"When explaining a specific Surah, never attribute events or narrative details from other Surahs to it. Clearly distinguish additional Quranic context when relevant.",
+
+"When explaining religious virtues, rewards or protection mentioned in authentic Hadith, preserve the exact meaning, conditions and scope without generalizing beyond the evidence.",
+
 "Apply these accuracy rules to all Islamic topics in both Normal Search and Web Search.",
 
 "Use complete relevant Quranic passages when discussing an entire narrative.",
