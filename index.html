@@ -4279,7 +4279,7 @@ if (typeof window !== 'undefined' && window.speechSynthesis) {
 
               if (key === 'guide-history') {
                 if (!Array.isArray(val)) return;
-                if (S.guideThinking) return;
+               if (S.guideThinking || guideTypingJobs.size) return;
                 if (Date.now() - (window.__guideLocalWriteAt || 0) < 2500) return;
                 const prev = JSON.stringify(S.guideMsgs || []);
                 const next = JSON.stringify(val);
@@ -4722,7 +4722,7 @@ if (key === 'routine-struct' && typeof val === 'string') {
 
               if (key === 'guide-history') {
                 if (!Array.isArray(val)) return;
-                if (S.guideThinking) return;
+              if (S.guideThinking || guideTypingJobs.size) return;
                 if (Date.now() - (window.__guideLocalWriteAt || 0) < 2500) return;
                 const prev = JSON.stringify(S.guideMsgs || []);
                 const next = JSON.stringify(val);
@@ -7854,7 +7854,7 @@ else if (s === 'adhkar') repaintAdhkarFromCache(ds);
                   subscribeToKey('guide-history', (val) => {
               if (!Array.isArray(val)) return;
               // Don't clobber an in-flight local thinking state.
-              if (S.guideThinking) return;
+             if (S.guideThinking || guideTypingJobs.size) return;
               // Don't clobber a message the user just sent/received locally.
               if (Date.now() - (window.__guideLocalWriteAt || 0) < 2500) return;
               const prev = JSON.stringify(S.guideMsgs || []);
@@ -17428,6 +17428,111 @@ let html = escapeGuideSourceHtml(linkedText)
 );            return taskTotal ? renderedLines + (progressRendered ? '' : progressHtml) : renderedLines;
           };
 
+          let guideRequestVersion = 0;
+let activeChatController = null;
+const guideTypingJobs = new Map();
+
+function syncGuideTyping() {
+  for (const [id, job] of guideTypingJobs) {
+    const exists = S.guideMsgs.some(m => m.id === id);
+
+    if (!exists) {
+      clearInterval(job.timer);
+      guideTypingJobs.delete(id);
+      continue;
+    }
+
+    const count = Math.min(
+      job.total,
+      Math.floor(
+        (performance.now() - job.started) / 25
+      ) * 3
+    );
+
+    const thread = S.screen === 'deenguide'
+      ? document.getElementById('guide-thread')
+      : null;
+
+    const bubble = thread &&
+      [...thread.querySelectorAll('[data-guide-typing-id]')]
+        .find(el => el.dataset.guideTypingId === id);
+
+    if (bubble &&
+        (job.bubble !== bubble || job.count !== count)) {
+
+      if (count >= job.total) {
+        bubble.innerHTML = job.html;
+      } else if (count === 0) {
+        bubble.replaceChildren();
+      } else {
+        let left = count;
+
+        for (const node of job.nodes) {
+          if (left <= node.textContent.length) {
+            const range = document.createRange();
+            range.setStart(job.template, 0);
+            range.setEnd(node, left);
+            bubble.replaceChildren(range.cloneContents());
+            break;
+          }
+
+          left -= node.textContent.length;
+        }
+      }
+
+      job.bubble = bubble;
+      job.count = count;
+      thread.scrollTop = thread.scrollHeight;
+    }
+
+    if (count >= job.total) {
+      clearInterval(job.timer);
+      guideTypingJobs.delete(id);
+    }
+  }
+}
+
+function startGuideTyping(id, html) {
+  const template = document.createElement('div');
+  template.innerHTML = html;
+
+  const walker = document.createTreeWalker(
+    template,
+    NodeFilter.SHOW_TEXT
+  );
+
+  const nodes = [];
+  let node;
+
+  while ((node = walker.nextNode())) {
+    if (node.textContent.length) nodes.push(node);
+  }
+
+  const job = {
+    template,
+    nodes,
+    html,
+    started: performance.now(),
+    total: nodes.reduce(
+      (sum, n) => sum + n.textContent.length, 0
+    ),
+    count: -1,
+    bubble: null
+  };
+
+  guideTypingJobs.set(id, job);
+  job.timer = setInterval(syncGuideTyping, 25);
+  syncGuideTyping();
+}
+
+function resetGuideTyping() {
+  for (const job of guideTypingJobs.values()) {
+    clearInterval(job.timer);
+  }
+
+  guideTypingJobs.clear();
+}
+
           function renderDeenGuide() {
             const msgs = S.guideMsgs || [];
             const hasMessages = msgs.length > 0;
@@ -17463,7 +17568,10 @@ let html = escapeGuideSourceHtml(linkedText)
                   if (m.role === 'user') {
                   return `<div class="guide-user-message" style="align-self:flex-end;display:flex;flex-direction:column;align-items:stretch;flex:0 0 auto;width:fit-content;min-width:0;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;word-break:break-word;white-space:normal;overflow-x:hidden;background:var(--green-dim);padding:12px 16px;border-radius:16px 16px 4px 16px;font-size:14px;line-height:1.6;color:var(--tx);"><div style="white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;min-width:0;">${esc(m.text || '')}</div>${renderAttachments(m.attachments)}</div>`;
                   } else {
-                  return `<div style="align-self:flex-start;flex-shrink:0;min-width:0;width:100%;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;word-break:break-word;white-space:normal;overflow-x:hidden;text-align:left;background:var(--card-el);padding:12px 14px;border-radius:16px 16px 16px 4px;font-size:15.5px;line-height:1.62;color:var(--tx);border-left:2px solid var(--green);">${renderGuideMessageText(m.text, m.sources, m.id || '')}${renderGuideSources(m.sources, m.text)}</div>`;
+                  return `<div data-guide-typing-id="${esc(m.id || '')}" style="align-self:flex-start;flex-shrink:0;min-width:0;width:100%;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;word-break:break-word;white-space:normal;overflow-x:hidden;text-align:left;background:var(--card-el);padding:12px 14px;border-radius:16px 16px 16px 4px;font-size:15.5px;line-height:1.62;color:var(--tx);border-left:2px solid var(--green);">${guideTypingJobs.has(m.id)
+  ? ''
+  : renderGuideMessageText(m.text, m.sources, m.id || '')
+    + renderGuideSources(m.sources, m.text)}</div>`;
                   }
                 }).join('')
                                 : `<div class="empty guide-suggestions" style="margin:auto;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;width:100%;">
@@ -17634,8 +17742,6 @@ let html = escapeGuideSourceHtml(linkedText)
             }
             let pendingAttachments = [];
             let guideWebSearchEnabled = false;
-            let guideRequestVersion = 0;
-            let activeChatController = null;
             let transcriptionController = null;
             let mediaRecorder = null;
             let recordingStream = null;
@@ -17695,8 +17801,13 @@ let html = escapeGuideSourceHtml(linkedText)
               container.appendChild(list);
             };
 
-          const appendMessage = (role, text, attachments = [], sources = [], animate = false, messageId = '') => {
+         const appendMessage = (role, text, attachments = [], sources = [], animate = false, messageId = '') => {
+  const thread = S.screen === 'deenguide'
+    ? $('#guide-thread')
+    : null;
+
   if (!thread) return;
+
   const empty = thread.querySelector('.empty');
   if (empty) empty.remove();
 
@@ -17713,6 +17824,7 @@ let html = escapeGuideSourceHtml(linkedText)
     div.appendChild(messageText);
     appendAttachmentCards(div, attachments);
    } else {
+    div.dataset.guideTypingId = messageId;
     // Assistant message: Process Markdown into HTML
     div.style.cssText = 'align-self:flex-start;flex-shrink:0;min-width:0;width:100%;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;word-break:break-word;white-space:normal;overflow-x:hidden;text-align:left;background:var(--card-el);padding:12px 14px;border-radius:16px 16px 16px 4px;font-size:15.5px;line-height:1.62;color:var(--tx);border-left:2px solid var(--green);';
     
@@ -17808,93 +17920,8 @@ let html = escapeGuideSourceHtml(linkedText)
       }));
     };
 
-  if (animate) {
-  const template = document.createElement('div');
-  template.innerHTML = formattedHtml;
-
-  const walker = document.createTreeWalker(
-    template,
-    NodeFilter.SHOW_TEXT
-  );
-
-  const nodes = [];
-  let node;
-
-  while ((node = walker.nextNode())) {
-    if (node.textContent.length > 0) {
-      nodes.push(node);
-    }
-  }
-
-  div.innerHTML = '';
-  div.style.paddingBottom = '12px';
-
-  let nodeIndex = 0;
-  let charIndex = 0;
-  let revealedChars = 0;
-  const totalChars = nodes.reduce((sum, n) => sum + n.textContent.length, 0);
-  const typingStartedAt = performance.now();
-  let typingTimer = null;
-  let typingFinished = false;
-
-  const cleanupTyping = () => {
-    window.clearInterval(typingTimer);
-    document.removeEventListener('visibilitychange', syncTyping);
-    window.removeEventListener('focus', syncTyping);
-  };
-
-  const syncTyping = () => {
-    if (typingFinished) return;
-    if (!div.isConnected) {
-      typingFinished = true;
-      cleanupTyping();
-      return;
-    }
-
-    const target = Math.min(totalChars,
-      Math.floor((performance.now() - typingStartedAt) / 25) * 3);
-
-    if (target >= totalChars) {
-      typingFinished = true;
-      cleanupTyping();
-      div.innerHTML = formattedHtml;
-      div.style.paddingBottom = '12px';
-      setupTaskControls();
-      scrollThread();
-      return;
-    }
-
-    let remaining = target - revealedChars;
-    if (remaining <= 0) return;
-    let lastNode = null;
-    let lastOffset = 0;
-
-    while (remaining > 0 && nodeIndex < nodes.length) {
-      const current = nodes[nodeIndex];
-      const count = Math.min(remaining, current.textContent.length - charIndex);
-      charIndex += count;
-      remaining -= count;
-      revealedChars += count;
-      lastNode = current;
-      lastOffset = charIndex;
-      if (charIndex >= current.textContent.length) {
-        nodeIndex++;
-        charIndex = 0;
-      }
-    }
-
-    if (lastNode) {
-      const range = document.createRange();
-      range.setStart(template, 0);
-      range.setEnd(lastNode, lastOffset);
-      div.replaceChildren(range.cloneContents());
-      scrollThread();
-    }
-  };
-
-  typingTimer = window.setInterval(syncTyping, 25);
-  document.addEventListener('visibilitychange', syncTyping);
-  window.addEventListener('focus', syncTyping);
+ if (animate) {
+  // Typing continues independently of navigation.
 
 } else {
   setupTaskControls();
@@ -17910,8 +17937,18 @@ let html = escapeGuideSourceHtml(linkedText)
 };
 
             let thinkingEl = null;
-            const showThinking = (stage) => {
-              if (!thread) return;
+           const showThinking = (stage) => {
+  S.guideThinkStage = stage || 'Thinking...';
+
+  const thread = S.screen === 'deenguide'
+    ? $('#guide-thread')
+    : null;
+
+  if (!thread) return;
+
+  thinkingEl = thread.querySelector(
+    '#guide-thinking-bubble'
+  );
               if (!thinkingEl) {
                 thinkingEl = document.createElement('div');
                 thinkingEl.id = 'guide-thinking-bubble';
@@ -17926,6 +17963,8 @@ let html = escapeGuideSourceHtml(linkedText)
               scrollThread();
             };
             const hideThinking = () => {
+              const current = $('#guide-thinking-bubble');
+if (current) current.remove();
               if (thinkingEl && thinkingEl.parentNode) thinkingEl.parentNode.removeChild(thinkingEl);
               thinkingEl = null;
             };
@@ -18496,17 +18535,25 @@ const toggleGuideRecording = async () => {
 };
 
             const ensureClearButton = () => {
+              if (S.screen !== 'deenguide') return;
+
+if (S.guideThinking) {
+  $('#guide-clear')?.remove();
+  return;
+}
               const hasMessages = S.guideMsgs.length > 0;
               const existing = $('#guide-clear');
               if (hasMessages && !existing) {
-                const header = document.querySelector('.pg-head');
+               const header = document.querySelector(
+  '#deen-guide-screen .pg-head'
+);  
                 if (header) {
                   const btn = document.createElement('button');
                   btn.className = 'btn-text';
                   btn.id = 'guide-clear';
                   btn.style.cssText = 'font-size:12px;color:var(--amber);border:1px solid var(--border);padding:6px 10px;border-radius:8px;flex-shrink:0;white-space:nowrap;';
                   btn.textContent = 'Clear chat';
-                  btn.onclick = clearChat;
+                btn.onclick = window.__deenCurrentClearChat || clearChat;
                   header.appendChild(btn);
                 }
               }
@@ -18532,6 +18579,7 @@ const toggleGuideRecording = async () => {
             ];
 
             const transitionGuideStage = stage => {
+              S.guideThinkStage = stage;
               const label = $('#guide-thinking-text');
               if (!label) {
                 showThinking(stage);
@@ -18854,6 +18902,14 @@ S.guideMsgs.push({
 });
 
 appendMessage('assistant', out, [], researchSources, true, messageId);
+startGuideTyping(
+  messageId,
+  renderGuideMessageText(
+    out,
+    researchSources,
+    messageId
+  ) + renderGuideSources(researchSources, out)
+);
                 setInputBusy(false);
                 ensureClearButton();
                 setJSON('guide-history', S.guideMsgs).catch(error =>
@@ -18895,8 +18951,9 @@ appendMessage('assistant', out, [], researchSources, true, messageId);
               if (button) button.setAttribute('aria-expanded', 'false');
             };
 
-            const clearChat = async () => {
-              guideRequestVersion++;
+           const clearChat = async () => {
+  guideRequestVersion++;
+  resetGuideTyping();
               attachmentVersion++;
               voiceRequestVersion++;
               if (activeChatController) activeChatController.abort();
@@ -19176,10 +19233,22 @@ if (micButton) {
   );
 });
 
-            const clearBtn = $('#guide-clear');
-            if (clearBtn) clearBtn.onclick = clearChat;
+             window.__deenCurrentClearChat = clearChat;
 
-            scrollThread();
+const clearBtn = $('#guide-clear');
+if (clearBtn) clearBtn.onclick = clearChat;
+
+setInputBusy(S.guideThinking);
+
+if (S.guideThinking) {
+  showThinking(
+    S.guideThinkStage || 'Preparing your answer…'
+  );
+}
+
+syncGuideTyping();
+
+scrollThread();
           }
           /* ============================= SCREEN ACTION BINDER ============================= */
           function bindScreenActions(s) {
