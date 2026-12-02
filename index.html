@@ -3626,6 +3626,40 @@ html[data-theme="dark"] {
   background: transparent !important;
 }
 
+/* MOBILE HOME — NEXT PRAYER CARD VISIBILITY FIX */
+
+@media (max-width: 880px) {
+
+  #home-root .history-sticky-shell .home-fixed-header {
+    overflow: visible !important;
+    position: relative !important;
+    top: auto !important;
+    z-index: auto !important;
+  }
+
+  #home-root .history-sticky-shell .pg-head {
+    position: relative !important;
+    z-index: auto !important;
+    overflow: visible !important;
+  }
+
+  #home-root .history-sticky-shell .pg-head::before,
+  #home-root .history-sticky-shell .pg-head::after {
+    display: none !important;
+    content: none !important;
+  }
+
+  #home-root .home-fixed-header > .card-el {
+    position: relative !important;
+    z-index: 2 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+    animation: none !important;
+  }
+
+}
+
 /* HOME AND ADHKAR HISTORY HEADER */
 .history-sticky-shell {
   position: sticky;
