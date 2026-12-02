@@ -10486,9 +10486,22 @@ function _calculateQuranReadStats(targetDateStr) {
   const previousDateStr = dateStr(previousDate);
 
   // Yesterday's furthest bookmark becomes today's starting position.
-  const previousBookmark = getFurthestBookmark(
-    getDayBookmarks(previousDateStr)
-  );
+const earlierBookmarks = bookmarks.filter(b =>
+  new Date(b.date).getTime() <
+  new Date(targetDateStr + 'T00:00:00').getTime()
+);
+
+const latestPreviousDate = earlierBookmarks.reduce(
+  (latest, b) => {
+    const day = dateStr(new Date(b.date));
+    return day > latest ? day : latest;
+  },
+  ''
+);
+
+const previousBookmark = latestPreviousDate
+  ? getFurthestBookmark(getDayBookmarks(latestPreviousDate))
+  : null;
 
   const previousPosition = previousBookmark
     ? getPosition(previousBookmark)
