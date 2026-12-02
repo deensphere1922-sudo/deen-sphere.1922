@@ -3625,6 +3625,62 @@ html[data-theme="dark"] {
   cursor: not-allowed !important;
   background: transparent !important;
 }
+
+/* HOME AND ADHKAR HISTORY HEADER */
+.history-sticky-shell {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  background: var(--bg);
+  isolation: isolate;
+  display: flow-root;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.history-sticky-shell .home-fixed-header,
+.history-sticky-shell .pg-head,
+.history-sticky-shell .adhkar-fixed-top,
+.history-sticky-shell .routine-past-banner {
+  position: static !important;
+  top: auto !important;
+}
+
+.history-sticky-shell .home-fixed-header,
+.history-sticky-shell .adhkar-fixed-top {
+  margin-bottom: 8px;
+  border-bottom: 0;
+}
+
+.history-sticky-shell .routine-past-banner {
+  margin: 8px 0 0 !important;
+  box-shadow: none !important;
+}
+
+.history-date-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.history-date-controls input {
+  min-width: 0;
+  flex: 1;
+  padding: 8px 10px;
+}
+
+.history-date-controls button {
+  flex-shrink: 0;
+  padding: 8px 12px;
+}
+
+@media (max-width: 880px) {
+  .history-sticky-shell {
+    top: 60px;
+    padding-bottom: 8px;
+  }
+}
 </style>
       <!-- Code injected by Five-server -->
   <script async data-id="five-server" data-file="c:\Users\T0151\Desktop\deensphere1922\index.html" type="application/javascript" src="/fiveserver.js"></script>
@@ -10380,12 +10436,124 @@ return `<div class="scr" style="
       };
     }
 
+    function historyDate(page) {
+  const today = dateStr(new Date());
+  const value = S[page + 'ViewDate'];
+
+  return value && value <= today ? value : today;
+}
+
+function historyIsPast(page) {
+  return historyDate(page) < dateStr(new Date());
+}
+
+function historyPicker(page) {
+  const today = dateStr(new Date());
+  const selected = historyDate(page);
+
+  return `
+    <div class="card" style="padding:10px 12px;margin:0;">
+      <label class="rowsub" style="display:block;margin-bottom:6px;">
+        View a specific day
+      </label>
+
+      <div class="history-date-controls">
+        <button class="btn btn-ghost"
+          id="${page}-history-prev">&#8249;</button>
+
+        <input type="date"
+          id="${page}-history-date"
+          value="${selected}"
+          max="${today}">
+
+        <button class="btn btn-ghost"
+          id="${page}-history-next"
+          ${selected === today ? 'disabled' : ''}>
+          &#8250;
+        </button>
+      </div>
+    </div>
+
+    ${selected < today ? `
+      <div class="card routine-past-banner">
+        <div style="font-size:13px;color:var(--tx);">
+          You are viewing
+          <strong>
+            ${new Date(selected + 'T12:00:00').toDateString()}
+          </strong>.
+        </div>
+
+        <button class="btn btn-ghost btn-block"
+          style="margin-top:8px;"
+          id="${page}-history-today">
+          Jump to Today
+        </button>
+      </div>
+    ` : ''}
+  `;
+}
+
+function bindHistoryPicker(page) {
+  const input = document.getElementById(
+    page + '-history-date'
+  );
+
+  if (!input) return;
+
+  const select = value => {
+    if (
+      S.screen !== page ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(value) ||
+      value > dateStr(new Date())
+    ) return;
+
+    S[page + 'ViewDate'] =
+      value === dateStr(new Date()) ? null : value;
+
+    render();
+  };
+
+  input.onchange = () => {
+    if (input.value) select(input.value);
+    else input.value = historyDate(page);
+  };
+
+  const shift = delta => {
+    const d = new Date(historyDate(page) + 'T12:00:00');
+    d.setDate(d.getDate() + delta);
+    select(dateStr(d));
+  };
+
+  document.getElementById(
+    page + '-history-prev'
+  ).onclick = () => shift(-1);
+
+  document.getElementById(
+    page + '-history-next'
+  ).onclick = () => shift(1);
+
+  const back = document.getElementById(
+    page + '-history-today'
+  );
+
+  if (back) {
+    back.onclick = () => select(dateStr(new Date()));
+  }
+}
+
 
         /* Synchronous Home builders — read only from S.dayCache so the very first
         paint is fully populated. hydrateHome() reuses the same maths to refresh. */
 
-      function _buildHomeSalahListHTML(day) {
-        const t = todaysTimes();
+    function _buildHomeSalahListHTML(day) {
+  const past =
+    S.screen === 'home' && historyIsPast('home');
+
+  const t = past
+    ? timesForDate(
+        new Date(historyDate('home') + 'T12:00:00')
+      )
+    : todaysTimes();
         const order = [
           ['fajr', 'Fajr', t.fajr],
           ['dhuhr', 'Dhuhr', t.dhuhr],
@@ -10402,7 +10570,7 @@ return `<div class="scr" style="
           if (status === 'completed') tag = `<span class="tag tag-green">Completed</span>`;
           else if (passed) tag = `<span class="tag tag-amber">Missed</span>`;
           else tag = `<span class="tag tag-muted">Upcoming</span>`;
-          return `<div class="checkrow"><button class="chk ${status === 'completed' ? 'done' : ''}" data-salah="${k}"></button>
+          return `<div class="checkrow"><button class="chk ${status === 'completed' ? 'done' : ''}" data-salah="${k}" ${past ? 'disabled' : ''}></button>
             <div style="flex:1"><div class="rowtitle">${label}</div><div class="rowsub">${fmtPrayerTime(time)}</div></div>${tag}</div>`;
         }).join('');
         const anyMissed = order.some(([k]) => salah[k] !== 'completed' && order.find(o => o[0] === k)[2] < now);
@@ -10531,11 +10699,20 @@ const previousBookmark = latestPreviousDate
           ];
           const salah = (day && day.salah) || {};
           const completed = order.filter(([k]) => salah[k] === 'completed').length;
-          const routineStats = _routineStatsForDate(day, new Date());
+       const routineStats = _routineStatsForDate(
+  day,
+  new Date(
+    (S.screen === 'home'
+      ? historyDate('home')
+      : dateStr(new Date())) + 'T12:00:00'
+  )
+);
 
                       // --- QUR'AN LOGIC ---
           let quranBlock = '';
-          const todayStr = dateStr(new Date());
+         const todayStr = S.screen === 'home'
+  ? historyDate('home')
+  : dateStr(new Date());
           const quranStats = _calculateQuranReadStats(todayStr);
 
           if (quranStats.lastBookmark && quranStats.versesRead > 0) {
@@ -10572,10 +10749,11 @@ const previousBookmark = latestPreviousDate
       function renderHome() {
         const info = nextPrayerInfo();
         const isFriday = new Date().getDay() === 5;
-        const todayDs = dateStr(new Date());
+       const todayDs = historyDate('home');
         const todayDay = S.dayCache[todayDs] || null;
         return `<div id="home-root">
-              <div class="home-fixed-header">
+  <div class="history-sticky-shell">
+    <div class="home-fixed-header">
                 <div class="pg-head" style="margin-bottom:0;border-bottom:none;padding-bottom:8px;">
                   <div style="color:var(--tx2);font-size:14px;">Assalamu \u2018alaykum</div>
                   <div class="pg-title">${greeting()}${S.profile && S.profile.name ? ', ' + esc(S.profile.name) : ''}</div>
@@ -10612,6 +10790,8 @@ const previousBookmark = latestPreviousDate
                 </div>
                 </div>
               </div>
+              ${historyPicker('home')}
+</div>
               ${isFriday ? `<button class="card" data-nav="jumuah" style="width:100%;text-align:left;display:flex;align-items:center;gap:12px;margin-bottom:16px;border-color:var(--gold);background:var(--gold-dim)">
               ${ICONS.jumuah}<div><div style="font-weight:700;font-size:14.5px">Jumu\u2019ah Mubarak</div><div class="rowsub">Tap to see today\u2019s reminders</div></div></button>` : ''}
               ${isBirthday() ? `<button class="card" data-nav="birthday" style="width:100%;text-align:left;display:flex;align-items:center;gap:12px;margin-bottom:16px;border-color:var(--gold);background:var(--gold-dim)">
@@ -10627,9 +10807,17 @@ const previousBookmark = latestPreviousDate
             </div>`;
       }
 
-      async function hydrateHome() {
-        const ds = dateStr(new Date());
-        const day = await getDay(ds);
+     async function hydrateHome() {
+  const ds = historyDate('home');
+
+  bindHistoryPicker('home');
+
+  const day = await getDay(ds);
+
+  if (
+    S.screen !== 'home' ||
+    ds !== historyDate('home')
+  ) return;
 
         const listEl = document.getElementById('salah-list');
         if (listEl) {
@@ -10677,9 +10865,11 @@ try {
         tickCountdown();
 
         // Refresh today's prayer list and progress for the new date.
-        if (S.screen === 'home') {
-          await hydrateHome();
-        } else if (S.screen === 'routine') {
+       if (S.screen === 'home') {
+  render();
+} else if (S.screen === 'adhkar') {
+  render();
+} else if (S.screen === 'routine') {
           await hydrateRoutine();
        } else if (S.screen === 'tracker') {
   repaintTrackerFromCache();
@@ -10727,6 +10917,11 @@ try {
     content.addEventListener('click', (e) => {
       const b = e.target.closest('[data-salah]');
       if (!b) return;
+
+      if (
+  S.screen === 'home' &&
+  historyIsPast('home')
+) return;
 
       e.preventDefault();
       e.stopPropagation();
@@ -10824,6 +11019,19 @@ try {
         ============================================================ */
 
                     function repaintHomeFromCache(ds) {
+
+                    if (
+  S.screen === 'home' &&
+  ds !== historyDate('home')
+) return;
+
+if (
+  S.screen === 'home' &&
+  historyIsPast('home')
+) {
+  hydrateHome();
+  return;
+}
           const day = S.dayCache[ds];
           if (!day) return;
 
@@ -10895,6 +11103,18 @@ try {
 
 
           function repaintAdhkarFromCache(ds) {
+          if (
+  S.screen === 'adhkar' &&
+  ds !== historyDate('adhkar')
+) return;
+
+if (
+  S.screen === 'adhkar' &&
+  historyIsPast('adhkar')
+) {
+  hydrateAdhkar();
+  return;
+}
             const day = S.dayCache[ds];
             if (!day) return;
             document.querySelectorAll('[data-adk]').forEach(b => {
@@ -12871,9 +13091,11 @@ items.push([ik, trimmed]);
         const activeCat = S.adhkarCat || 'All';
         const allCats = ['All', ...cats];
         return `<div class="adhkar-page">
+  <div class="history-sticky-shell">
           <div class="pg-head"><div class="pg-title">Adhkar &amp; Duas</div><div class="pg-sub">Authentic remembrances with their source.</div></div>
 
               <div class="adhkar-fixed-top">
+              ${historyPicker('adhkar')}
                 <div id="adhkar-toggle" class="grid2" style="margin-bottom:12px;">
                 <button class="btn btn-ghost" data-adk="morning">Morning adhkar — mark done</button>
       <button class="btn btn-ghost" data-adk="evening">Evening adhkar — mark done</button>
@@ -12885,7 +13107,8 @@ items.push([ik, trimmed]);
                 </div>
               </div>
 
-                    <div id="adhkar-list"></div>
+                  </div>
+<div id="adhkar-list"></div>
         </div>`;
       }
 
@@ -12936,12 +13159,16 @@ items.push([ik, trimmed]);
               renderAdhkarList();
             }, { passive: false });
           }
-    async function hydrateAdhkar() {
-  const ds = screen === 'routine'
-    ? (S.routineViewDate || dateStr(new Date()))
-    : dateStr(new Date());
+   async function hydrateAdhkar() {
+  const ds = historyDate('adhkar');
+
+  bindHistoryPicker('adhkar');
     let day = S.dayCache[ds];
     if (!day) { day = await getDay(ds); S.dayCache[ds] = day; }
+    if (
+  S.screen !== 'adhkar' ||
+  ds !== historyDate('adhkar')
+) return;
     day.adhkar = day.adhkar || {};
 
     $$('[data-adk]').forEach(b => {
@@ -12956,11 +13183,22 @@ items.push([ik, trimmed]);
         b.textContent = label + (isDone ? ' ✓ done' : ' — mark done');
         b.setAttribute('aria-pressed', String(isDone));
       };
-      updateButton(done);
+    updateButton(done);
+
+b.disabled = historyIsPast('adhkar');
+
+if (b.disabled && !done) {
+  b.textContent = label + ' — not recorded';
+}
 
       b.onclick = (e) => {
         e.preventDefault();
-        if (b.dataset.busy === '1') return;
+       if (
+  S.screen !== 'adhkar' ||
+  ds !== historyDate('adhkar') ||
+  ds !== dateStr(new Date()) ||
+  b.dataset.busy === '1'
+) return;
         b.dataset.busy = '1';
 
         const cached = S.dayCache[ds] || day;
