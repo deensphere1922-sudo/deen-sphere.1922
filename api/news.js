@@ -14,8 +14,8 @@ const FEEDS = [
     cat: "Community",
   },
 {
-  url: "https://muslimnews.co.uk/feed/",
-  source: "Muslim News",
+  url: "https://muslimmatters.org/feed/",
+  source: "MuslimMatters",
   cat: "Community",
 },
   {
