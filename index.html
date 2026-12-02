@@ -8535,9 +8535,9 @@ if (
                         const doNavigation = () => {
                           if (screen === 'routine' && !S.routineViewDate) {
     try {
-      const savedDate = sessionStorage.getItem(
-        'deenSphereRoutineViewDate'
-      );
+   const savedDate = localStorage.getItem(
+  'deenSphereRoutineViewDate'
+);
 
       if (savedDate && savedDate <= dateStr(new Date())) {
         S.routineViewDate = savedDate;
@@ -10507,9 +10507,28 @@ return `<div class="scr" style="
       };
     }
 
-    function historyDate(page) {
+   function historyDate(page) {
   const today = dateStr(new Date());
-  const value = S[page + 'ViewDate'];
+  const key = page + 'ViewDate';
+
+  if (S[key] === undefined) {
+    try {
+      const saved = localStorage.getItem(
+        'deenSphereHistoryDate_' + page
+      );
+
+      S[key] = saved &&
+        /^\d{4}-\d{2}-\d{2}$/.test(saved) &&
+        saved < today
+        ? saved
+        : null;
+
+    } catch (e) {
+      S[key] = null;
+    }
+  }
+
+  const value = S[key];
 
   return value && value <= today ? value : today;
 }
@@ -10636,8 +10655,21 @@ function bindHistoryPicker(page) {
     ) return;
 clearHistoryEdit(page);
 
-    S[page + 'ViewDate'] =
-      value === dateStr(new Date()) ? null : value;
+ S[page + 'ViewDate'] =
+  value === dateStr(new Date()) ? null : value;
+
+try {
+  if (S[page + 'ViewDate']) {
+    localStorage.setItem(
+      'deenSphereHistoryDate_' + page,
+      value
+    );
+  } else {
+    localStorage.removeItem(
+      'deenSphereHistoryDate_' + page
+    );
+  }
+} catch (e) {}
 
     render();
   };
@@ -11866,9 +11898,18 @@ function isRoutineItemDone(day, key) {
     const isPast = viewDate < today;
     const isEditing = S.routineEditModeDate === viewDate;
 
-    try {
-      sessionStorage.setItem('deenSphereRoutineViewDate', viewDate);
-    } catch (e) {}
+  try {
+  if (viewDate < today) {
+    localStorage.setItem(
+      'deenSphereRoutineViewDate',
+      viewDate
+    );
+  } else {
+    localStorage.removeItem(
+      'deenSphereRoutineViewDate'
+    );
+  }
+} catch (e) {}
 
     // Effective Holiday Mode for the SELECTED date (independent of today's Settings checkbox).
     const viewDateObj = new Date(viewDate + 'T12:00:00');
@@ -12126,13 +12167,20 @@ function isRoutineItemDone(day, key) {
         const back = $('#routine-back-today');
 
         if (back) {
-          back.onclick = () => {
-            S.routineViewDate = null;
-            S.routineEditModeDate = null;
-            S.routineDraft = null;
-            S.routineDraftStruct = null;
-            render();
-          };
+        back.onclick = () => {
+  S.routineViewDate = null;
+  S.routineEditModeDate = null;
+  S.routineDraft = null;
+  S.routineDraftStruct = null;
+
+  try {
+    localStorage.removeItem(
+      'deenSphereRoutineViewDate'
+    );
+  } catch (e) {}
+
+  render();
+};
         }
       }
 
