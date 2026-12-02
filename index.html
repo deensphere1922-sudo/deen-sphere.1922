@@ -8394,6 +8394,20 @@ function updateDeenUrl(screen, arg) {
           /* ============================= RENDER: SHELL ============================= */
                   function go(screen, arg, verseArg) {
 
+                    if (
+  S.screen === 'home' &&
+  screen !== 'home'
+) {
+  clearHistoryEdit('home');
+}
+
+if (
+  S.screen === 'adhkar' &&
+  screen !== 'adhkar'
+) {
+  clearHistoryEdit('adhkar');
+}
+
         // Keep the splash screen visible long enough for the logo, title and
         // tagline to finish appearing. Some startup/auth callbacks can request
         // the main screen before bootSplash() completes, so queue those routes
@@ -10453,6 +10467,63 @@ function historyIsPast(page) {
   return historyDate(page) < dateStr(new Date());
 }
 
+function historyEditing(page) {
+  return historyIsPast(page) &&
+    S[page + 'EditDate'] === historyDate(page);
+}
+
+function clearHistoryEdit(page) {
+  S[page + 'EditDate'] = null;
+  S[page + 'Draft'] = null;
+}
+
+function historyDisplayDay(page, day) {
+  if (!historyEditing(page)) return day;
+
+  const draft = S[page + 'Draft'] || {};
+
+  return {
+    ...(day || {}),
+    salah: {
+      ...(day?.salah || {}),
+      ...(draft.salah || {})
+    },
+    adhkar: {
+      ...(day?.adhkar || {}),
+      ...(draft.adhkar || {})
+    },
+    routine: {
+      ...(day?.routine || {}),
+      ...(draft.routine || {})
+    }
+  };
+}
+
+function historyEditControls(page) {
+  if (!historyIsPast(page)) return '';
+
+  const isEditing = historyEditing(page);
+
+  return `
+    <div class="history-edit-actions">
+      <button type="button"
+        class="btn ${isEditing ? 'btn-primary' : 'btn-ghost'}"
+        id="${page}-history-edit">
+        ${isEditing ? '✓ Save Changes' : '✎ Edit'}
+      </button>
+
+      ${isEditing ? `
+        <button type="button"
+          class="btn btn-ghost"
+          id="${page}-history-cancel"
+          style="color:var(--amber);">
+          Cancel
+        </button>
+      ` : ''}
+    </div>
+  `;
+}
+
 function historyPicker(page) {
   const today = dateStr(new Date());
   const selected = historyDate(page);
@@ -10512,6 +10583,7 @@ function bindHistoryPicker(page) {
       !/^\d{4}-\d{2}-\d{2}$/.test(value) ||
       value > dateStr(new Date())
     ) return;
+clearHistoryEdit(page);
 
     S[page + 'ViewDate'] =
       value === dateStr(new Date()) ? null : value;
@@ -10545,6 +10617,59 @@ function bindHistoryPicker(page) {
   if (back) {
     back.onclick = () => select(dateStr(new Date()));
   }
+  const edit = document.getElementById(
+  page + '-history-edit'
+);
+
+const cancel = document.getElementById(
+  page + '-history-cancel'
+);
+
+if (cancel) {
+  cancel.onclick = () => {
+    clearHistoryEdit(page);
+    render();
+  };
+}
+
+if (edit) {
+  edit.onclick = async () => {
+    const ds = historyDate(page);
+
+    if (!historyIsPast(page)) return;
+
+    if (historyEditing(page)) {
+      if (edit.disabled) return;
+      edit.disabled = true;
+
+      try {
+        const draft = S[page + 'Draft'] || {};
+
+        await getDay(ds);
+        await saveDay(ds, draft);
+
+        clearHistoryEdit(page);
+        toast('Changes saved.');
+      } catch (err) {
+        console.error(err);
+        toast('Unable to save changes.');
+      }
+
+      if (S.screen === page) render();
+
+    } else {
+      S[page + 'EditDate'] = ds;
+
+      S[page + 'Draft'] = {
+        salah: {},
+        routine: {},
+        adhkar: {}
+      };
+
+      render();
+    }
+  };
+}
 }
 
 
@@ -10576,7 +10701,7 @@ function bindHistoryPicker(page) {
           if (status === 'completed') tag = `<span class="tag tag-green">Completed</span>`;
           else if (passed) tag = `<span class="tag tag-amber">Missed</span>`;
           else tag = `<span class="tag tag-muted">Upcoming</span>`;
-          return `<div class="checkrow"><button class="chk ${status === 'completed' ? 'done' : ''}" data-salah="${k}" ${past ? 'disabled' : ''}></button>
+          return `<div class="checkrow"><button class="chk ${status === 'completed' ? 'done' : ''}" data-salah="${k}"${past && !historyEditing('home') ? 'disabled' : ''}></button>
             <div style="flex:1"><div class="rowtitle">${label}</div><div class="rowsub">${fmtPrayerTime(time)}</div></div>${tag}</div>`;
         }).join('');
         const anyMissed = order.some(([k]) => salah[k] !== 'completed' && order.find(o => o[0] === k)[2] < now);
@@ -10756,14 +10881,27 @@ const previousBookmark = latestPreviousDate
         const info = nextPrayerInfo();
         const isFriday = new Date().getDay() === 5;
        const todayDs = historyDate('home');
-        const todayDay = S.dayCache[todayDs] || null;
+      const todayDay = historyDisplayDay(
+  'home',
+  S.dayCache[todayDs] || null
+);
         return `<div id="home-root">
   <div class="history-sticky-shell">
     <div class="home-fixed-header">
                 <div class="pg-head" style="margin-bottom:0;border-bottom:none;padding-bottom:8px;">
-                  <div style="color:var(--tx2);font-size:14px;">Assalamu \u2018alaykum</div>
-                  <div class="pg-title">${greeting()}${S.profile && S.profile.name ? ', ' + esc(S.profile.name) : ''}</div>
-                  <div class="pg-sub">${niceDate()}</div>
+                 <div style="color:var(--tx2);font-size:14px;">
+  Assalamu \u2018alaykum
+</div>
+
+<div class="history-heading-row">
+  <div class="pg-title">
+    ${greeting()}${S.profile && S.profile.name ? ', ' + esc(S.profile.name) : ''}
+  </div>
+
+  ${historyEditControls('home')}
+</div>
+
+<div class="pg-sub">${niceDate()}</div>
                 </div>
                 <div class="card-el" style="padding:18px;border:1px solid var(--border);margin-top:8px;">
                 <div style="display:flex;justify-content:space-between;align-items:flex-start;">
@@ -10818,7 +10956,8 @@ const previousBookmark = latestPreviousDate
 
   bindHistoryPicker('home');
 
-  const day = await getDay(ds);
+  const savedDay = await getDay(ds);
+const day = historyDisplayDay('home', savedDay);
 
   if (
     S.screen !== 'home' ||
@@ -10924,10 +11063,35 @@ try {
       const b = e.target.closest('[data-salah]');
       if (!b) return;
 
-      if (
+     if (
   S.screen === 'home' &&
   historyIsPast('home')
-) return;
+) {
+  e.preventDefault();
+  e.stopPropagation();
+
+  if (!historyEditing('home')) return;
+
+  const ds = historyDate('home');
+  const draft = S.homeDraft;
+
+  const day = historyDisplayDay(
+    'home',
+    S.dayCache[ds] || {}
+  );
+
+  const k = b.dataset.salah;
+  const done = day.salah?.[k] === 'completed';
+
+  draft.salah[k] = done
+    ? 'pending'
+    : 'completed';
+
+  draft.routine['r_' + k] = !done;
+
+  hydrateHome();
+  return;
+}
 
       e.preventDefault();
       e.stopPropagation();
@@ -13098,7 +13262,23 @@ items.push([ik, trimmed]);
         const allCats = ['All', ...cats];
         return `<div class="adhkar-page">
   <div class="history-sticky-shell">
-          <div class="pg-head"><div class="pg-title">Adhkar &amp; Duas</div><div class="pg-sub">Authentic remembrances with their source.</div></div>
+        <div class="pg-head">
+
+  <div class="history-heading-row">
+
+    <div class="pg-title">
+      Adhkar &amp; Duas
+    </div>
+
+    ${historyEditControls('adhkar')}
+
+  </div>
+
+  <div class="pg-sub">
+    Authentic remembrances with their source.
+  </div>
+
+</div>
 
               <div class="adhkar-fixed-top">
               ${historyPicker('adhkar')}
@@ -13175,7 +13355,8 @@ items.push([ik, trimmed]);
   S.screen !== 'adhkar' ||
   ds !== historyDate('adhkar')
 ) return;
-    day.adhkar = day.adhkar || {};
+   day = historyDisplayDay('adhkar', day);
+day.adhkar = day.adhkar || {};
 
     $$('[data-adk]').forEach(b => {
       const key = b.dataset.adk;
@@ -13191,14 +13372,40 @@ items.push([ik, trimmed]);
       };
     updateButton(done);
 
-b.disabled = historyIsPast('adhkar');
+b.disabled =
+  historyIsPast('adhkar') &&
+  !historyEditing('adhkar');
 
 if (b.disabled && !done) {
   b.textContent = label + ' — not recorded';
 }
 
-      b.onclick = (e) => {
-        e.preventDefault();
+     b.onclick = (e) => {
+  e.preventDefault();
+
+  if (
+    S.screen === 'adhkar' &&
+    historyIsPast('adhkar')
+  ) {
+    if (!historyEditing('adhkar')) return;
+    if (ds !== historyDate('adhkar')) return;
+
+    const draft = S.adhkarDraft;
+
+    const current = historyDisplayDay(
+      'adhkar',
+      S.dayCache[ds] || {}
+    );
+
+    const nextDone = !current.adhkar?.[key];
+
+    draft.adhkar[key] = nextDone;
+    draft.routine[routineKey] = nextDone;
+    draft.routine['r_' + routineKey] = nextDone;
+
+    updateButton(nextDone);
+    return;
+  }
        if (
   S.screen !== 'adhkar' ||
   ds !== historyDate('adhkar') ||
@@ -17962,6 +18169,8 @@ function resetGuideTyping() {
   }
 }
 
+
+
 </style>
                 </div>`;
           }
@@ -21187,6 +21396,38 @@ _markPrompted(key);
   #yt-player-overlay.show {
     overscroll-behavior: none !important;
   }
+
+  /* HOME AND ADHKAR — ROUTINE STYLE EDIT BUTTONS */
+
+.history-heading-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.history-edit-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+#home-root #salah-list .chk:disabled,
+.adhkar-page #adhkar-toggle button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+@media (max-width: 480px) {
+  .history-heading-row {
+    flex-wrap: wrap;
+  }
+
+  .history-edit-actions {
+    margin-left: auto;
+  }
+}
 </style>
 
 <script>
