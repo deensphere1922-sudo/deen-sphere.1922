@@ -3658,6 +3658,23 @@ html[data-theme="dark"] {
   box-shadow: none !important;
 }
 
+/* Match Daily Routine header spacing */
+
+.adhkar-page .history-sticky-shell > .pg-head {
+  margin-bottom: 0 !important;
+  padding-bottom: 14px !important;
+  border-bottom: none !important;
+}
+
+.adhkar-page .history-sticky-shell .adhkar-fixed-top {
+  padding-top: 0 !important;
+  margin-top: 0 !important;
+}
+
+.adhkar-page .history-sticky-shell .pg-sub {
+  margin-top: 4px !important;
+}
+
 /* Equal spacing for Adhkar controls */
 .adhkar-page .history-sticky-shell #adhkar-toggle {
   margin-top: 12px !important;
@@ -21396,6 +21413,51 @@ _markPrompted(key);
   #yt-player-overlay.show {
     overscroll-behavior: none !important;
   }
+
+  /* Prevent heading movement when Edit appears */
+
+.history-heading-row,
+.routine-sticky-shell > .pg-head > div:first-child {
+  position: relative;
+  align-items: flex-start !important;
+  min-height: 28px;
+}
+
+.history-heading-row .pg-title,
+.routine-sticky-shell .pg-title {
+  line-height: 28px;
+}
+
+.history-heading-row .history-edit-actions,
+.routine-sticky-shell > .pg-head > div:first-child > div:last-child:has(#routine-edit-toggle) {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+
+.history-heading-row:has(.history-edit-actions),
+.routine-sticky-shell > .pg-head > div:first-child:has(#routine-edit-toggle) {
+  padding-right: 100px;
+}
+
+.history-heading-row:has([id$="-history-cancel"]),
+.routine-sticky-shell > .pg-head > div:first-child:has(#routine-cancel-edit) {
+  padding-right: 245px;
+}
+
+@media (max-width: 480px) {
+  .history-heading-row:has(.history-edit-actions),
+  .routine-sticky-shell > .pg-head > div:first-child:has(#routine-edit-toggle) {
+    padding-right: 0;
+    flex-wrap: wrap;
+  }
+
+  .history-heading-row .history-edit-actions,
+  .routine-sticky-shell > .pg-head > div:first-child > div:last-child:has(#routine-edit-toggle) {
+    position: static;
+    margin-left: auto;
+  }
+}
 
   /* HOME AND ADHKAR — ROUTINE STYLE EDIT BUTTONS */
 
