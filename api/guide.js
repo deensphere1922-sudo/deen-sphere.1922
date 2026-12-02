@@ -1374,47 +1374,96 @@ if (!hasAttachments && isDeenSphereOverview) {
   });
 }
 
-if (!hasAttachments && asksAboutDeenSphere) {
-  const page = appPages.find(([route, name]) => {
-    const label = name.toLowerCase();
-    return (
-      new RegExp(`\\b${route}\\b`, 'i')
-        .test(normalizedQuestion) ||
-      normalizedQuestion.includes(label) ||
-      (route === 'ummahhub' &&
-        normalizedQuestion.includes('ummah hub'))
-    );
-  });
+  
+if (
+  !hasAttachments &&
+  asksAboutDeenSphere &&
+  !/\b(?:fix|code|build|clone|hack)\b/i.test(normalizedQuestion)
+) {
+  const pageRoutes = {
+    home: '/',
+    quran: '/quran',
+    adhkar: '/adhkar-duas',
+    hadith: '/hadith',
+    aqeedah: '/aqeedah',
+    sunnah: '/sunnah-good-deeds',
+    videos: '/islamic-videos',
+    ummahhub: '/ummah-hub',
+    ramadan: '/ramadan',
+    routine: '/daily-routine',
+    tracker: '/tracker',
+    profile: '/profile',
+    settings: '/settings'
+  };
 
-  if (page && !/\b(?:fix|code|build|clone|hack)\b/i.test(normalizedQuestion)) {
-  const [route, name, description] = page;
+  const pageAliases = {
+    home: 'home',
+    quran: 'quran',
+    adhkar: 'adhkar',
+    'adhkar & duas': 'adhkar',
+    'adhkar and duas': 'adhkar',
+    dua: 'adhkar',
+    duas: 'adhkar',
+    hadith: 'hadith',
+    aqeedah: 'aqeedah',
+    aqidah: 'aqeedah',
+    tawheed: 'aqeedah',
+    tawhid: 'aqeedah',
+    sunnah: 'sunnah',
+    'sunnah & good deeds': 'sunnah',
+    'sunnah and good deeds': 'sunnah',
+    'good deeds': 'sunnah',
+    videos: 'videos',
+    'islamic videos': 'videos',
+    ummahhub: 'ummahhub',
+    'ummah hub': 'ummahhub',
+    news: 'ummahhub',
+    ramadan: 'ramadan',
+    routine: 'routine',
+    'daily routine': 'routine',
+    tracker: 'tracker',
+    profile: 'profile',
+    settings: 'settings'
+  };
 
-const pageRoutes = {
-  home: '/',
-  quran: '/quran',
-  adhkar: '/adhkar-duas',
-  hadith: '/hadith',
-  aqeedah: '/aqeedah',
-  sunnah: '/sunnah-good-deeds',
-  videos: '/islamic-videos',
-  ummahhub: '/ummah-hub',
-  ramadan: '/ramadan',
-  routine: '/daily-routine',
-  tracker: '/tracker',
-  profile: '/profile',
-  settings: '/settings'
-};
+  const pattern = new RegExp(
+    '\\b(?:' +
+      Object.keys(pageAliases)
+        .sort((a, b) => b.length - a.length)
+        .join('|') +
+      ')\\b',
+    'gi'
+  );
 
-const pageUrl = appBase + pageRoutes[route];
+  const matchedPages = [
+    ...normalizedQuestion.matchAll(pattern)
+  ]
+    .map(match => {
+      const route = pageAliases[match[0].toLowerCase()];
+      return appPages.find(page => page[0] === route);
+    })
+    .filter(Boolean);
 
-return res.status(200).json({
-  ...makeOpenAIResponse(
-    `${description}\n\nYou can access this feature at ${pageUrl}`
-  ),
-  sources: []
-});
+  if (matchedPages.length > 0) {
+    const answer = matchedPages
+      .map(([route, name, description], index) => {
+        const pageUrl = appBase + pageRoutes[route];
+
+        const heading = matchedPages.length > 1
+          ? `**${index + 1}. ${name} of Deen Sphere**\n\n`
+          : '';
+
+        return `${heading}${description}\n\nYou can access this feature at ${pageUrl}`;
+      })
+      .join('\n\n');
+
+    return res.status(200).json({
+      ...makeOpenAIResponse(answer),
+      sources: []
+    });
   }
 }
+
 
 const isDailyRoutineRequest =
   /^(?:(?:i need|give me|show me|create|make|suggest|prepare|send me)\s+)?(?:a\s+|an\s+|my\s+)?(?:daily\s+)?(?:islamic\s+|muslim\s+)?(?:daily\s+)?routine(?:\s+(?:for me|please|i need))?$/i
