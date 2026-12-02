@@ -21495,6 +21495,14 @@ _markPrompted(key);
 
   /* HOME AND ADHKAR — ROUTINE STYLE EDIT BUTTONS */
 
+/* Disable hover on locked past-day controls */
+
+.adhkar-page #adhkar-toggle button:disabled,
+#home-root #salah-list .chk:disabled {
+  pointer-events: none !important;
+  cursor: default !important;
+}
+
 .history-heading-row {
   display: flex;
   justify-content: space-between;
