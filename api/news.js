@@ -13,11 +13,11 @@ const FEEDS = [
     source: "IlmFeed",
     cat: "Community",
   },
-  {
-    url: "https://www.muslimnews.co.uk/feed/",
-    source: "Muslim News",
-    cat: "Community",
-  },
+{
+  url: "https://muslimnews.co.uk/feed/",
+  source: "Muslim News",
+  cat: "Community",
+},
   {
     url: "https://islamchannel.tv/feed/",
     source: "Islam Channel",
