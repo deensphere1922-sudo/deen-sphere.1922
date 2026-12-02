@@ -8137,7 +8137,7 @@ else if (s === 'adhkar') repaintAdhkarFromCache(ds);
                  ${it.image && it.source !== 'MuslimMatters' ? `
                     <img src="${esc(it.image)}" alt="" loading="lazy"
                       style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;"
-                      onerror="this.style.display='none'">
+                   onerror="this.onerror=null;this.src='/news-fallback.png';"
                   ` : `
                     <!-- This is where your image is used -->
                     <img src="./news-fallback.png" 
