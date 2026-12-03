@@ -4135,6 +4135,108 @@ html[data-theme="dark"] {
   text-align: center !important;
 }
 
+/* DAILY ROUTINE — COMPACT DATE AND HOLIDAY LAYOUT */
+
+.routine-fixed-top .history-pair > .routine-controls-card {
+  display: grid !important;
+  grid-template-columns:
+    minmax(0, 1.2fr)
+    minmax(0, 1fr);
+  align-items: center !important;
+  gap: 12px !important;
+  padding: 12px !important;
+}
+
+.routine-date-panel,
+.routine-holiday-panel {
+  min-width: 0;
+}
+
+.routine-holiday-panel {
+  border-left: 1px solid var(--border);
+  padding-left: 12px;
+}
+
+.routine-date-panel #routine-date {
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 10px 6px !important;
+  font-size: 13px !important;
+}
+
+.routine-holiday-panel .checkrow {
+  gap: 8px !important;
+}
+
+.routine-holiday-panel .chk {
+  flex-shrink: 0 !important;
+}
+
+/* Previous-date notice */
+
+.routine-fixed-top .history-pair > .routine-past-banner {
+  justify-content: center !important;
+  align-items: stretch !important;
+  gap: 8px !important;
+  text-align: left !important;
+}
+
+.routine-fixed-top .routine-past-banner > div {
+  margin: 0 !important;
+  text-align: left !important;
+}
+
+.routine-fixed-top #routine-back-today {
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+  width: 100% !important;
+  justify-content: center !important;
+}
+
+/* MOBILE */
+
+@media (max-width: 880px) {
+
+  .routine-fixed-top .history-pair > .routine-controls-card {
+    display: contents !important;
+  }
+
+  .routine-fixed-top .routine-date-panel,
+  .routine-fixed-top .routine-holiday-panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px !important;
+    box-sizing: border-box;
+  }
+
+  .routine-fixed-top .routine-date-panel {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .routine-fixed-top
+  .history-pair:has(> .routine-past-banner)
+  .routine-date-panel {
+    grid-column: 1;
+  }
+
+  .routine-fixed-top
+  .history-pair > .routine-past-banner {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .routine-fixed-top .routine-holiday-panel {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
 /* NARROW MOBILE SCREENS */
 
 @media (max-width: 480px) {
@@ -12599,27 +12701,48 @@ function isRoutineItemDone(day, key) {
         </div>
       </div>
 
-           <div class="routine-fixed-top">
+       <div class="routine-fixed-top">
   <div class="history-pair">
-        <div class="card" style="margin-bottom:0; padding: 14px 16px;">
-          <label class="rowsub" style="display:block;margin-bottom:6px;">
-            View / edit a specific day
-          </label>
-          <input
-            type="date"
-            id="routine-date"
-            value="${viewDate}"
-            max="${today}"
-            style="width:100%; margin-bottom: 6px;"
-          >
-          <div class="checkrow" style="padding: 8px 0 2px 0; border-bottom:none; ${isPast && !isEditing ? 'opacity:0.55; filter:grayscale(100%); pointer-events:none;' : ''}">
-            <div style="flex:1; min-width:0;">
-              <div class="rowtitle" style="font-size:14.5px; ${isPast && !isEditing ? 'color:var(--tx2);' : ''}">Holiday Mode</div>
-              <div class="rowsub" style="margin-top:2px;">${selectedDateHoliday ? 'Weekend Routine for this date' : 'Weekday Routine for this date'}</div>
+
+    <div class="card routine-controls-card">
+
+      <div class="routine-date-panel">
+        <label class="rowsub" style="display:block;margin-bottom:6px;">
+          View / edit a specific day
+        </label>
+
+        <input
+          type="date"
+          id="routine-date"
+          value="${viewDate}"
+          max="${today}"
+          style="width:100%;margin:0;"
+        >
+      </div>
+
+      <div class="routine-holiday-panel">
+        <div class="checkrow" style="padding:0;border-bottom:none;${isPast && !isEditing ? 'opacity:0.55; filter:grayscale(100%); pointer-events:none;' : ''}">
+
+          <div style="flex:1;min-width:0;">
+            <div class="rowtitle" style="font-size:14.5px;${isPast && !isEditing ? 'color:var(--tx2);' : ''}">
+              Holiday Mode
             </div>
-            <button class="chk ${selectedDateHoliday ? 'done' : ''}" id="routine-holiday-toggle" ${isPast && !isEditing ? 'disabled' : ''}></button>
-                   </div>
+
+            <div class="rowsub" style="margin-top:2px;">
+              ${selectedDateHoliday ? 'Weekend Routine for this date' : 'Weekday Routine for this date'}
+            </div>
+          </div>
+
+          <button
+            class="chk ${selectedDateHoliday ? 'done' : ''}"
+            id="routine-holiday-toggle"
+            ${isPast && !isEditing ? 'disabled' : ''}
+          ></button>
+
         </div>
+      </div>
+
+    </div>
 
         ${isPast ? `
           <div class="card routine-past-banner">
