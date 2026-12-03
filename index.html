@@ -4110,6 +4110,31 @@ html[data-theme="dark"] {
   }
 }
 
+/* DAILY ROUTINE — CENTER PREVIOUS DATE NOTICE */
+
+.routine-fixed-top .history-pair > .routine-past-banner {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  align-items: stretch !important;
+  gap: 8px !important;
+  text-align: left !important;
+}
+
+.routine-fixed-top .routine-past-banner > div {
+  margin: 0 !important;
+  width: 100%;
+  text-align: left !important;
+}
+
+.routine-fixed-top #routine-back-today {
+  margin: 0 !important;
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
+
 /* NARROW MOBILE SCREENS */
 
 @media (max-width: 480px) {
@@ -12601,7 +12626,6 @@ function isRoutineItemDone(day, key) {
             <div style="font-size:13px;color:var(--tx);">
               You are viewing
               <strong>${new Date(viewDate + 'T00:00:00').toDateString()}</strong>.
-              Changes you make will be saved to that date.
             </div>
 
             <button class="btn btn-ghost btn-block"
