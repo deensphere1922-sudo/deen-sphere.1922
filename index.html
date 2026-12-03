@@ -7941,6 +7941,7 @@ if (key === 'routine-struct' && typeof val === 'string') {
     deletedRoutineItems: [], 
     routineDraft: null,         // <--- ADD THIS
     routineDraftStruct: null,   // <--- ADD THIS
+    routineHolidayDraft: null, // Pending Holiday Mode change for a past date
     verseArg: null,
     videoCat: 'Featured', videoQuery: '', videoBlocked: false
   };
@@ -12316,22 +12317,30 @@ function isRoutineItemDone(day, key) {
   );
 }
 
-                function getRoutineStruct(d) {
+                function getRoutineHoliday(dateKey, useDraft = true) {
+    const draft = S.routineHolidayDraft;
+    if (useDraft && S.routineEditModeDate === dateKey && draft?.date === dateKey) {
+      return draft.value;
+    }
+    const saved = S.settings?.holidayDates?.[dateKey];
+    if (saved !== undefined) return saved === true;
+    const day = new Date(dateKey + 'T12:00:00').getDay();
+    return day === 0 || day === 6;
+  }
+
+  function getRoutineStruct(d, useDraft = false) {
     const dateToCheck = d || new Date();
     const dateKey = dateStr(dateToCheck);
     const isWeekendDay = dateToCheck.getDay() === 0 || dateToCheck.getDay() === 6;
     const isFriday = dateToCheck.getDay() === 5;
 
-    let isHoliday;
-    if (S.settings && S.settings.holidayDates && S.settings.holidayDates[dateKey] !== undefined) {
-      isHoliday = S.settings.holidayDates[dateKey] === true;
-    } else {
-      isHoliday = isWeekendDay;
-    }
+    const isHoliday = getRoutineHoliday(dateKey, useDraft);
+    const sourceStruct = useDraft && S.routineEditModeDate === dateKey && S.routineDraftStruct
+      ? S.routineDraftStruct : S.routineStruct;
 
     let baseStruct;
-    if (S.routineStruct && Array.isArray(S.routineStruct.weekday) && Array.isArray(S.routineStruct.weekend)) {
-      baseStruct = isHoliday ? S.routineStruct.weekend : S.routineStruct.weekday;
+    if (sourceStruct && Array.isArray(sourceStruct.weekday) && Array.isArray(sourceStruct.weekend)) {
+      baseStruct = isHoliday ? sourceStruct.weekend : sourceStruct.weekday;
     } else {
       baseStruct = isHoliday ? ROUTINE_STRUCT_WEEKEND : ROUTINE_STRUCT_DEFAULT;
     }
@@ -12427,12 +12436,7 @@ function isRoutineItemDone(day, key) {
     const dateKey = dateStr(dateToCheck);
     const isWeekendDay = dateToCheck.getDay() === 0 || dateToCheck.getDay() === 6;
 
-    let isHoliday;
-    if (S.settings && S.settings.holidayDates && S.settings.holidayDates[dateKey] !== undefined) {
-      isHoliday = S.settings.holidayDates[dateKey] === true;
-    } else {
-      isHoliday = isWeekendDay;
-    }
+    const isHoliday = getRoutineHoliday(dateKey);
 
     const base = isHoliday ? ROUTINE_STRUCT_WEEKEND : ROUTINE_STRUCT_DEFAULT;
 
@@ -12450,12 +12454,7 @@ function isRoutineItemDone(day, key) {
     const dateKey = dateStr(viewDate);
     const isWeekendDay = viewDate.getDay() === 0 || viewDate.getDay() === 6;
 
-    let isHoliday;
-    if (S.settings && S.settings.holidayDates && S.settings.holidayDates[dateKey] !== undefined) {
-      isHoliday = S.settings.holidayDates[dateKey];
-    } else {
-      isHoliday = isWeekendDay;
-    }
+    const isHoliday = getRoutineHoliday(dateKey);
 
     // Keep a stable object holding BOTH weekday and weekend structures.
     if (!S.routineStruct || !S.routineStruct.weekday || !S.routineStruct.weekend) {
@@ -12533,7 +12532,8 @@ function isRoutineItemDone(day, key) {
                 function _buildRoutineBodyHTML(ds, day) {
         const today = dateStr(new Date());
         const isToday = ds === today;
-        const struct = getRoutineStruct(new Date(ds + 'T12:00:00'));
+        if (S.routineEditModeDate === ds && S.routineDraft) day = S.routineDraft;
+        const struct = getRoutineStruct(new Date(ds + 'T12:00:00'), true);
 
         // 🔒 LIST OF ITEM IDs TO PROTECT (Removes the X button)
         const PROTECTED_ITEMS = [
@@ -12665,10 +12665,7 @@ function isRoutineItemDone(day, key) {
     // Effective Holiday Mode for the SELECTED date (independent of today's Settings checkbox).
     const viewDateObj = new Date(viewDate + 'T12:00:00');
     const isWeekendDay = viewDateObj.getDay() === 0 || viewDateObj.getDay() === 6;
-    const selectedDateHoliday =
-      (S.settings && S.settings.holidayDates && S.settings.holidayDates[viewDate] !== undefined)
-        ? S.settings.holidayDates[viewDate] === true
-        : isWeekendDay;
+    const selectedDateHoliday = getRoutineHoliday(viewDate);
 
     const cachedDay = S.dayCache[viewDate] || null;
 
@@ -12824,6 +12821,9 @@ function isRoutineItemDone(day, key) {
 
             S.routineViewDate = v;
             S.routineEditModeDate = null;
+            S.routineHolidayDraft = null;
+            S.routineDraft = null;
+            S.routineDraftStruct = null;
             render();
           };
         }
@@ -12847,20 +12847,15 @@ function isRoutineItemDone(day, key) {
             setTimeout(() => { try { delete holidayToggle.dataset.busy; } catch (_) {} }, 300);
 
             const targetDate = S.routineViewDate || dateStr(new Date());
-            const targetDay = new Date(targetDate + 'T12:00:00');
-            const isWeekendDay = targetDay.getDay() === 0 || targetDay.getDay() === 6;
+            const nextIsHoliday = !getRoutineHoliday(targetDate);
 
-            let currentIsHoliday;
-            if (S.settings.holidayDates && S.settings.holidayDates[targetDate] !== undefined) {
-              currentIsHoliday = S.settings.holidayDates[targetDate] === true;
+            if (isPast && isEditing) {
+              S.routineHolidayDraft = { date: targetDate, value: nextIsHoliday };
             } else {
-              currentIsHoliday = isWeekendDay;
+              if (!S.settings.holidayDates) S.settings.holidayDates = {};
+              S.settings.holidayDates[targetDate] = nextIsHoliday;
+              setJSON('settings', S.settings).catch(() => {});
             }
-
-            const nextIsHoliday = !currentIsHoliday;
-
-            if (!S.settings.holidayDates) S.settings.holidayDates = {};
-            S.settings.holidayDates[targetDate] = nextIsHoliday;
 
             holidayToggle.classList.toggle('done', nextIsHoliday);
 
@@ -12868,8 +12863,6 @@ function isRoutineItemDone(day, key) {
             if (sub) sub.textContent = nextIsHoliday
               ? 'Weekend Routine for this date'
               : 'Weekday Routine for this date';
-
-            setJSON('settings', S.settings).catch(() => {});
 
             // Rebuild the routine body so the correct structure shows instantly.
             const dsNow = S.routineViewDate || dateStr(new Date());
@@ -12897,9 +12890,10 @@ function isRoutineItemDone(day, key) {
               if (typeof initRoutineStickyLayers === 'function') initRoutineStickyLayers();
             });
 
-            toast(nextIsHoliday
-              ? 'Holiday Mode ON for ' + new Date(targetDate + 'T00:00:00').toDateString()
-              : 'Holiday Mode OFF for ' + new Date(targetDate + 'T00:00:00').toDateString());
+            toast(isPast && isEditing
+              ? 'Holiday Mode draft updated. Click Save Changes to apply.'
+              : (nextIsHoliday ? 'Holiday Mode ON for ' : 'Holiday Mode OFF for ')
+                + new Date(targetDate + 'T00:00:00').toDateString());
           };
         }
 
@@ -12911,6 +12905,7 @@ function isRoutineItemDone(day, key) {
           cancelBtn.onclick = (e) => {
             e.preventDefault();
             // Discard the draft and reload the original saved data
+            S.routineHolidayDraft = null;
             S.routineDraft = null;
             S.routineEditModeDate = null;
           S.routineDraftStruct = null;
@@ -12935,9 +12930,20 @@ renderRoutineKeepScroll();
                 await setJSON('routine-struct', S.routineDraftStruct);
                 S.routineStruct = S.routineDraftStruct;
               }
+              // Commit Holiday Mode only when Save Changes is clicked.
+              const holidayDraft = S.routineHolidayDraft;
+              if (holidayDraft?.date === selectedDate) {
+                if (!S.settings.holidayDates) S.settings.holidayDates = {};
+                S.settings.holidayDates[selectedDate] = holidayDraft.value;
+                await setJSON('settings', S.settings);
+              }
+              S.routineHolidayDraft = null;
+              S.routineDraft = null;
+              S.routineDraftStruct = null;
               toast('Changes saved successfully.');
             } else {
               // --- START EDITING ---
+              S.routineHolidayDraft = null;
               // Create a deep copy of the current day so we don't modify the original until "Save" is clicked
               const currentDay = S.dayCache[selectedDate] || null;
               S.routineDraft = currentDay ? JSON.parse(JSON.stringify(currentDay)) : null;
@@ -12960,6 +12966,7 @@ renderRoutineKeepScroll();
         back.onclick = () => {
   S.routineViewDate = null;
   S.routineEditModeDate = null;
+  S.routineHolidayDraft = null;
   S.routineDraft = null;
   S.routineDraftStruct = null;
 
@@ -12990,9 +12997,7 @@ renderRoutineKeepScroll();
         const dateKey = dateStr(selectedDate);
         const isWeekendDay = selectedDate.getDay() === 0 || selectedDate.getDay() === 6;
 
-        const isHoliday = S.settings?.holidayDates?.[dateKey] !== undefined
-            ? S.settings.holidayDates[dateKey] === true
-            : isWeekendDay;
+        const isHoliday = getRoutineHoliday(dateKey);
 
         if (!S.routineDraftStruct.weekday) S.routineDraftStruct.weekday = cloneStructure(ROUTINE_STRUCT_DEFAULT);
         if (!S.routineDraftStruct.weekend) S.routineDraftStruct.weekend = cloneStructure(ROUTINE_STRUCT_WEEKEND);
@@ -13022,9 +13027,7 @@ renderRoutineKeepScroll();
       const dateKey = dateStr(selectedDate);
       const isWeekendDay = selectedDate.getDay() === 0 || selectedDate.getDay() === 6;
 
-      const isHoliday = S.settings?.holidayDates?.[dateKey] !== undefined
-        ? S.settings.holidayDates[dateKey] === true
-        : isWeekendDay;
+      const isHoliday = getRoutineHoliday(dateKey);
 
       if (!S.routineStruct || !Array.isArray(S.routineStruct.weekday) || !Array.isArray(S.routineStruct.weekend)) {
         S.routineStruct = {
@@ -13307,12 +13310,7 @@ items.push([ik, trimmed]);
 
     const dateKey = dateStr(viewDate);
     const isWeekendDay = viewDate.getDay() === 0 || viewDate.getDay() === 6;
-    let isHoliday;
-    if (S.settings && S.settings.holidayDates && S.settings.holidayDates[dateKey] !== undefined) {
-      isHoliday = S.settings.holidayDates[dateKey] === true;
-    } else {
-      isHoliday = isWeekendDay;
-    }
+    const isHoliday = getRoutineHoliday(dateKey);
     
     let baseStruct;
     if (sourceStruct.weekday && sourceStruct.weekend) {
