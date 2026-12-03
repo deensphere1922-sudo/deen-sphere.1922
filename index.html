@@ -12155,6 +12155,30 @@ function isRoutineItemDone(day, key) {
           controls +
           `</div>`;
       }
+
+      function renderRoutineKeepScroll() {
+  const content = document.querySelector('.content');
+
+  const contentTop = content ? content.scrollTop : 0;
+  const windowTop = window.scrollY;
+
+  render();
+
+  const newContent = document.querySelector('.content');
+  const routineBody = document.getElementById('routine-body');
+
+  // Prevent the routine entrance animation from replaying.
+  if (routineBody) {
+    routineBody.classList.remove('ds-routine-sequence');
+  }
+
+  // Restore the exact scroll position.
+  if (newContent) {
+    newContent.scrollTop = contentTop;
+  }
+
+  window.scrollTo(0, windowTop);
+}
     
   function renderRoutine() {
     const today = dateStr(new Date());
@@ -12387,8 +12411,8 @@ function isRoutineItemDone(day, key) {
             // Discard the draft and reload the original saved data
             S.routineDraft = null;
             S.routineEditModeDate = null;
-            S.routineDraftStruct = null; 
-            render(); 
+          S.routineDraftStruct = null;
+renderRoutineKeepScroll();
           };
         }
 
@@ -12422,8 +12446,8 @@ function isRoutineItemDone(day, key) {
               S.routineDraftStruct = JSON.parse(JSON.stringify(S.routineStruct || { weekday: cloneStructure(ROUTINE_STRUCT_DEFAULT), weekend: cloneStructure(ROUTINE_STRUCT_WEEKEND) }));
             }
 
-            S.routineEditModeDate = S.routineEditModeDate === selectedDate ? null : selectedDate;
-            render();
+          S.routineEditModeDate = S.routineEditModeDate === selectedDate ? null : selectedDate;
+renderRoutineKeepScroll();
           };
         }
 
