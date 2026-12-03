@@ -2796,6 +2796,19 @@ body:has(#guide-thread) #back-to-top {
   display: flex !important;
 } 
 
+/* MOBILE — NOTIFICATION WARNING BOX FIX */
+
+@media (max-width: 880px) {
+  #notif-permission-warning {
+    margin-top: 12px !important;
+    margin-bottom: 12px !important;
+    border-radius: 14px !important;
+    height: auto !important;
+    overflow: visible !important;
+    box-sizing: border-box;
+  }
+}
+
 /* MOBILE: Theme switch above bottom navigation */
 @media screen and (max-width: 880px) {
   #theme-toggle.theme-toggle {
