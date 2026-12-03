@@ -5388,23 +5388,7 @@ if (key === 'routine-struct' && typeof val === 'string') {
         const cr = document.getElementById('continue-reading');
         if (!cr) return;
 
-        if (quranHistoryActive()) {
-  const pos = quranHistoryPosition();
-
-  const sur = SURAHS.find(
-    x => x.num === pos.surah
-  );
-
-  const stats = _calculateQuranReadStats(
-    historyDate('quran-library')
-  );
-
-  cr.innerHTML = `
-    <button class="card"
-      style="width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;">
-
-      <div>
-        if (quranHistoryActive()) {
+       if (quranHistoryActive()) {
   cr.innerHTML = '';
   return;
 }
