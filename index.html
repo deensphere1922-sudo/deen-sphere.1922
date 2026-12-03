@@ -3673,6 +3673,12 @@ html[data-theme="dark"] {
 
 }
 
+/* HOME — STICKY SPECIAL EVENT BANNERS */
+#home-root .history-sticky-shell > button.card[data-nav] {
+  margin-top: 8px !important;
+  margin-bottom: 0 !important;
+}
+
 /* HOME AND ADHKAR HISTORY HEADER */
 .history-sticky-shell {
   position: sticky;
@@ -11755,7 +11761,6 @@ const previousBookmark = latestPreviousDate
                 </div>
               </div>
               ${historyPicker('home')}
-</div>
               ${isFriday ? `<button class="card" data-nav="jumuah" style="width:100%;text-align:left;display:flex;align-items:center;gap:12px;margin-bottom:16px;border-color:var(--gold);background:var(--gold-dim)">
               ${ICONS.jumuah}<div><div style="font-weight:700;font-size:14.5px">Jumu\u2019ah Mubarak</div><div class="rowsub">Tap to see today\u2019s reminders</div></div></button>` : ''}
               ${isBirthday() ? `<button class="card" data-nav="birthday" style="width:100%;text-align:left;display:flex;align-items:center;gap:12px;margin-bottom:16px;border-color:var(--gold);background:var(--gold-dim)">
@@ -11764,6 +11769,7 @@ const previousBookmark = latestPreviousDate
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/><path d="M18 4l.7 1.8L20.5 6.5l-1.8.7L18 9l-.7-1.8L15.5 6.5l1.8-.7z" fill="var(--gold)" stroke="none"/></svg>
           <div><div style="font-weight:700;font-size:14.5px">Eid al-Adha Mubarak!</div><div class="rowsub">Bakrid — Tap for today's reminders</div></div>
         </button>` : ''}
+</div>
               <div class="pg-sub" style="font-weight:600;color:var(--tx);margin-bottom:8px;">Today\u2019s prayers</div>
               <div class="card" id="salah-list" style="margin-bottom:16px;">${_buildHomeSalahListHTML(todayDay)}</div>
               <div class="pg-sub" style="font-weight:600;color:var(--tx);margin-bottom:8px;">Today\u2019s progress</div>
