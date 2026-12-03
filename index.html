@@ -3709,6 +3709,47 @@ html[data-theme="dark"] {
   margin-top: 4px !important;
 }
 
+/* QURAN HISTORY HEADER — SAME AS ADHKAR */
+
+.quran-history-library > .pg-head {
+  margin-bottom: 0 !important;
+  padding-bottom: 14px !important;
+  border-bottom: 0 !important;
+  position: relative !important;
+  overflow: visible !important;
+}
+
+.quran-history-library > .pg-head::before,
+.quran-history-library > .pg-head::after {
+  display: none !important;
+}
+
+.quran-history-library .quran-fixed-top {
+  position: static !important;
+  top: auto !important;
+  padding: 12px 0 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+}
+
+.quran-reader-history {
+  margin-bottom: 12px;
+}
+
+.quran-reader-history .routine-past-banner {
+  position: static !important;
+  box-shadow: none !important;
+  margin: 12px 0 0 !important;
+}
+
+[data-bm]:disabled,
+[data-play]:disabled,
+#mark-read:disabled {
+  pointer-events: none !important;
+  cursor: default !important;
+  opacity: .55;
+}
+
 /* Equal spacing for Adhkar controls */
 .adhkar-page .history-sticky-shell #adhkar-toggle {
   margin-top: 12px !important;
@@ -4354,7 +4395,10 @@ if (typeof window !== 'undefined' && window.speechSynthesis) {
                 else if (S.screen === 'quran-reader') {
                   document.querySelectorAll('[data-bm]').forEach(b => {
                     const verseNum = parseInt(b.dataset.bm, 10);
-                    const isBookmarked = S.bookmarks.some(bm => bm.surah === S.arg && bm.verse === verseNum);
+                    const isBookmarked = quranVisibleBookmarks().some(bm =>
+  Number(bm.surah) === Number(S.arg) &&
+  Number(bm.verse) === verseNum
+);
                     b.textContent = isBookmarked ? '★ Bookmarked' : '☆ Bookmark';
                   });
                 }
@@ -4792,7 +4836,10 @@ if (key === 'routine-struct' && typeof val === 'string') {
                 else if (S.screen === 'quran-reader') {
                   document.querySelectorAll('[data-bm]').forEach(b => {
                     const verseNum = parseInt(b.dataset.bm, 10);
-                    const isBookmarked = S.bookmarks.some(bm => bm.surah === S.arg && bm.verse === verseNum);
+                    const isBookmarked = quranVisibleBookmarks().some(bm =>
+  Number(bm.surah) === Number(S.arg) &&
+  Number(bm.verse) === verseNum
+);
                     b.textContent = isBookmarked ? '★ Bookmarked' : '☆ Bookmark';
                   });
                 }
@@ -5340,6 +5387,44 @@ if (key === 'routine-struct' && typeof val === 'string') {
         }
         const cr = document.getElementById('continue-reading');
         if (!cr) return;
+
+        if (quranHistoryActive()) {
+  const pos = quranHistoryPosition();
+
+  const sur = SURAHS.find(
+    x => x.num === pos.surah
+  );
+
+  const stats = _calculateQuranReadStats(
+    historyDate('quran-library')
+  );
+
+  cr.innerHTML = `
+    <button class="card"
+      style="width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;">
+
+      <div>
+        <div class="rowsub">Continue reading</div>
+
+        <div style="font-weight:700">
+          Surah ${pos.surah}:${pos.verse}
+          — ${esc(sur?.translit || '')}
+        </div>
+
+        <div class="rowsub">
+          ${stats.versesRead} verses read
+        </div>
+      </div>
+
+      ${ICONS.chevron}
+    </button>
+  `;
+
+  cr.querySelector('button').onclick = () =>
+    go('quran-reader', pos.surah, pos.verse);
+
+  return;
+}
 
         // Build the full HTML string first.
         let html = '';
@@ -7915,7 +8000,10 @@ else if (s === 'adhkar') repaintAdhkarFromCache(ds);
                 const currentSurah = parseInt(S.arg, 10);
                 document.querySelectorAll('[data-bm]').forEach(b => {
                   const verseNum = parseInt(b.dataset.bm, 10);
-                  const isBookmarked = S.bookmarks.some(bm => bm.surah === currentSurah && bm.verse === verseNum);
+                  const isBookmarked = quranVisibleBookmarks().some(bm =>
+  Number(bm.surah) === currentSurah &&
+  Number(bm.verse) === verseNum
+);
                   b.textContent = isBookmarked ? '★ Bookmarked' : '☆ Bookmark';
                 });
               }
@@ -8439,6 +8527,21 @@ function updateDeenUrl(screen, arg) {
 
           /* ============================= RENDER: SHELL ============================= */
                   function go(screen, arg, verseArg) {
+                    if (
+  ['quran-library', 'quran-reader']
+    .includes(S.screen) &&
+  !['quran-library', 'quran-reader']
+    .includes(screen)
+) {
+  clearHistoryEdit('quran-library');
+}
+
+if (
+  screen === 'quran-reader' &&
+  historyIsPast('quran-library')
+) {
+  _qStopAudio();
+}
 
                     if (
   S.screen === 'home' &&
@@ -10528,6 +10631,97 @@ return `<div class="scr" style="
   return value && value <= today ? value : today;
 }
 
+function quranHistoryActive() {
+  return ['quran-library', 'quran-reader']
+    .includes(S.screen) &&
+    historyIsPast('quran-library');
+}
+
+function quranBookmarksForDate(ds) {
+  return (S.bookmarks || []).filter(b =>
+    b.date &&
+    Number.isFinite(new Date(b.date).getTime()) &&
+    dateStr(new Date(b.date)) === ds
+  );
+}
+
+function quranVisibleBookmarks() {
+
+  if (!quranHistoryActive()) {
+    return S.bookmarks || [];
+  }
+
+  if (historyEditing('quran-library')) {
+    return S['quran-libraryDraft']?.bookmarks || [];
+  }
+
+  return quranBookmarksForDate(
+    historyDate('quran-library')
+  );
+}
+
+function quranHistoryPosition() {
+  const ds = historyDate('quran-library');
+  const list = quranVisibleBookmarks();
+
+  const prior = (S.bookmarks || [])
+    .filter(b =>
+      b.date && dateStr(new Date(b.date)) < ds
+    )
+    .sort((a, b) =>
+      dateStr(new Date(b.date)).localeCompare(
+        dateStr(new Date(a.date))
+      ) ||
+      _qGlobalAyah(b.surah, b.verse) -
+      _qGlobalAyah(a.surah, a.verse)
+    );
+
+  return [...list].sort((a, b) =>
+    _qGlobalAyah(b.surah, b.verse) -
+    _qGlobalAyah(a.surah, a.verse)
+  )[0] || prior[0] || { surah: 1, verse: 1 };
+}
+
+async function syncQuranRoutineDate(ds) {
+  const day = await getDay(ds);
+  const routine = { ...(day.routine || {}) };
+
+  const has = quranBookmarksForDate(ds).length > 0;
+
+  getRoutineStruct(
+    new Date(ds + 'T12:00:00')
+  ).forEach(section => {
+    (section[2] || []).forEach(item => {
+      const label = String(item[1])
+        .toLowerCase()
+        .replace(/[’‘']/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+     if (label === 'reciting quran') {
+
+  routine[item[0]] = has;
+
+} else if (
+  ['quran (optional)', 'read quran'].includes(label)
+) {
+
+  if (has) {
+    routine[item[0]] = true;
+  }
+
+}
+    });
+  });
+
+  await saveDay(ds, { routine });
+
+  return await setJSON(
+    'day:' + ds,
+    S.dayCache[ds]
+  );
+}
+
 function historyIsPast(page) {
   return historyDate(page) < dateStr(new Date());
 }
@@ -10644,13 +10838,23 @@ function bindHistoryPicker(page) {
 
   const select = value => {
     if (
-      S.screen !== page ||
+    (
+  S.screen !== page &&
+  !(
+    page === 'quran-library' &&
+    S.screen === 'quran-reader'
+  )
+) ||
       !/^\d{4}-\d{2}-\d{2}$/.test(value) ||
       value > dateStr(new Date())
     ) return;
 clearHistoryEdit(page);
 
- S[page + 'ViewDate'] =
+if (page === 'quran-library') {
+  _qStopAudio();
+}
+
+S[page + 'ViewDate'] =
   value === dateStr(new Date()) ? null : value;
 
 try {
@@ -10723,26 +10927,67 @@ if (edit) {
       try {
         const draft = S[page + 'Draft'] || {};
 
-        await getDay(ds);
-        await saveDay(ds, draft);
+      if (page === 'quran-library') {
+  const old = S.bookmarks || [];
 
-        clearHistoryEdit(page);
-        toast('Changes saved.');
+  const next = old.filter(b =>
+    !b.date ||
+    dateStr(new Date(b.date)) !== ds
+  ).concat(draft.bookmarks || []);
+
+  S.bookmarks = next;
+
+  const synced = await setJSON(
+    'bookmarks',
+    next
+  );
+
+  const routineSynced =
+    await syncQuranRoutineDate(ds);
+
+  clearHistoryEdit(page);
+
+  toast(
+    synced && routineSynced
+      ? 'Changes saved.'
+      : 'Saved locally; cloud sync not confirmed.'
+  );
+
+} else {
+  await getDay(ds);
+  await saveDay(ds, draft);
+
+  clearHistoryEdit(page);
+  toast('Changes saved.');
+}
       } catch (err) {
         console.error(err);
         toast('Unable to save changes.');
       }
 
-      if (S.screen === page) render();
+   if (
+  S.screen === page ||
+  (
+    page === 'quran-library' &&
+    S.screen === 'quran-reader'
+  )
+) render();
 
     } else {
       S[page + 'EditDate'] = ds;
 
       S[page + 'Draft'] = {
-        salah: {},
-        routine: {},
-        adhkar: {}
-      };
+  salah: {},
+  routine: {},
+  adhkar: {},
+
+  ...(page === 'quran-library'
+    ? {
+        bookmarks: quranBookmarksForDate(ds)
+          .map(b => ({ ...b }))
+      }
+    : {})
+};
 
       render();
     }
@@ -12706,7 +12951,9 @@ items.push([ik, trimmed]);
 
           /* ============================= QUR'AN ============================= */
         function renderQuranLibrary() {
-        const p = S.quranProgress || { surah: 1, verse: 1 };
+     const p = quranHistoryActive()
+  ? quranHistoryPosition()
+  : S.quranProgress || { surah: 1, verse: 1 };
         let crHTML = '';
         if (!(p.surah === 1 && p.verse === 1) || _fullSurahOwnsPointer || p.clientUpdatedAt) {
           const sur = SURAHS.find(x => x.num === p.surah);
@@ -12716,14 +12963,31 @@ items.push([ik, trimmed]);
           }
         }
         return `
-          <div class="pg-head">
-            <div class="pg-title">Qur\u2019an</div>
-            <div class="pg-sub">All 114 Surahs. A verified-source disclaimer applies where noted below.</div>
-          </div>
-          <div class="quran-fixed-top">
-            <input id="quran-search" placeholder="Search by number, Arabic, English or transliteration">
-            <div id="continue-reading">${crHTML}</div>
-          </div>
+         <div class="history-sticky-shell quran-history-library">
+
+  <div class="pg-head">
+
+    <div class="history-heading-row">
+      <div class="pg-title">Qur\u2019an</div>
+      ${historyEditControls('quran-library')}
+    </div>
+
+    <div class="pg-sub">
+      All 114 Surahs. A verified-source disclaimer applies where noted below.
+    </div>
+
+  </div>
+
+  ${historyPicker('quran-library')}
+
+  <div class="quran-fixed-top">
+    <input id="quran-search"
+      placeholder="Search by number, Arabic, English or transliteration">
+
+    <div id="continue-reading">${crHTML}</div>
+  </div>
+
+</div>
           <div id="quran-grid" style="padding-top: 4px;"></div>
           <div class="card" style="margin-top:18px;background:var(--bg2)">
             <div class="rowsub" style="line-height:1.6">
@@ -12734,6 +12998,7 @@ items.push([ik, trimmed]);
           </div>`;
       }
         async function hydrateQuranLibrary() {
+          bindHistoryPicker('quran-library');
         _refreshContinueReadingBox();
         renderQuranGrid('');
         const s = $('#quran-search');
@@ -12942,14 +13207,23 @@ items.push([ik, trimmed]);
             </div>` : '';
 
                   container.innerHTML = `
-                  <div class="quran-reader-sticky-head">
-              ${backButton('Qur\u2019an')}
+                 <div class="quran-reader-sticky-head">
+
+  <div class="history-heading-row">
+    ${backButton('Qur\u2019an')}
+    ${historyEditControls('quran-library')}
+  </div>
                       <div style="text-align:center;margin-bottom:16px;">
                 <div class="arabic-q" style="font-size:28px;">سورة ${meta.arName}</div>
                 <div style="color:var(--tx2);font-size:14px;margin-top:4px;">Surah ${meta.translit} — ${meta.enName} • ${meta.verses} verses • ${meta.place}</div>
               </div>
 
-              <div class="bismillah-and-reciter-row">
+             <div class="quran-reader-history">
+  ${historyPicker('quran-library')}
+</div>
+
+<div class="bismillah-and-reciter-row"
+  ${quranHistoryActive() ? 'style="display:none"' : ''}>
                 ${bismillah}
                         <div class="card reciter-card" data-surah="${num}" style="padding:14px;margin-bottom:16px;">
                   
@@ -12985,18 +13259,28 @@ items.push([ik, trimmed]);
 
             <div style="padding-top:14px;">
               ${data.verses.map(v => {
-                const bm = S.bookmarks.some(b => b.surah === num && b.verse === v.num);
+             const bm = quranVisibleBookmarks().some(b =>
+  Number(b.surah) === Number(num) &&
+  Number(b.verse) === Number(v.num)
+);
                 return `
                     <div class="card" data-verse-num="${v.num}" style="margin-bottom:14px;padding:20px;">
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
                       <div style="display:flex;align-items:center;gap:8px;">
-                        <button class="btn-text" data-play="${num}:${v.num}" style="display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:2px 6px;">
+                        <button class="btn-text" data-play="${num}:${v.num}"
+${quranHistoryActive() ? 'disabled' : ''} style="display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:2px 6px;">
                           <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
                           Play
                         </button>
                         <span class="tag tag-green" style="font-size:11px;">${meta.translit} ${v.num}</span>
                       </div>
-                      <button class="btn-text" data-bm="${v.num}" style="font-size:12px;">${bm ? '\u2605 Bookmarked' : '\u2606 Bookmark'}</button>
+                     <button class="btn-text"
+  data-bm="${v.num}"
+  ${quranHistoryActive() &&
+    !historyEditing('quran-library')
+      ? 'disabled'
+      : ''}
+  style="font-size:12px;">${bm ? '\u2605 Bookmarked' : '\u2606 Bookmark'}</button>
                     </div>
                       <div class="arabic-indopak" lang="ar" dir="rtl" style="margin-bottom:14px;">
       ${v.ar}
@@ -13008,13 +13292,18 @@ items.push([ik, trimmed]);
                     </div>`;
               }).join('')}
               <div style="margin-top:16px;">
-                <button class="btn btn-ghost btn-block" id="mark-read">Mark as read \u2022 log verses</button>
+                <button class="btn btn-ghost btn-block" id="mark-read"
+${quranHistoryActive() ? 'disabled' : ''}>Mark as read \u2022 log verses</button>
               </div>
             </div>`;
 
-        bindGlobalNav();
-        bindQuranReader(num);
-        bindQuranAudio(num, meta);
+       bindGlobalNav();
+bindHistoryPicker('quran-library');
+bindQuranReader(num);
+
+if (!quranHistoryActive()) {
+  bindQuranAudio(num, meta);
+}
 
                   if (S.verseArg) {
           const verseToScrollTo = Number(S.verseArg);
@@ -13245,105 +13534,123 @@ items.push([ik, trimmed]);
             setTimeout(saveIfChanged, 1500);
           }
                     function bindQuranReader(num) {
-            $$('[data-bm]').forEach(b => b.onclick = async () => {
-              const v = parseInt(b.dataset.bm);
-              const idx = S.bookmarks.findIndex(x => x.surah === num && x.verse === v);
 
-              if (idx > -1) {
-                // Removing bookmark
-                S.bookmarks.splice(idx, 1);
-              } else {
-                // Adding bookmark
-                S.bookmarks.push({
-                  surah: num,
-                  verse: v,
-                  arName: SURAHS.find(s => s.num === num).arName,
-                  translit: SURAHS.find(s => s.num === num).translit,
-                  date: new Date().toISOString(),
-                  ar: (FULL_TEXT[num] && FULL_TEXT[num].verses[v - 1]) || ''
-                });
-              }
+  $$('[data-bm]').forEach(b => {
+    b.onclick = async () => {
 
-        // --- SYNC QURAN BOOKMARK WITH DAILY ROUTINE ---
-
-{
-  const now = new Date();
-  const dsNow = dateStr(now);
-
-  // Check whether any Quran verse bookmarked today remains.
-  const hasBookmarkToday = S.bookmarks.some(bookmark => {
-    if (!bookmark.date) return false;
-
-    const bookmarkDate = new Date(bookmark.date);
-
-    return !isNaN(bookmarkDate.getTime()) &&
-           dateStr(bookmarkDate) === dsNow;
-  });
-
-  const day = S.dayCache[dsNow] || await getDay(dsNow);
-
-  if (!day.routine) day.routine = {};
-
-  const activeStruct = getRoutineStruct(now);
-  let routineChanged = false;
-
-  activeStruct.forEach(section => {
-    (section[2] || []).forEach(item => {
-      const itemKey = item[0];
-
-      const itemLabel = String(item[1])
-        .toLowerCase()
-        .replace(/[’‘']/g, '')
-        .replace(/\s+/g, ' ')
-        .trim();
+      const past = quranHistoryActive();
 
       if (
-        itemLabel === 'reciting quran' ||
-        itemLabel === 'quran (optional)' ||
-        itemLabel === 'read quran'
-      ) {
-        day.routine[itemKey] = hasBookmarkToday;
-        routineChanged = true;
+        past &&
+        !historyEditing('quran-library')
+      ) return;
+
+      const ds = historyDate('quran-library');
+      const v = Number(b.dataset.bm);
+
+      const list = past
+        ? S['quran-libraryDraft'].bookmarks
+        : S.bookmarks;
+
+    const idx = list.findIndex(x =>
+  Number(x.surah) === Number(num) &&
+  Number(x.verse) === v &&
+  (
+    !past ||
+    (
+      x.date &&
+      dateStr(new Date(x.date)) === ds
+    )
+  )
+);
+
+      if (idx >= 0) {
+        list.splice(idx, 1);
+      } else {
+
+        const meta = SURAHS.find(
+          x => x.num === num
+        );
+
+        list.push({
+          surah: num,
+          verse: v,
+          arName: meta.arName,
+          translit: meta.translit,
+
+          date: past
+            ? new Date(
+                ds + 'T12:00:00'
+              ).toISOString()
+            : new Date().toISOString(),
+
+          ar: (
+            FULL_TEXT[num] &&
+            FULL_TEXT[num].verses[v - 1]
+          ) || ''
+        });
       }
-    });
+
+      b.textContent = idx >= 0
+        ? '☆ Bookmark'
+        : '★ Bookmarked';
+
+      if (past) {
+        toast('Draft updated. Click Save Changes.');
+        return;
+      }
+
+      await setJSON('bookmarks', S.bookmarks);
+      await syncQuranRoutineDate(ds);
+
+      toast(
+        idx >= 0
+          ? 'Bookmark removed'
+          : 'Verse bookmarked'
+      );
+    };
   });
 
-  if (routineChanged) {
-    S.dayCache[dsNow] = day;
-    await saveDay(dsNow, day);
+  const mr = $('#mark-read');
+
+  if (mr) {
+    mr.onclick = async () => {
+
+      if (quranHistoryActive()) return;
+
+      const meta = SURAHS.find(
+        x => x.num === num
+      );
+
+      const totalVerses = meta
+        ? meta.verses
+        : 1;
+
+      await trackQuranVerses(
+        num,
+        totalVerses
+      );
+
+      if (!S.completedSurahs.includes(num)) {
+
+        S.completedSurahs.push(num);
+
+        await setJSON(
+          'completed-surahs',
+          S.completedSurahs
+        );
+      }
+
+      toast(
+        'Marked ' + meta.translit + ' as read ✔'
+      );
+    };
+  }
+
+  if (!quranHistoryActive()) {
+    attachQuranScrollProgress(num);
   }
 }
-
-// --- END QURAN ROUTINE SYNC ---
-
-              // Bookmarking persists ONLY the bookmarks list. 
-              await setJSON('bookmarks', S.bookmarks);
-
-              b.textContent = idx > -1 ? '☆ Bookmark' : '★ Bookmarked';
-              toast(idx > -1 ? 'Bookmark removed' : 'Verse bookmarked');
-              
-              // Refresh Home screen if visible
-              if (S.screen === 'home') {
-                repaintHomeFromCache(dateStr(new Date()));
-              }
-            });
-
-            const mr = $('#mark-read');
-            if (mr) mr.onclick = async () => {
-              const meta = SURAHS.find(x => x.num === num);
-              const totalVerses = meta ? meta.verses : 1;
-              await trackQuranVerses(num, totalVerses);
-
-              if (!S.completedSurahs.includes(num)) {
-                S.completedSurahs.push(num);
-                await setJSON('completed-surahs', S.completedSurahs);
-              }
-
-              toast('Marked ' + meta.translit + ' as read ✔');
-            };
-
-            attachQuranScrollProgress(num);
-          }
 
           /* ============================= ADHKAR ============================= */
       /* Synchronous Adhkar list builder — reads only from the static ADHKAR array
