@@ -98,13 +98,24 @@ export default async function handler(req, res) {
       });
     }
 
-    const payload = {
-      title: 'Deen Sphere Test',
-      body: 'Desktop and mobile push notification test.',
-      icon: '/Deensphere_app_icon.png',
-      url: '/',
-      tag: 'test-push-' + Date.now()
-    };
+   const isCheck = req.body?.kind === 'check';
+
+const payload = {
+  title: isCheck
+    ? '🕌 Dhuhr Check'
+    : '🕌 Dhuhr Prayer',
+
+  body: isCheck
+    ? 'Did you offer Dhuhr? Tap to log your prayer now.'
+    : 'Time for Dhuhr. Take a break and reconnect with Allah.',
+
+  prayer: 'dhuhr',
+  kind: isCheck ? 'check' : 'time',
+  targetTime: Date.now(),
+  icon: '/Deensphere_app_icon.png',
+  url: '/',
+  tag: 'test-dhuhr-' + Date.now()
+};
 
     const results = await Promise.allSettled(
       subscriptions.map(async doc => {
