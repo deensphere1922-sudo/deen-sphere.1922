@@ -10796,6 +10796,50 @@ function historyPicker(page) {
   `;
 }
 
+function refreshHistoryEditView(page) {
+
+  if (
+    page === 'quran-library' &&
+    S.screen === 'quran-reader'
+  ) {
+
+    const actions = document.querySelector(
+      '.quran-reader-sticky-head .history-edit-actions'
+    );
+
+    if (actions) {
+      actions.outerHTML = historyEditControls(page);
+    }
+
+    const bookmarks = quranVisibleBookmarks();
+    const editing = historyEditing(page);
+
+    document.querySelectorAll('[data-bm]').forEach(b => {
+
+      const verse = Number(b.dataset.bm);
+
+      const bookmarked = bookmarks.some(bm =>
+        Number(bm.surah) === Number(S.arg) &&
+        Number(bm.verse) === verse
+      );
+
+      b.disabled = !editing;
+
+      b.textContent = bookmarked
+        ? '★ Bookmarked'
+        : '☆ Bookmark';
+
+    });
+
+    bindHistoryPicker(page);
+
+    return;
+  }
+
+  render();
+}
+
+
 function bindHistoryPicker(page) {
   const input = document.getElementById(
     page + '-history-date'
@@ -10877,7 +10921,7 @@ const cancel = document.getElementById(
 if (cancel) {
   cancel.onclick = () => {
     clearHistoryEdit(page);
-    render();
+    refreshHistoryEditView(page);
   };
 }
 
@@ -10938,7 +10982,7 @@ if (edit) {
     page === 'quran-library' &&
     S.screen === 'quran-reader'
   )
-) render();
+) refreshHistoryEditView(page);
 
     } else {
       S[page + 'EditDate'] = ds;
@@ -10956,7 +11000,7 @@ if (edit) {
     : {})
 };
 
-      render();
+      refreshHistoryEditView(page);
     }
   };
 }
