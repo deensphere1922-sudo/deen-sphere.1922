@@ -5404,25 +5404,8 @@ if (key === 'routine-struct' && typeof val === 'string') {
       style="width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;">
 
       <div>
-        <div class="rowsub">Continue reading</div>
-
-        <div style="font-weight:700">
-          Surah ${pos.surah}:${pos.verse}
-          — ${esc(sur?.translit || '')}
-        </div>
-
-        <div class="rowsub">
-          ${stats.versesRead} verses read
-        </div>
-      </div>
-
-      ${ICONS.chevron}
-    </button>
-  `;
-
-  cr.querySelector('button').onclick = () =>
-    go('quran-reader', pos.surah, pos.verse);
-
+        if (quranHistoryActive()) {
+  cr.innerHTML = '';
   return;
 }
 
@@ -12984,7 +12967,7 @@ items.push([ik, trimmed]);
     <input id="quran-search"
       placeholder="Search by number, Arabic, English or transliteration">
 
-    <div id="continue-reading">${crHTML}</div>
+ <div id="continue-reading">${quranHistoryActive() ? '' : crHTML}</div>
   </div>
 
 </div>
