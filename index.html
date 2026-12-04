@@ -12641,7 +12641,7 @@ function isRoutineItemDone(day, key) {
                   </div>
                   <button class="chk ${done ? 'done' : ''}" data-r="${ik}"></button>
                   <div style="flex:1;min-width:0;">
-                    <div class="rowtitle" data-edit-item="${ik}" style="${done ? 'color:var(--tx2);text-decoration:line-through' : ''};cursor:pointer;" title="Tap to edit">${esc(il)}</div>
+                    <div class="rowtitle" data-edit-item="${ik}" style="${done ? 'color:var(--tx2);text-decoration:line-through' : ''};cursor:pointer;" title="Tap to edit">${esc(ik === 'r_dhuhr' && new Date(ds + 'T12:00:00').getDay() === 5 ? 'Dhuhr / Jumu’ah' : il)}</div>
                   </div>
                   ${isProtected ? '' : `<button class="btn-text" data-del-item="${ik}" style="font-size:12px;padding:4px 8px;color:var(--amber);" title="Delete item">✕</button>`}
                 </div>`;
