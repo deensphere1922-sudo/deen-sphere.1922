@@ -237,6 +237,17 @@ textarea,
   user-select: text;
 }
 
+/* DEEN GUIDE — AUTO-FIT ASSISTANT MESSAGE BOX */
+#guide-thread > div[data-guide-typing-id] {
+  width: fit-content !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  align-self: flex-start !important;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
               /* Allow text selection only inside Deen Guide messages */
 #guide-thread > .guide-user-message > div:first-child,
 #guide-thread > div:not(.guide-user-message):not(.empty),
