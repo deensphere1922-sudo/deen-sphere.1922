@@ -4243,20 +4243,69 @@ html[data-theme="dark"] {
   }
 }
 
-/* NARROW MOBILE SCREENS */
-
-@media (max-width: 480px) {
-
-  .history-pair:has(> .routine-past-banner)
-  .history-date-controls {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+/* MOBILE — MATCH DAILY ROUTINE DATE CARDS */
+@media (max-width: 880px) {
+  .history-pair > .history-picker-card {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    min-width: 0;
+    padding: 10px !important;
+    border-radius: 12px !important;
   }
 
-  .history-pair:has(> .routine-past-banner)
-  .history-date-controls input[type="date"] {
-    grid-column: 1 / -1;
-    grid-row: 1;
+  .history-pair > .history-picker-card > label {
+    margin: 0 !important;
+  }
+
+  .history-picker-card .history-date-controls {
+    display: flex !important;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .history-picker-card .history-date-controls > button {
+    display: none !important;
+  }
+
+  .history-picker-card .history-date-controls > input[type="date"] {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: 40px !important;
+    margin: 0 !important;
+    padding: 8px 6px !important;
+    font-size: 13px !important;
+    box-sizing: border-box;
+  }
+
+  .history-picker-card input[type="date"]::-webkit-date-and-time-value {
+    text-align: left;
+  }
+
+  .history-pair:has(> .history-picker-card) > .routine-past-banner {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    text-align: left !important;
+    margin: 0 !important;
+  }
+
+  .history-pair:has(> .history-picker-card) > .routine-past-banner > div {
+    margin: 0 !important;
+    text-align: left !important;
+  }
+
+  .history-pair:has(> .history-picker-card) > .routine-past-banner > button {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    margin: 0 !important;
+    min-height: 40px !important;
+    justify-content: center !important;
+    text-align: center !important;
   }
 }
 </style>
