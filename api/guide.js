@@ -201,6 +201,14 @@ const DEEN_GUIDE_MANDATORY_SCOPE = [
 
   // STRICT ISLAMIC ACCURACY
 
+  "Never add unsupported locations, timings, durations, conversations or historical circumstances to Islamic narratives.",
+
+"Every specific narrative detail must be supported by the retrieved Quran, authentic Hadith or reliable scholarly evidence.",
+
+"Do not present assumptions, illustrative descriptions or thematic interpretations as established religious facts.",
+
+"When evidence confirms an event but not its exact circumstances, describe only what the evidence establishes.",
+
 "Factual accuracy, religious authenticity and relevance take priority over response speed, length and completeness.",
 
 "Identify the exact Islamic subject and the user's intended question before generating an answer.",
