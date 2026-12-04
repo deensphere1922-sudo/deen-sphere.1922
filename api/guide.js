@@ -1938,11 +1938,37 @@ const review = await candidate.run(
     if (result.cancelled) return;
     if (result.error) {
       console.error('Deen Guide: all model attempts failed:', result.error);
-      if (result.error.code === 'EVIDENCE_REJECTED') {
-        return res.status(200).json(makeOpenAIResponse(
-          "I could not confirm the requested details from the available Islamic sources. I do not want to give you inaccurate religious information."
-        ));
-      }
+    if (result.error.code === 'EVIDENCE_REJECTED') {
+
+  const requestedName = question.trim()
+    .replace(/^(?:explain\s+|tell me about\s+|what is\s+)?(?:surah|sura)\s+/i, '')
+    .replace(/[?.!]+$/g, '')
+    .trim();
+
+  const overviewChapter = SURAH_NAMES.findIndex(name =>
+    normalizeSurahName(name) ===
+    normalizeSurahName(requestedName)
+  ) + 1;
+
+  if (!hasAttachments && overviewChapter) {
+    const name = SURAH_NAMES[overviewChapter - 1];
+
+    return res.status(200).json({
+      ...makeOpenAIResponse(
+        `Surah ${name} is chapter ${overviewChapter} of the Quran. ` +
+        'A fuller explanation could not be verified at this moment.'
+      ),
+      sources: []
+    });
+  }
+
+  return res.status(200).json({
+    ...makeOpenAIResponse(
+      "I couldn't verify enough information to answer this question reliably. Please try again or ask a more specific question."
+    ),
+    sources: []
+  });
+}
       const status = result.error.status === 429 ? 429 : 503;
       return res.status(status).json({
         error: 'A reliable answer could not be produced or reviewed. Please try again shortly.'
