@@ -3429,6 +3429,40 @@ body:has(#guide-thread) #back-to-top {
   animation: none !important;
 }
 
+/* DEEN GUIDE — SEQUENTIAL MESSAGE ANIMATION */
+@media (prefers-reduced-motion: no-preference) {
+
+  #guide-thread > .guide-message-enter {
+    animation: dsScreenContentEnter 0.4s ease both !important;
+  }
+
+  .content.ds-screen-enter #guide-thread > .guide-user-message,
+  .content.ds-screen-enter #guide-thread > [data-guide-typing-id] {
+    animation: dsScreenContentEnter 0.4s ease both;
+    animation-delay: 240ms;
+  }
+
+  .content.ds-screen-enter #guide-thread > :nth-last-child(5) {
+    animation-delay: 340ms;
+  }
+
+  .content.ds-screen-enter #guide-thread > :nth-last-child(4) {
+    animation-delay: 440ms;
+  }
+
+  .content.ds-screen-enter #guide-thread > :nth-last-child(3) {
+    animation-delay: 540ms;
+  }
+
+  .content.ds-screen-enter #guide-thread > :nth-last-child(2) {
+    animation-delay: 640ms;
+  }
+
+  .content.ds-screen-enter #guide-thread > :last-child {
+    animation-delay: 740ms;
+  }
+}
+
 /* Soft, consistent interaction feedback without moving elements. */
 .card,
 .card-el,
@@ -18929,8 +18963,8 @@ function syncGuideTyping() {
     const count = Math.min(
       job.total,
       Math.floor(
-        (performance.now() - job.started) / 25
-      ) * 3
+      (performance.now() - job.started) / 12
+      ) * 1
     );
 
     const thread = S.screen === 'deenguide'
@@ -19005,7 +19039,7 @@ function startGuideTyping(id, html) {
   };
 
   guideTypingJobs.set(id, job);
-  job.timer = setInterval(syncGuideTyping, 25);
+ job.timer = setInterval(syncGuideTyping, 12);
   syncGuideTyping();
 }
 
