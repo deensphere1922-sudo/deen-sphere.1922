@@ -21904,7 +21904,6 @@ let _adhanPlaybackSession = 0;
 document.addEventListener('click', function unlockAdhan() {
   if (_adhanUnlocked || _adhanUnlockPending) return;
   if (document.getElementById('in-app-banner')) return;
-  if (_adhanPlaybackSession !== 0) return;
 
   const audio = _notificationAdhanAudio;
   const session = _adhanPlaybackSession;
@@ -21960,8 +21959,7 @@ document.addEventListener('click', function unlockAdhan() {
     try {
       audio.muted = true;
       audio.pause();
-      audio.removeAttribute('src');
-      audio.load();
+      audio.currentTime = 0;
     } catch (e) {
       console.warn('Could not fully reset Adhan audio:', e);
     }
@@ -22043,7 +22041,9 @@ document.addEventListener('click', function unlockAdhan() {
 const audio = _notificationAdhanAudio;
 const session = _adhanPlaybackSession;
 
-audio.src = adhanUrl;
+if (audio.src !== adhanUrl) {
+  audio.src = adhanUrl;
+}
 audio.currentTime = 0;
 audio.muted = false;
 audio.preload = 'auto';
@@ -22055,38 +22055,6 @@ audio.onended = () => {
     _stopNotificationAdhan();
   }
 };
-
-audio.onpause = () => {
-  if (
-    session === _adhanPlaybackSession &&
-    audio.paused &&
-    document.getElementById('in-app-banner')
-  ) {
-    _stopNotificationAdhan();
-  }
-};
-
-audio.onerror = () => {
-  if (session === _adhanPlaybackSession) {
-    _stopNotificationAdhan();
-  }
-};
-
-audio.onplaying = () => {
-  if (
-    session === _adhanPlaybackSession &&
-    !document.getElementById('in-app-banner')
-  ) {
-    _stopNotificationAdhan();
-  }
-};
-
-audio.play().catch(err => {
-  if (session !== _adhanPlaybackSession) return;
-
-  console.warn('Adhan playback blocked by browser:', err);
-  _stopNotificationAdhan();
-});
 
         const oldBanner = document.getElementById('in-app-banner');
         if (oldBanner) oldBanner.remove();
@@ -22118,8 +22086,8 @@ transform: translateX(-50%);
             <div style="font-weight:700;font-size:14px;">
               ${prayerName} Prayer Time
             </div>
-            <div style="font-size:12px;opacity:0.9;margin-top:2px;">
-              Azaan is playing...
+            <div id="adhan-status" style="font-size:12px;opacity:0.9;margin-top:2px;">
+              Azaan is starting...
             </div>
           </div>
           <button
@@ -22132,7 +22100,26 @@ transform: translateX(-50%);
         `;
 
         document.body.appendChild(banner);
-        // 🛑 Kill banner + audio the instant the user leaves the app.
+
+        const status = banner.querySelector('#adhan-status');
+        audio.onpause = null;
+        audio.onerror = () => {
+          if (session !== _adhanPlaybackSession) return;
+          status.textContent = 'Azaan audio unavailable';
+          console.warn('Azaan audio could not be loaded.');
+        };
+        audio.onplaying = () => {
+          if (session !== _adhanPlaybackSession) return;
+          status.textContent = 'Azaan is playing...';
+        };
+
+        audio.play().catch(err => {
+          if (session !== _adhanPlaybackSession) return;
+          status.textContent = 'Azaan audio unavailable';
+          console.warn('Adhan playback blocked by browser:', err);
+        });
+
+        // The X button closes the banner and stops the Azaan.
         const closeBtn = banner.querySelector('#close-adhan-btn');
         if (closeBtn) {
           closeBtn.onclick = (e) => {
