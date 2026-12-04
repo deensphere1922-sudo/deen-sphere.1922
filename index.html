@@ -9535,6 +9535,41 @@ if (!window.__deenHandlingPopState) {
             content.classList.remove('ds-screen-enter');
             if (!shouldAnimate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
+            // DEEN GUIDE — SCREEN ENTRANCE ANIMATION
+const guideScreen = content.querySelector('#deen-guide-screen');
+
+if (guideScreen) {
+  const items = [
+    guideScreen.querySelector('.pg-head'),
+    guideScreen.querySelector(':scope > .card'),
+
+    ...guideScreen.querySelectorAll(
+      '#guide-thread .guide-suggestions > *, ' +
+      '#guide-thread > .guide-user-message, ' +
+      '#guide-thread > [data-guide-typing-id]'
+    ),
+
+    guideScreen.querySelector('#guide-composer')
+  ].filter(Boolean);
+
+  items.forEach((item, index) => {
+    item.animate(
+      [
+        { opacity: 0, transform: 'translateY(4px)' },
+        { opacity: 1, transform: 'translateY(0)' }
+      ],
+      {
+        duration: 400,
+        delay: Math.min(index, 10) * 120,
+        easing: 'ease',
+        fill: 'backwards'
+      }
+    );
+  });
+
+  return;
+}
+
             const settingsPage = content.querySelector('.settings-page');
             if (settingsPage) {
               // Match Daily Routine: the white rounded card and its first
