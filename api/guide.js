@@ -679,7 +679,8 @@ if (broadStories ||
 async function retrieveDirectEvidence(
   question,
   sources,
-  detectedChapter = null
+  detectedChapter = null,
+  quranRequests = new Map()
 ) {
   const surahNumbers = new Set();
   const hadithIds = new Set();
@@ -740,7 +741,7 @@ async function retrieveDirectEvidence(
   const [quranResults, hadithResults] = await Promise.all([
     Promise.all(
      [...surahNumbers].slice(0, 8).map(
-        number => getQuranEvidence(number)
+       number => quranRequests.get(number) || getQuranEvidence(number)
       )
     ),
 
@@ -1581,6 +1582,12 @@ const chapter =
   detectSurah(retrievalQuestion) ||
   detectSurah(question) ||
   detectSurah(contextualQuestion);
+const quranRequests = new Map();
+
+if (chapter) {
+  quranRequests.set(chapter, getQuranEvidence(chapter));
+}
+
 let rawSources = [];
 
 if (question.trim()) {
@@ -1639,7 +1646,8 @@ const researchSources = rawSources.filter(source => {
 const directEvidence = await retrieveDirectEvidence(
   retrievalQuestion,
   researchSources,
-  chapter
+  chapter,
+  quranRequests
 );
 
 const expanded = evidenceForProvider(
