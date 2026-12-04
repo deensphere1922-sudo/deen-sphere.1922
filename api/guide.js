@@ -1297,7 +1297,7 @@ const latestUserMessage = [...messages]
   .reverse()
   .find(message => message?.role === 'user');
 
-const question = typeof latestUserMessage?.content === 'string'
+let question = typeof latestUserMessage?.content === 'string'
   ? latestUserMessage.content
   : Array.isArray(latestUserMessage?.content)
     ? latestUserMessage.content
@@ -1305,6 +1305,67 @@ const question = typeof latestUserMessage?.content === 'string'
         .map(part => part.text)
         .join(' ')
     : '';
+
+    // SURAH NAME CONFIRMATION
+if (!hasAttachments) {
+  const input = question.trim().replace(/[?.!]+$/g, '');
+
+  const previousMessage = messages
+    .slice(0, messages.lastIndexOf(latestUserMessage))
+    .filter(m => ['user', 'assistant'].includes(m?.role))
+    .at(-1);
+
+  const pending =
+    previousMessage?.role === 'assistant' &&
+    typeof previousMessage.content === 'string'
+      ? previousMessage.content
+          .trim()
+          .replace(/\*\*/g, '')
+          .match(/^Are you referring to Surah (.+)\?$/i)
+      : null;
+
+  const pendingChapter = pending
+    ? SURAH_NAMES.findIndex(name =>
+        name.toLowerCase() === pending[1].toLowerCase()
+      ) + 1
+    : 0;
+
+  if (
+    pendingChapter &&
+    /^(?:yes|yeah|yep|correct|yes please|that's right)$/i.test(input)
+  ) {
+    question = `Explain Surah ${SURAH_NAMES[pendingChapter - 1]}`;
+    latestUserMessage.content = question;
+
+  } else if (
+    pendingChapter &&
+    /^(?:no|nope|not that)$/i.test(input)
+  ) {
+    return res.status(200).json({
+      ...makeOpenAIResponse('What are you referring to?'),
+      sources: []
+    });
+
+  } else if (!/^(?:surah|sura|chapter)\b/i.test(input)) {
+    const chapter = detectSurah(input);
+    const name = chapter ? SURAH_NAMES[chapter - 1] : '';
+
+    if (
+      chapter &&
+      (
+        /^[a-z]+$/i.test(input) ||
+        normalizeSurahName(input) === normalizeSurahName(name)
+      )
+    ) {
+      return res.status(200).json({
+        ...makeOpenAIResponse(
+          `Are you referring to **Surah ${name}?**`
+        ),
+        sources: []
+      });
+    }
+  }
+}
 
   const appQuestion = question.trim().toLowerCase();
 
