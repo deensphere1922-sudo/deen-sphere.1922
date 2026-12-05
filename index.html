@@ -11525,6 +11525,36 @@ function bindHistoryPicker(page) {
 
   if (!input) return;
 
+  if (page === 'adhkar' && window.innerWidth <= 880) {
+
+  let startX = 0;
+  let startY = 0;
+
+  input.ontouchstart = (e) => {
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+  };
+
+  input.ontouchend = (e) => {
+    const touch = e.changedTouches[0];
+
+    if (Math.abs(touch.clientX - startX) > 10 ||
+        Math.abs(touch.clientY - startY) > 10) return;
+
+    input.focus();
+  };
+
+  input.onclick = () => {
+    input.focus();
+
+    try {
+      if (typeof input.showPicker === 'function') {
+        input.showPicker();
+      }
+    } catch (e) {}
+  };
+}
+
   const select = value => {
     if (
     (
