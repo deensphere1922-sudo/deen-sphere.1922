@@ -1870,26 +1870,7 @@ the examples provided.  after auditing, read the final answer as a whole and ret
           try {
             const draft=await candidate.run(signal,makePrompt(records,feedback));
             const raw=draft.choices[0].message.content.trim();
-            if(raw===ISLAM_ONLY_REPLY){
-              // Do not let lack of retrieved evidence be misclassified as an unrelated question.
-           feedback = `
-Reconsider the user's actual question and its context.
-
-Do not reject unfamiliar Islamic terminology,
-Hadith questions or spelling variations.
-
-If the question is genuinely Islamic, answer using
-the available verified evidence.
-
-If it is ambiguous, ask for clarification.
-
-If it is unrelated to Islam, use the prescribed
-Islamic-only response.
-`;
-continue;
-              feedback='The latest question is a valid Islamic question; answer it from evidence, or state the specific limitation.';
-              continue;
-            }
+          
 
             
             const answer = cleanAnswer(raw);
@@ -1956,6 +1937,11 @@ const review = await candidate.run(
     ...makeOpenAIResponse(rejectionReply),
     sources: []
   };
+}
+
+if (raw === ISLAM_ONLY_REPLY) {
+  feedback = 'Reconsider the Islamic question using its meaning, context and verified evidence. Ask for clarification if genuinely ambiguous.';
+  continue;
 }
             const full=reviewedResult(answer,units,audit,records,contextualQuestion,webMode,chapter,false,directEvidence.quran);
             if(full && (!webMode || audit.scope==='app' || full.sources.length))return full;
