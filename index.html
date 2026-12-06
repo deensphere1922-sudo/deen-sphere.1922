@@ -22143,29 +22143,7 @@ document.addEventListener(
   const audio = _notificationAdhanAudio;
   const session = _adhanPlaybackSession;
 
-  // Prevent background interaction and scrolling.
-  const overlay = document.createElement('div');
 
-  overlay.style.cssText = `
-    position: fixed;
-    inset: 0;
-    background: transparent;
-    z-index: 99998;
-    touch-action: none;
-    overscroll-behavior: none;
-  `;
-
-  const preventScroll = e => {
-    if (e.cancelable) e.preventDefault();
-  };
-
-  overlay.addEventListener('touchmove', preventScroll,
-    { passive: false });
-
-  overlay.addEventListener('wheel', preventScroll,
-    { passive: false });
-
-  document.body.appendChild(overlay);
 
   const banner = document.createElement('div');
 
@@ -22228,21 +22206,7 @@ document.addEventListener(
   // Display the banner before attempting audio.
   document.body.appendChild(banner);
 
-  const scrollLock = document.createElement('style');
-
-  scrollLock.textContent = `
-    html, body, body .content {
-      overflow: hidden !important;
-      overscroll-behavior: none !important;
-    }
-  `;
-
-  document.head.appendChild(scrollLock);
-
-  banner.__cleanup = () => {
-    overlay.remove();
-    scrollLock.remove();
-  };
+ 
 
   const status = banner.querySelector('#adhan-status');
 
@@ -22314,12 +22278,20 @@ document.addEventListener(
     }
   }
 
-  // Retry on ordinary interaction only if iOS blocked playback.
-  overlay.addEventListener('click', e => {
-    if (e.isTrusted && playbackBlocked) {
-      startAdhan();
-    }
-  });
+// Retry playback if iOS blocked autoplay.
+const retryAdhan = e => {
+  if (banner.contains(e.target)) return;
+
+  if (e.isTrusted && playbackBlocked) {
+    startAdhan();
+  }
+};
+
+document.addEventListener('click', retryAdhan, true);
+
+banner.__cleanup = () => {
+  document.removeEventListener('click', retryAdhan, true);
+};
 
   // Attempt automatic playback immediately.
   startAdhan();
