@@ -21938,7 +21938,8 @@ let _adhanUnlocked = false;
 let _adhanUnlockPending = false;
 let _adhanPlaybackSession = 0;
 
-document.addEventListener('click', function unlockAdhan() {
+function unlockAdhan(event) {
+  if (!event.isTrusted) return;
   if (_adhanUnlocked || _adhanUnlockPending) return;
   if (document.getElementById('in-app-banner')) return;
 
@@ -21957,16 +21958,18 @@ document.addEventListener('click', function unlockAdhan() {
     _adhanUnlocked = true;
 
     document.removeEventListener('click', unlockAdhan, true);
+    document.removeEventListener('touchend', unlockAdhan, true);
 
   }).catch(err => {
-    if (session !== _adhanPlaybackSession) return;
-
     console.warn('Audio activation failed:', err);
 
   }).finally(() => {
     _adhanUnlockPending = false;
   });
-}, true);
+}
+
+document.addEventListener('click', unlockAdhan, true);
+document.addEventListener('touchend', unlockAdhan, true);
       // function _stopNotificationAdhan() {
       //   if (_notificationAdhanAudio) {
       //     try { _notificationAdhanAudio.pause(); } catch (e) {}
@@ -22063,109 +22066,206 @@ document.addEventListener('click', function unlockAdhan() {
       // }
 
 
-      function _playNotificationAdhan(prayer) {
-        if (!S || !S.settings || !S.settings.notif || !S.settings.notif[prayer]) return;
+     function _playNotificationAdhan(prayer) {
+  if (!S || !S.settings || !S.settings.notif ||
+      !S.settings.notif[prayer]) return;
 
-            // 🚫 Only show the banner + play audio when the user is
-        // genuinely on screen (visible tab AND focused window).
-        // Do not require window focus to receive the push event.
+  const existing = document.getElementById('in-app-banner');
 
-        _stopNotificationAdhan();
+  if (existing?.dataset.adhanPrayer === prayer) return;
 
-        const prayerName = prayer.charAt(0).toUpperCase() + prayer.slice(1);
-       const adhanUrl = 'https://praytimes.org/audio/sunni/Adhan-Makkah.mp3';
+  _stopNotificationAdhan();
 
-const audio = _notificationAdhanAudio;
-const session = _adhanPlaybackSession;
+  const prayerName =
+    prayer.charAt(0).toUpperCase() + prayer.slice(1);
 
-if (audio.src !== adhanUrl) {
-  audio.src = adhanUrl;
-}
-audio.currentTime = 0;
-audio.muted = false;
-audio.preload = 'auto';
-audio.volume = 1;
-audio.loop = false;
+  const adhanUrl =
+    'https://praytimes.org/audio/sunni/Adhan-Makkah.mp3';
 
-audio.onended = () => {
-  if (session === _adhanPlaybackSession) {
+  const audio = _notificationAdhanAudio;
+  const session = _adhanPlaybackSession;
+
+  // Prevent background interaction and scrolling.
+  const overlay = document.createElement('div');
+
+  overlay.style.cssText = `
+    position: fixed;
+    inset: 0;
+    background: transparent;
+    z-index: 99998;
+    touch-action: none;
+    overscroll-behavior: none;
+  `;
+
+  const preventScroll = e => {
+    if (e.cancelable) e.preventDefault();
+  };
+
+  overlay.addEventListener('touchmove', preventScroll,
+    { passive: false });
+
+  overlay.addEventListener('wheel', preventScroll,
+    { passive: false });
+
+  document.body.appendChild(overlay);
+
+  const banner = document.createElement('div');
+
+  banner.id = 'in-app-banner';
+  banner.dataset.adhanPrayer = prayer;
+
+  banner.style.cssText = `
+    position: fixed;
+    top: 20px;
+    left: ${window.innerWidth <= 880
+      ? '50%'
+      : 'calc(50% + 125px)'};
+    transform: translateX(-50%);
+    background: var(--green);
+    color: #fff;
+    padding: 12px 16px;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    z-index: 99999;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-width: 250px;
+    max-width: 90%;
+  `;
+
+  banner.innerHTML = `
+    <div>
+      <div style="font-weight:700;font-size:14px;">
+        ${prayerName} Prayer Time
+      </div>
+
+      <div id="adhan-status"
+        style="font-size:12px;opacity:0.9;margin-top:2px;">
+        Azaan is starting...
+      </div>
+    </div>
+
+    <button id="close-adhan-btn"
+      aria-label="Stop Adhan"
+      style="
+        background:rgba(255,255,255,0.2);
+        border:none;
+        color:#fff;
+        width:28px;
+        height:28px;
+        border-radius:50%;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        cursor:pointer;
+        flex-shrink:0;
+      ">
+      ✕
+    </button>
+  `;
+
+  // Display the banner before attempting audio.
+  document.body.appendChild(banner);
+
+  const scrollLock = document.createElement('style');
+
+  scrollLock.textContent = `
+    html, body, body .content {
+      overflow: hidden !important;
+      overscroll-behavior: none !important;
+    }
+  `;
+
+  document.head.appendChild(scrollLock);
+
+  banner.__cleanup = () => {
+    overlay.remove();
+    scrollLock.remove();
+  };
+
+  const status = banner.querySelector('#adhan-status');
+
+  banner.querySelector('#close-adhan-btn').onclick = e => {
+    e.preventDefault();
+    e.stopPropagation();
     _stopNotificationAdhan();
-  }
-};
+  };
 
-        const oldBanner = document.getElementById('in-app-banner');
-        if (oldBanner) oldBanner.remove();
+  let playbackPending = false;
+  let playbackBlocked = false;
 
-        const banner = document.createElement('div');
-        banner.id = 'in-app-banner';
-        banner.style.cssText = `
-          position: fixed;
-         top: 20px;
-left: ${window.innerWidth <= 768 ? '50%' : 'calc(50% + 125px)'};
-transform: translateX(-50%);
-          background: var(--green);
-          color: #fff;
-          padding: 12px 16px;
-          border-radius: 12px;
-          box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-          z-index: 99999;
-          font-family: inherit;
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 16px;
-          min-width: 250px;
-          max-width: 90%;
-        `;
+  function startAdhan() {
+    if (session !== _adhanPlaybackSession ||
+        playbackPending) return;
 
-        banner.innerHTML = `
-          <div>
-            <div style="font-weight:700;font-size:14px;">
-              ${prayerName} Prayer Time
-            </div>
-            <div id="adhan-status" style="font-size:12px;opacity:0.9;margin-top:2px;">
-              Azaan is starting...
-            </div>
-          </div>
-          <button
-            id="close-adhan-btn"
-            aria-label="Stop Adhan"
-            style="background:rgba(255,255,255,0.2);border:none;color:#fff;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;"
-          >
-            ✕
-          </button>
-        `;
+    playbackPending = true;
 
-        document.body.appendChild(banner);
-
-        const status = banner.querySelector('#adhan-status');
-        audio.onpause = null;
-        audio.onerror = () => {
-          if (session !== _adhanPlaybackSession) return;
-          status.textContent = 'Azaan audio unavailable';
-          console.warn('Azaan audio could not be loaded.');
-        };
-        audio.onplaying = () => {
-          if (session !== _adhanPlaybackSession) return;
-          status.textContent = 'Azaan is playing...';
-        };
-
-        audio.play().catch(err => {
-          if (session !== _adhanPlaybackSession) return;
-          status.textContent = 'Azaan audio unavailable';
-          console.warn('Adhan playback blocked by browser:', err);
-        });
-
-        // The X button closes the banner and stops the Azaan.
-        const closeBtn = banner.querySelector('#close-adhan-btn');
-        if (closeBtn) {
-          closeBtn.onclick = (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            _stopNotificationAdhan();
-          };
-        }
+    try {
+      if (audio.src !== adhanUrl) {
+        audio.src = adhanUrl;
       }
+
+      audio.currentTime = 0;
+      audio.muted = false;
+      audio.volume = 1;
+      audio.loop = false;
+
+      audio.onpause = null;
+
+      audio.onended = () => {
+        if (session === _adhanPlaybackSession) {
+          _stopNotificationAdhan();
+        }
+      };
+
+      audio.onplaying = () => {
+        if (session !== _adhanPlaybackSession) return;
+
+        playbackBlocked = false;
+        status.textContent = 'Azaan is playing...';
+      };
+
+      audio.onerror = () => {
+        if (session !== _adhanPlaybackSession) return;
+
+        status.textContent = 'Azaan audio unavailable';
+      };
+
+      Promise.resolve(audio.play()).catch(err => {
+        if (session !== _adhanPlaybackSession) return;
+
+        playbackBlocked = err.name === 'NotAllowedError';
+
+        status.textContent = 'Azaan audio unavailable';
+
+        console.warn('Azaan playback:', err);
+
+      }).finally(() => {
+        playbackPending = false;
+      });
+
+    } catch (err) {
+      playbackPending = false;
+
+      status.textContent = 'Azaan audio unavailable';
+
+      console.warn('Azaan initialization:', err);
+    }
+  }
+
+  // Retry on ordinary interaction only if iOS blocked playback.
+  overlay.addEventListener('click', e => {
+    if (e.isTrusted && playbackBlocked) {
+      startAdhan();
+    }
+  });
+
+  // Attempt automatic playback immediately.
+  startAdhan();
+}
 
 
       if ('serviceWorker' in navigator) {
@@ -22189,6 +22289,10 @@ transform: translateX(-50%);
             }
           }
           if (event.data.type === 'SHOW_BANNER') {
+            if (
+  document.getElementById('in-app-banner')
+    ?.dataset.adhanPrayer
+) return;
             const title = event.data.title || '';
             const old = document.getElementById('in-app-banner');
             if (old) old.remove();
