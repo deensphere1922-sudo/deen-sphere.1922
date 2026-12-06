@@ -9591,20 +9591,26 @@ if (!window.__deenHandlingPopState) {
             content.classList.remove('ds-screen-enter');
             if (!shouldAnimate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-            // DEEN GUIDE — SCREEN ENTRANCE ANIMATION
+         // DEEN GUIDE — SCREEN ENTRANCE ANIMATION
 const guideScreen = content.querySelector('#deen-guide-screen');
 
 if (guideScreen) {
-  if (guideScreen.querySelector('.guide-suggestions')) return;
+  const messages = Array.from(
+    guideScreen.querySelectorAll(
+      '#guide-thread > .guide-user-message, ' +
+      '#guide-thread > [data-guide-typing-id]'
+    )
+  ).slice(-4);
+
   const items = [
     guideScreen.querySelector('.pg-head'),
     guideScreen.querySelector(':scope > .card'),
 
     ...guideScreen.querySelectorAll(
-      '#guide-thread .guide-suggestions > *, ' +
-      '#guide-thread > .guide-user-message, ' +
-      '#guide-thread > [data-guide-typing-id]'
+      '#guide-thread .guide-suggestions > *'
     ),
+
+    ...messages,
 
     guideScreen.querySelector('#guide-composer')
   ].filter(Boolean);
@@ -9616,8 +9622,8 @@ if (guideScreen) {
         { opacity: 1, transform: 'translateY(0)' }
       ],
       {
-        duration: 400,
-        delay: Math.min(index, 10) * 120,
+        duration: 280,
+        delay: index * 80,
         easing: 'ease',
         fill: 'backwards'
       }
@@ -17862,9 +17868,9 @@ function closeYouTubePlayer() {
 
         <!-- Notification permission warning -->
         <div
-          id="notif-permission-warning"
-          style="
-            display:none;
+         id="notif-permission-warning"
+style="
+  display:${browserBlocked ? 'flex' : 'none'};
             align-items:flex-start;
             gap:12px;
             padding:16px;
@@ -19089,11 +19095,21 @@ function syncGuideTyping() {
       continue;
     }
 
-    const count = Math.min(
+  const duration = Math.min(
+  2800,
+  Math.max(250, job.total * 3)
+);
+
+const count = window.matchMedia(
+  '(prefers-reduced-motion: reduce)'
+).matches
+  ? job.total
+  : Math.min(
       job.total,
-      Math.floor(
-      (performance.now() - job.started) / 12
-      ) * 1
+      Math.max(1, Math.floor(
+        ((performance.now() - job.started) / duration)
+        * job.total
+      ))
     );
 
     const thread = S.screen === 'deenguide'
@@ -19168,7 +19184,7 @@ function startGuideTyping(id, html) {
   };
 
   guideTypingJobs.set(id, job);
- job.timer = setInterval(syncGuideTyping, 12);
+job.timer = setInterval(syncGuideTyping, 16);
   syncGuideTyping();
 }
 
