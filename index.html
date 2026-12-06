@@ -10803,6 +10803,13 @@ return `<div class="scr" style="
                   const cleanLabel = country ? `${city}, ${country}` : city;
                   labelEl.textContent = cleanLabel;
 
+                 searchInput.value = 'Location detected: ' + cleanLabel;
+searchInput.dataset.isSelected = 'true';
+searchInput.style.color = '#71717A';
+searchInput.style.fontWeight = '600';
+resultsBox.innerHTML = '';
+clearTimeout(searchTimer);
+
                   // Save the clean label and coordinates to memory
                   if (!S.settings.location) S.settings.location = {};
                   S.settings.location.lat = lat;
