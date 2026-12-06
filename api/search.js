@@ -8,23 +8,11 @@
   // Search only primary English Qur'an/Hadith sources for English questions.
   // Only Quran.com and Sunnah.com are permitted.
   const sourceGroups = [
-    {
-      type: 'Qur’an evidence',
-      domains: ['quran.com', 'quranenc.com'],
-      limit: 4,
-      query: (question) =>
-        `Find Quran verses and English translations directly answering this question: ${question}. Include exact Surah and verse references.`
-    },
-    {
-      type: 'Hadith evidence',
-      domains: ['sunnah.com', 'hadeethenc.com'],
-      limit: 4,
-      query: (question) =>
-        `Find relevant English Hadith directly answering this question: ${question}. Include collection, Hadith number and authenticity grade when available.`
-    }
-  , {type: 'Tafsir evidence', domains: ['quran.com'], limit: 4, query: question => `Quran.com tafsir named commentary explaining ${question} historical context and verse references` }
-];
-  
+    {type: 'Qur’an evidence', domains: ['quran.com','quranenc.com'], limit: 4, query: question => `${question} Quran relevant verses English translation`},
+    {type: 'Hadith evidence', domains: ['sunnah.com','hadeethenc.com'], limit: 4, query: question => `${question} Hadith narration authenticity reference`},
+    {type: 'Tafsir evidence', domains: ['quran.com'], limit: 4, query: question => `${question} Tafsir Quran scholarly explanation`}
+  ];
+
   const STOP_WORDS = new Set(`a an and are as at be been but by can could did do does for from had has have how i if in into is it its may me my of on or our please should so that the their them there these they this to was we what when where which who why will with would you your islamic quran qur an hadith evidence explain meaning mean means definition define describe according tell about related relevant question directly exact topic source sources reference references verse verses ayah ayat mentioned mentions say says said talk talks give show find all`.split(/\s+/));
   
   const SPELLING_MAP = new Map([
@@ -70,19 +58,10 @@
   }
   
   function normalizeWord(word) {
-    const w = String(word || '').toLowerCase();
-    if (SPELLING_MAP.has(w)) return SPELLING_MAP.get(w);
-    if (w.length >= 5) {
-      const match = COMMON_ISLAMIC_TERMS
-        .map(term => ({ term, distance: levenshtein(w, term) }))
-        .filter(item => item.distance <= (w.length >= 8 ? 2 : 1))
-        .sort((a, b) => a.distance - b.distance)[0];
-      if (match) return SPELLING_MAP.get(match.term) || match.term;
-    }
-    if (w === 'sabr') return 'patien';
-    return w;
+    const value = String(word || '').toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '');
+    return SPELLING_MAP.get(value) || value;
   }
-  
+
   function tokenize(value) {
     return [...new Set(String(value || '')
       .toLowerCase()
@@ -118,7 +97,7 @@
     const titleTerms = new Set(tokenize(title));
     const contentTerms = new Set(tokenize(content));
     const matched = terms.filter(term => titleTerms.has(term) || contentTerms.has(term));
-    if (!matched.length) return 0;
+    if (!matched.length) return Math.max(0, Math.min(providerScore || 0, 1)) * 0.5;
     const coverage = new Set(matched).size / terms.length;
     const titleCoverage = terms.filter(term => titleTerms.has(term)).length / terms.length;
     const contentCoverage = terms.filter(term => contentTerms.has(term)).length / terms.length;
@@ -268,9 +247,6 @@ function classifySource(url) {
   );
   
   const candidates = [];
-  if (/\b(?:tahaj+ud|tahejjud|tahajjud|night prayer|qiyam)\b/i.test(query)) {
-    for(const [id,title] of [[990,'Night prayer in pairs'],[1145,'Last third of the night']]) candidates.push({title,url:`https://sunnah.com/bukhari:${id}`,content:'',sourceType:'Hadith evidence',evidenceQuality:'search_snippet',score:0.9});
-  }
   let successfulSearches = 0;
       for (let index = 0; index < responses.length; index++) {
       const group = sourceGroups[index];
