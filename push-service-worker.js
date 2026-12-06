@@ -586,34 +586,45 @@ self.addEventListener('push', (event) => {
     if (kind === 'check' && prayer && !hasAppWindow) {
       await savePendingPrayer(prayer, tag);
     }    
-    // Always show notification
-  try {
-  await self.registration.showNotification(title, options);
-} catch (error) {
-  console.error('[push] Notification display failed:', error);
-}
-
-// Refresh open app windows after notification arrives
+   // Find currently open application windows.
 const activeWindows = await self.clients.matchAll({
   type: 'window',
   includeUncontrolled: true
 });
 
-// Trigger Azaan banner and prayer check popup
+console.log('[Push] Received:', prayer, kind);
+console.log('[Push] Open windows:', activeWindows.length);
+
 for (const client of activeWindows) {
-      if (prayer && kind === 'time') {
-        client.postMessage({ type: 'PLAY_ADHAN', prayer });
-      }
-      if (kind === 'check' && prayer) {
-        client.postMessage({
-          type: 'SHOW_PRAYER_MODAL',
-          prayer,
-          title,
-          tag: tag || null
-        });
-      }
-    }
-  })());
+  if (new URL(client.url).origin !== self.location.origin) {
+    continue;
+  }
+
+  if (prayer && kind === 'time') {
+    client.postMessage({
+      type: 'PLAY_ADHAN',
+      prayer
+    });
+
+    console.log('[Push] PLAY_ADHAN sent');
+  }
+
+  if (kind === 'check' && prayer) {
+    client.postMessage({
+      type: 'SHOW_PRAYER_MODAL',
+      prayer,
+      title,
+      tag: tag || null
+    });
+  }
+}
+
+// Display the system push notification.
+try {
+  await self.registration.showNotification(title, options);
+} catch (error) {
+  console.error('[Push] Notification failed:', error);
+}
 });
 
 /* ============================= NOTIFICATION CLICKED ============================= */
