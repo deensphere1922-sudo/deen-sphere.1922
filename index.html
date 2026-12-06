@@ -22067,6 +22067,57 @@ document.addEventListener('touchend', unlockAdhan, true);
       //   }
       // }
 
+      function handleAdhanPush(data) {
+  if (!data?.prayer) return;
+  if (document.visibilityState !== 'visible') return;
+
+  if (data.receivedAt &&
+      Date.now() - data.receivedAt > 60000) return;
+
+  const prayer = data.prayer.toLowerCase();
+
+  if (!S?.settings?.notif?.[prayer]) return;
+
+  if (data.id &&
+      localStorage.getItem('last-adhan-push') === data.id) {
+    return;
+  }
+
+  _playNotificationAdhan(prayer);
+
+  if (data.id &&
+      document.getElementById('in-app-banner')
+        ?.dataset.adhanPrayer === prayer) {
+
+    localStorage.setItem('last-adhan-push', data.id);
+  }
+}
+
+async function recoverAdhanPush() {
+  if (document.visibilityState !== 'visible') return;
+
+  try {
+    const cache = await caches.open('deen-adhan-inbox');
+    const response = await cache.match('/__pending-adhan');
+
+    if (!response) return;
+
+    handleAdhanPush(await response.json());
+
+  } catch (error) {
+    console.warn('Azaan recovery failed:', error);
+  }
+}
+
+setInterval(recoverAdhanPush, 5000);
+
+window.addEventListener('focus', recoverAdhanPush);
+
+document.addEventListener(
+  'visibilitychange',
+  recoverAdhanPush
+);
+
 
      function _playNotificationAdhan(prayer) {
   if (!S || !S.settings || !S.settings.notif ||
@@ -22274,9 +22325,9 @@ document.addEventListener('touchend', unlockAdhan, true);
         navigator.serviceWorker.addEventListener('message', (event) => {
           if (!event.data) return;
 
-          if (event.data.type === 'PLAY_ADHAN') {
-            _playNotificationAdhan((event.data.prayer || 'fajr').toLowerCase());
-          }
+        if (event.data.type === 'PLAY_ADHAN') {
+  handleAdhanPush(event.data);
+}
           
           if (event.data.type === 'SHOW_PRAYER_MODAL') {
             let prayerName = event.data.prayer || '';
