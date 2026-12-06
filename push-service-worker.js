@@ -586,6 +586,28 @@ self.addEventListener('push', (event) => {
     if (kind === 'check' && prayer && !hasAppWindow) {
       await savePendingPrayer(prayer, tag);
     }    
+
+    let adhanMessage = null;
+
+if (prayer && kind === 'time') {
+  adhanMessage = {
+    type: 'PLAY_ADHAN',
+    prayer,
+    id: tag || `${prayer}-${Date.now()}`,
+    receivedAt: Date.now()
+  };
+
+  try {
+    const cache = await caches.open('deen-adhan-inbox');
+
+    await cache.put(
+      '/__pending-adhan',
+      new Response(JSON.stringify(adhanMessage))
+    );
+  } catch (error) {
+    console.warn('Azaan backup failed:', error);
+  }
+}
    // Find currently open application windows.
 const activeWindows = await self.clients.matchAll({
   type: 'window',
@@ -601,10 +623,7 @@ for (const client of activeWindows) {
   }
 
   if (prayer && kind === 'time') {
-    client.postMessage({
-      type: 'PLAY_ADHAN',
-      prayer
-    });
+   client.postMessage(adhanMessage);
 
     console.log('[Push] PLAY_ADHAN sent');
   }
