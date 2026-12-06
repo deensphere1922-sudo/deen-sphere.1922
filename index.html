@@ -19095,10 +19095,7 @@ function syncGuideTyping() {
       continue;
     }
 
- const duration = Math.min(
-  6000,
-  Math.max(300, job.total * 5)
-);
+ const duration = Math.max(300, job.total * 18);
 
 const count = window.matchMedia(
   '(prefers-reduced-motion: reduce)'
