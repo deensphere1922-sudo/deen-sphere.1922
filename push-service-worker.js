@@ -625,6 +625,8 @@ try {
 } catch (error) {
   console.error('[Push] Notification failed:', error);
 }
+
+  })());
 });
 
 /* ============================= NOTIFICATION CLICKED ============================= */
