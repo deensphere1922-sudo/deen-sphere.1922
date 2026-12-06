@@ -596,17 +596,6 @@ if (prayer && kind === 'time') {
     id: tag || `${prayer}-${Date.now()}`,
     receivedAt: Date.now()
   };
-
-  try {
-    const cache = await caches.open('deen-adhan-inbox');
-
-    await cache.put(
-      '/__pending-adhan',
-      new Response(JSON.stringify(adhanMessage))
-    );
-  } catch (error) {
-    console.warn('Azaan backup failed:', error);
-  }
 }
    // Find currently open application windows.
 const activeWindows = await self.clients.matchAll({
@@ -637,6 +626,20 @@ for (const client of activeWindows) {
     });
   }
 }
+
+if (adhanMessage) {
+  try {
+    const cache = await caches.open('deen-adhan-inbox');
+
+    await cache.put(
+      '/__pending-adhan',
+      new Response(JSON.stringify(adhanMessage))
+    );
+  } catch (error) {
+    console.warn('Azaan backup failed:', error);
+  }
+}
+
 
 // Display the system push notification.
 try {
