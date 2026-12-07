@@ -2441,6 +2441,16 @@ QURAN REFERENCE EXAMPLES — ALL 114 SURAHS:
 
 UNIVERSAL REFERENCE SELECTION RULES (STRICT):
 
+- Generate reference titles in the same language as
+  the answer.
+- Never mix unrelated languages or scripts in a
+  reference title.
+- Ensure every reference title is readable, meaningful
+  and grammatically correct.
+- Reject corrupted or malformed reference labels.
+- Regenerate invalid reference titles before returning
+  the final response.
+
 - The above examples cover all 114 Surahs.
 - These examples are guidance, not a restricted reference list.
 - Never limit answers to the examples provided.
