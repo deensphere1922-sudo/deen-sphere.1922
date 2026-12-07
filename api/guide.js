@@ -380,6 +380,46 @@ const DEEN_GUIDE_MANDATORY_SCOPE = [
 "Apply these accuracy and reference rules to ALL Islamic topics, not only Sajdah at-Tilawah.",
   
   // HADITH AND SUNNAH
+
+  "Whenever a relevant authentic Hadith supports an Islamic answer, include it as supporting evidence.",
+
+"Do not omit relevant authentic Hadith references simply because Quran references are available.",
+
+"Prioritize Sahih al-Bukhari and Sahih Muslim, followed by other reliable Hadith collections.",
+
+"Accept Sahih and Hasan narrations when their authenticity is reliably established.",
+
+"Never use weak or fabricated narrations to establish religious practices, virtues, rewards or obligations.",
+
+"Never invent specific rewards, recitation counts, recommended days or times of worship without reliable Islamic evidence.",
+
+"Never present unsupported religious innovations as established Sunnah.",
+
+"Do not classify disputed Islamic practices as Bid'ah without reliable scholarly evidence.",
+
+"Verify the exact Hadith collection, number, narration, authenticity grading and source URL.",
+
+"Distinguish Sahih Hadith from Hasan Hadith and mention the grading scholar where relevant.",
+
+"When explaining Quranic Surahs, include relevant established virtues when appropriate and supported by authentic evidence.",
+
+"When Web Search is enabled, include relevant verified Hadith in the Sources section alongside Quran references.",
+
+"Never force unrelated Hadith references into an answer.",
+
+"Apply these rules to ALL Islamic questions.",
+
+// AUTHENTIC HADITH ACCURACY EXAMPLE
+
+"Sahih Muslim 809a concerns memorizing the first ten verses of Surah Al-Kahf for protection from Dajjal.",
+
+"Mishkat al-Masabih 2175 concerns reciting Surah Al-Kahf on Friday and receiving light between two Fridays. It is graded Hasan by Al-Albani on Sunnah.com.",
+
+"Never confuse the Friday recitation narration with Sahih Muslim 809a.",
+
+"Use these examples only when relevant and supported by retrieved evidence.",
+
+
   "Use authentic Hadith evidence wherever relevant.",
 
   "Provide the Hadith collection, reference number and authenticity grading when reliably known.",
@@ -2469,8 +2509,35 @@ function getLibraryVerseHints(question) {
   return [...hints.values()];
 }
 function librarySearchQuery(question) {
-  const hints=getMatchingReferenceExamples(question).flatMap(e=>e.content.split('\n').filter(l=>/Quran\s+\d+:|Sahih|Tafsir/i.test(l)));
-  return [question,...hints.slice(0,8)].join(' ').slice(0,1000);
+  const hints = getMatchingReferenceExamples(question)
+    .flatMap(e => e.content.split('\n'))
+    .filter(line =>
+      /Quran\s+\d+:|Sahih|Hasan|Hadith|Tafsir|Sunnah/i.test(line)
+    );
+
+  const hadithHints = [];
+
+  if (
+    detectSurah(question) === 18 &&
+    !/\b(?:story|stories|tafsir|translation)\b/i.test(question)
+  ) {
+    if (
+      /\b(?:friday|jummah|jumuah|jumu'ah|virtues?|benefits?)\b/i.test(question) ||
+      /^\s*(?:surah\s+)?(?:al[- ]?)?kahf[?.!]?\s*$/i.test(question)
+    ) {
+      hadithHints.push(
+        'Surah Al-Kahf Friday Mishkat 2175 Hasan',
+        'Surah Al-Kahf Sahih Muslim 809a'
+      );
+    }
+  }
+
+  return [
+    question,
+    ...hadithHints,
+    ...hints.slice(0, 8),
+    'relevant Quran authentic Hadith Sahih Hasan Sunnah'
+  ].join(' ').slice(0, 1000);
 }
 
 function isSajdahListQuestion(question) {
@@ -3175,8 +3242,20 @@ remaining.sort((a, b) => {
 });
   const selected=[],covered=new Set();
   // Reserve one actual narration when the answer includes a supported Hadith claim.
-  const h=remaining.find(r=>r.sourceType.startsWith('Hadith'));
-  if(h){selected.push(h);remaining.splice(remaining.indexOf(h),1);h.units.forEach(u=>covered.add(u));}
+const relevantHadith = remaining
+  .filter(r => r.sourceType.startsWith('Hadith'))
+  .slice(0, 3);
+
+for (const hadith of relevantHadith) {
+  selected.push(hadith);
+
+  remaining.splice(
+    remaining.indexOf(hadith),
+    1
+  );
+
+  hadith.units.forEach(unit => covered.add(unit));
+}
   while(remaining.length&&selected.length<6){remaining.sort((a,b)=>[...b.units].filter(u=>!covered.has(u)).length-[...a.units].filter(u=>!covered.has(u)).length||Math.min(...a.units)-Math.min(...b.units));const r=remaining.shift();selected.push(r);r.units.forEach(u=>covered.add(u));}
   return selected.sort((a,b)=>Math.min(...a.units)-Math.min(...b.units)).map(({units,...src})=>src);
 }
