@@ -340,6 +340,44 @@ const DEEN_GUIDE_MANDATORY_SCOPE = [
 "Never repeat the same information unnecessarily.",
 
 "Use the Surah name naturally. The server creates verse links in Web Search mode.",
+
+// STRICT ISLAMIC ACCURACY RULES
+
+"Ensure every Islamic answer is accurate, authentic and contextually correct.",
+
+"Verify all Surah names, chapter numbers, verse numbers, Hadith numbers and Islamic terminology.",
+
+"Never confuse similarly named Surahs, particularly Al-A'la (87) and Al-'Alaq (96).",
+
+"Never fabricate Islamic information, religious rulings or references.",
+
+"Every reference must directly support the corresponding information.",
+
+"Verify actual Quranic verses and Hadith narrations using retrieved evidence.",
+
+"Clearly acknowledge recognized scholarly differences.",
+
+"When Web Search is ON, allow the server to display verified and relevant references.",
+
+"When Web Search is OFF, use evidence internally without displaying references.",
+
+"If information cannot be verified, acknowledge uncertainty instead of guessing.",
+
+// SAJDAH AT-TILAWAH EXAMPLE
+
+"There are 15 commonly marked places of Sajdah at-Tilawah across 14 Surahs in the Quran.",
+
+"The 15 locations are Al-A'raf (7:206), Ar-Ra'd (13:15), An-Nahl (16:50), Al-Isra (17:109), Maryam (19:58), Al-Hajj (22:18), Al-Hajj (22:77), Al-Furqan (25:60), An-Naml (27:26), As-Sajdah (32:15), Sad (38:24), Fussilat (41:38), An-Najm (53:62), Al-Inshiqaq (84:21), and Al-'Alaq (96:19).",
+
+"Surah Al-Hajj contains two commonly marked places of prostration.",
+
+"The final Sajdah is in Surah Al-'Alaq (96:19), NOT Surah Al-A'la (87).",
+
+"The majority of scholars consider Sajdah at-Tilawah recommended, while the Hanafi school considers it Wajib under applicable conditions. Scholars differ regarding the exact number of prostrations.",
+
+"Relevant Hadith evidence includes Sahih Muslim 578c and Sahih al-Bukhari 1077. Verify these narrations from retrieved evidence before displaying references.",
+
+"Apply these accuracy and reference rules to ALL Islamic topics, not only Sajdah at-Tilawah.",
   
   // HADITH AND SUNNAH
   "Use authentic Hadith evidence wherever relevant.",
@@ -624,6 +662,7 @@ function normalizeSurahName(value) {
     .replace(/[^a-z0-9]/g, '');
 }
 function detectSurah(question) {
+  if (isSajdahListQuestion(question)) return null;
  const text = question
   .toLowerCase()
   .normalize('NFKD')
@@ -2407,7 +2446,34 @@ function librarySearchQuery(question) {
   return [question,...hints.slice(0,8)].join(' ').slice(0,1000);
 }
 
+function isSajdahListQuestion(question) {
+  return (
+    /\b(?:sajdahs?|sajdas?|sujood|sujud|prostrations?)\b/i.test(question) &&
+    /\b(?:how many|number|all|list|places|locations|which surahs|quran|qur'an|tilawah|tylawah|tilawat|recitation)\b/i.test(question)
+  );
+}
+
 function topicVerseHints(question) {
+
+  if (isSajdahListQuestion(question)) {
+    return [
+      { chapter: 7, ayah: 206 },
+      { chapter: 13, ayah: 15 },
+      { chapter: 16, ayah: 50 },
+      { chapter: 17, ayah: 109 },
+      { chapter: 19, ayah: 58 },
+      { chapter: 22, ayah: 18 },
+      { chapter: 22, ayah: 77 },
+      { chapter: 25, ayah: 60 },
+      { chapter: 27, ayah: 26 },
+      { chapter: 32, ayah: 15 },
+      { chapter: 38, ayah: 24 },
+      { chapter: 41, ayah: 38 },
+      { chapter: 53, ayah: 62 },
+      { chapter: 84, ayah: 21 },
+      { chapter: 96, ayah: 19 }
+    ];
+  }
   if (detectSurah(question) || /\b\d{1,3}:\d{1,3}\b/.test(question)) return getLibraryVerseHints(question);
   const hints = getLibraryVerseHints(question);
   const add = (chapter, verses) => verses.forEach(ayah => hints.push({chapter, ayah}));
@@ -2530,7 +2596,10 @@ async function retrieveDirectEvidence(
 
   const [quranResults, hadithResults] = await Promise.all([
     Promise.all(
-     [...surahNumbers].slice(0, 8).map(
+     [...surahNumbers].slice(
+  0,
+  isSajdahListQuestion(question) ? 15 : 8
+).map(
        number => quranRequests.get(number) || getQuranEvidence(number)
       )
     ),
