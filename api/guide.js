@@ -3075,29 +3075,8 @@ function sourceRecord(record) {
 function referenceLabel(value) {
   return typeof value==='string' ? value.replace(/[\r\n<>\[\]`*]/g,' ').replace(/https?:\/\/\S+/gi,'').replace(/\s+/g,' ').trim().slice(0,100) : '';
 }
-function authenticGrade(grade){function authenticGrade(grade) {
-  if (typeof grade !== "string") return false;
-
-  const normalized = grade
-    .normalize("NFKD")
-    .replace(/\p{M}/gu, "")
-    .replace(/\u0640/g, "")
-    .toLowerCase()
-    .trim();
-
-  const rejected =
-    /\b(?:weak|fabricated|inauthentic|disputed|not|da.if|mawdu)\b/i
-      .test(normalized) ||
-    /ضعيف|موضوع|منكر|ليس بصحيح|غير صحيح/
-      .test(normalized);
-
-  if (rejected) return false;
-
-  return (
-    /\b(?:sahih|saheeh|hasan|hassan|authentic|sound)\b/i
-      .test(normalized) ||
-    /صحيح|حسن/.test(normalized)
-  );
+function authenticGrade(grade){
+  return typeof grade==='string' && /\b(?:sahih|saheeh|authentic|hasan|hassan|sound)\b|صحيح|حسن/i.test(grade) && !/\b(?:weak|fabricated|not|inauthentic|da.if|disputed)\b|ضعيف|موضوع/i.test(grade);
 }
 function cleanReferenceTitle(value){
   return referenceLabel(value).replace(/^(?:(?:the\s+)?(?:qur['’]?an|surah)\s*\d+\s*:\s*\d+(?:\s*[-–]\s*\d+)?\s*[-–—:]*\s*)+/i,'').trim();
