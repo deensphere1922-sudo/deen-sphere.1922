@@ -653,9 +653,1763 @@ function detectSurah(question) {
 }
 
 // Retrieval hints for common themes, not pre-approved citations or answers.
+const ISLAMIC_REFERENCE_LIBRARY = [
+  {
+    "number": 1,
+    "title": "Al-Fatihah",
+    "content": "- Quran 1:1–7 — Praise, Worship and Guidance",
+    "kind": "surah"
+  },
+  {
+    "number": 2,
+    "title": "Al-Baqarah",
+    "content": "- Quran 2:30–39 — Creation and Story of Adam\n- Quran 2:67–73 — Story of the Cow\n- Quran 2:153–157 — Patience and Trials\n- Quran 2:183–187 — Fasting in Ramadan\n- Quran 2:255 — Ayat al-Kursi\n- Quran 2:285–286 — Faith and Supplication",
+    "kind": "surah"
+  },
+  {
+    "number": 3,
+    "title": "Al-Imran",
+    "content": "- Quran 3:18–20 — Tawheed and Submission\n- Quran 3:33–41 — Family of Imran and Zakariya\n- Quran 3:42–51 — Maryam and Prophet Isa\n- Quran 3:190–195 — Reflection and Supplication",
+    "kind": "surah"
+  },
+  {
+    "number": 4,
+    "title": "An-Nisa",
+    "content": "- Quran 4:1–10 — Family and Protection of Orphans\n- Quran 4:11–12 — Inheritance\n- Quran 4:135–136 — Justice and Faith",
+    "kind": "surah"
+  },
+  {
+    "number": 5,
+    "title": "Al-Maidah",
+    "content": "- Quran 5:3 — Completion of Religion\n- Quran 5:6 — Purification and Wudu\n- Quran 5:27–31 — Two Sons of Adam\n- Quran 5:112–115 — The Heavenly Table",
+    "kind": "surah"
+  },
+  {
+    "number": 6,
+    "title": "Al-Anam",
+    "content": "- Quran 6:74–83 — Ibrahim and Tawheed\n- Quran 6:95–103 — Signs of Allah's Creation\n- Quran 6:151–153 — Essential Moral Commandments",
+    "kind": "surah"
+  },
+  {
+    "number": 7,
+    "title": "Al-Araf",
+    "content": "- Quran 7:11–27 — Adam and Iblis\n- Quran 7:59–64 — Prophet Nuh\n- Quran 7:65–72 — Prophet Hud\n- Quran 7:73–79 — Prophet Salih\n- Quran 7:103–137 — Musa and Pharaoh",
+    "kind": "surah"
+  },
+  {
+    "number": 8,
+    "title": "Al-Anfal",
+    "content": "- Quran 8:1–4 — Qualities of Believers\n- Quran 8:9–19 — Divine Support at Badr\n- Quran 8:72–75 — Brotherhood and Responsibility",
+    "kind": "surah"
+  },
+  {
+    "number": 9,
+    "title": "At-Tawbah",
+    "content": "- Quran 9:60 — Categories of Zakat Recipients\n- Quran 9:71–72 — Qualities and Rewards of Believers\n- Quran 9:117–119 — Repentance and Truthfulness",
+    "kind": "surah"
+  },
+  {
+    "number": 10,
+    "title": "Yunus",
+    "content": "- Quran 10:1–3 — Revelation and Divine Authority\n- Quran 10:71–73 — Prophet Nuh\n- Quran 10:75–92 — Musa and Pharaoh\n- Quran 10:98 — People of Prophet Yunus",
+    "kind": "surah"
+  },
+  {
+    "number": 11,
+    "title": "Hud",
+    "content": "- Quran 11:25–49 — Prophet Nuh\n- Quran 11:50–60 — Prophet Hud\n- Quran 11:61–68 — Prophet Salih\n- Quran 11:84–95 — Prophet Shuayb",
+    "kind": "surah"
+  },
+  {
+    "number": 12,
+    "title": "Yusuf",
+    "content": "- Quran 12:4–18 — Yusuf and His Brothers\n- Quran 12:19–35 — Yusuf in Egypt\n- Quran 12:36–42 — Yusuf in Prison\n- Quran 12:43–57 — King's Dream and Yusuf's Appointment\n- Quran 12:58–98 — Reunion with His Brothers\n- Quran 12:99–101 — Family Reunion and Supplication",
+    "kind": "surah"
+  },
+  {
+    "number": 13,
+    "title": "Ar-Rad",
+    "content": "- Quran 13:2–4 — Signs in Creation\n- Quran 13:19–24 — Qualities of the Righteous\n- Quran 13:28–29 — Remembrance and Tranquility",
+    "kind": "surah"
+  },
+  {
+    "number": 14,
+    "title": "Ibrahim",
+    "content": "- Quran 14:24–27 — Parable of the Good Word\n- Quran 14:32–34 — Allah's Blessings\n- Quran 14:35–41 — Supplications of Ibrahim",
+    "kind": "surah"
+  },
+  {
+    "number": 15,
+    "title": "Al-Hijr",
+    "content": "- Quran 15:9 — Preservation of the Quran\n- Quran 15:26–44 — Adam and Iblis\n- Quran 15:51–77 — Ibrahim's Guests and Prophet Lut",
+    "kind": "surah"
+  },
+  {
+    "number": 16,
+    "title": "An-Nahl",
+    "content": "- Quran 16:10–18 — Blessings of Creation\n- Quran 16:68–69 — The Bee\n- Quran 16:90 — Justice and Good Conduct\n- Quran 16:125–128 — Wisdom and Patience",
+    "kind": "surah"
+  },
+  {
+    "number": 17,
+    "title": "Al-Isra",
+    "content": "- Quran 17:1 — The Night Journey\n- Quran 17:23–39 — Moral Commandments\n- Quran 17:78–82 — Prayer and Quranic Guidance",
+    "kind": "surah"
+  },
+  {
+    "number": 18,
+    "title": "Al-Kahf",
+    "content": "- Quran 18:1–5 — Opening and Purpose\n- Quran 18:9–26 — Companions of the Cave\n- Quran 18:32–44 — Owner of the Two Gardens\n- Quran 18:60–82 — Moses and Al-Khidr\n- Quran 18:83–98 — Dhul-Qarnayn\n- Quran 18:23–24 — Saying Insha'Allah",
+    "kind": "surah"
+  },
+  {
+    "number": 19,
+    "title": "Maryam",
+    "content": "- Quran 19:2–15 — Zakariya and Yahya\n- Quran 19:16–36 — Maryam and Prophet Isa\n- Quran 19:41–50 — Prophet Ibrahim",
+    "kind": "surah"
+  },
+  {
+    "number": 20,
+    "title": "Ta-Ha",
+    "content": "- Quran 20:9–98 — Prophet Musa and His Mission\n- Quran 20:115–123 — Adam and Iblis\n- Quran 20:124–127 — Consequences of Turning Away",
+    "kind": "surah"
+  },
+  {
+    "number": 21,
+    "title": "Al-Anbiya",
+    "content": "- Quran 21:51–73 — Prophet Ibrahim\n- Quran 21:83–84 — Prophet Ayyub\n- Quran 21:87–88 — Prophet Yunus\n- Quran 21:89–90 — Prophet Zakariya\n- Quran 21:107 — Mercy to the Worlds",
+    "kind": "surah"
+  },
+  {
+    "number": 22,
+    "title": "Al-Hajj",
+    "content": "- Quran 22:1–7 — Resurrection\n- Quran 22:26–37 — Pilgrimage and Sacrifice\n- Quran 22:77–78 — Worship and Religious Commitment",
+    "kind": "surah"
+  },
+  {
+    "number": 23,
+    "title": "Al-Muminun",
+    "content": "- Quran 23:1–11 — Qualities of Successful Believers\n- Quran 23:12–16 — Human Creation and Resurrection\n- Quran 23:23–30 — Prophet Nuh",
+    "kind": "surah"
+  },
+  {
+    "number": 24,
+    "title": "An-Nur",
+    "content": "- Quran 24:11–20 — Incident of Slander\n- Quran 24:27–31 — Privacy and Modesty\n- Quran 24:35–38 — Divine Light and Worship",
+    "kind": "surah"
+  },
+  {
+    "number": 25,
+    "title": "Al-Furqan",
+    "content": "- Quran 25:1–6 — Revelation and the Criterion\n- Quran 25:45–62 — Signs of Allah\n- Quran 25:63–77 — Servants of the Most Merciful",
+    "kind": "surah"
+  },
+  {
+    "number": 26,
+    "title": "Ash-Shuara",
+    "content": "- Quran 26:10–68 — Musa and Pharaoh\n- Quran 26:69–104 — Prophet Ibrahim\n- Quran 26:105–122 — Prophet Nuh\n- Quran 26:123–140 — Prophet Hud",
+    "kind": "surah"
+  },
+  {
+    "number": 27,
+    "title": "An-Naml",
+    "content": "- Quran 27:15–19 — Sulayman and the Ant\n- Quran 27:20–44 — Sulayman and the Queen of Sheba\n- Quran 27:45–53 — Prophet Salih",
+    "kind": "surah"
+  },
+  {
+    "number": 28,
+    "title": "Al-Qasas",
+    "content": "- Quran 28:3–35 — Early Life and Mission of Musa\n- Quran 28:76–82 — Story of Qarun\n- Quran 28:83–88 — Hereafter and Divine Guidance",
+    "kind": "surah"
+  },
+  {
+    "number": 29,
+    "title": "Al-Ankabut",
+    "content": "- Quran 29:1–7 — Trials of Faith\n- Quran 29:14–15 — Prophet Nuh\n- Quran 29:41–43 — Parable of the Spider\n- Quran 29:45 — Prayer and Remembrance",
+    "kind": "surah"
+  },
+  {
+    "number": 30,
+    "title": "Ar-Rum",
+    "content": "- Quran 30:2–7 — Romans and Divine Promise\n- Quran 30:20–27 — Signs of Allah\n- Quran 30:30–32 — Natural Disposition and Faith",
+    "kind": "surah"
+  },
+  {
+    "number": 31,
+    "title": "Luqman",
+    "content": "- Quran 31:12–19 — Advice of Luqman\n- Quran 31:20–21 — Blessings and Guidance\n- Quran 31:33–34 — Accountability and Divine Knowledge",
+    "kind": "surah"
+  },
+  {
+    "number": 32,
+    "title": "As-Sajdah",
+    "content": "- Quran 32:4–9 — Creation\n- Quran 32:15–17 — Worship and Rewards\n- Quran 32:18–22 — Accountability",
+    "kind": "surah"
+  },
+  {
+    "number": 33,
+    "title": "Al-Ahzab",
+    "content": "- Quran 33:9–27 — Battle of the Confederates\n- Quran 33:21 — Prophetic Example\n- Quran 33:35 — Qualities of Righteous Believers\n- Quran 33:40 — Finality of Prophethood",
+    "kind": "surah"
+  },
+  {
+    "number": 34,
+    "title": "Saba",
+    "content": "- Quran 34:10–14 — Dawud and Sulayman\n- Quran 34:15–19 — People of Sheba\n- Quran 34:34–39 — Wealth and Accountability",
+    "kind": "surah"
+  },
+  {
+    "number": 35,
+    "title": "Fatir",
+    "content": "- Quran 35:1–3 — Creation and Divine Mercy\n- Quran 35:27–28 — Diversity in Creation\n- Quran 35:29–35 — Revelation and Rewards",
+    "kind": "surah"
+  },
+  {
+    "number": 36,
+    "title": "Ya-Sin",
+    "content": "- Quran 36:1–12 — Revelation and Prophethood\n- Quran 36:13–32 — People of the Town\n- Quran 36:33–44 — Signs of Creation\n- Quran 36:77–83 — Resurrection and Divine Power",
+    "kind": "surah"
+  },
+  {
+    "number": 37,
+    "title": "As-Saffat",
+    "content": "- Quran 37:75–82 — Prophet Nuh\n- Quran 37:83–113 — Prophet Ibrahim\n- Quran 37:139–148 — Prophet Yunus",
+    "kind": "surah"
+  },
+  {
+    "number": 38,
+    "title": "Sad",
+    "content": "- Quran 38:17–26 — Prophet Dawud\n- Quran 38:30–40 — Prophet Sulayman\n- Quran 38:41–44 — Prophet Ayyub\n- Quran 38:71–85 — Adam and Iblis",
+    "kind": "surah"
+  },
+  {
+    "number": 39,
+    "title": "Az-Zumar",
+    "content": "- Quran 39:2–3 — Sincere Worship\n- Quran 39:53–59 — Mercy and Repentance\n- Quran 39:68–75 — Resurrection and Judgment",
+    "kind": "surah"
+  },
+  {
+    "number": 40,
+    "title": "Ghafir",
+    "content": "- Quran 40:7–9 — Supplication of the Angels\n- Quran 40:23–46 — Musa and the Believing Man\n- Quran 40:60 — Supplication to Allah",
+    "kind": "surah"
+  },
+  {
+    "number": 41,
+    "title": "Fussilat",
+    "content": "- Quran 41:9–12 — Creation of the Heavens and Earth\n- Quran 41:30–32 — Steadfastness and Glad Tidings\n- Quran 41:34–36 — Responding to Evil with Good",
+    "kind": "surah"
+  },
+  {
+    "number": 42,
+    "title": "Ash-Shura",
+    "content": "- Quran 42:13–15 — Unity of Prophetic Guidance\n- Quran 42:36–43 — Qualities of Believers\n- Quran 42:49–50 — Allah's Sovereignty",
+    "kind": "surah"
+  },
+  {
+    "number": 43,
+    "title": "Az-Zukhruf",
+    "content": "- Quran 43:26–28 — Ibrahim and Tawheed\n- Quran 43:46–56 — Musa and Pharaoh\n- Quran 43:57–65 — Prophet Isa",
+    "kind": "surah"
+  },
+  {
+    "number": 44,
+    "title": "Ad-Dukhan",
+    "content": "- Quran 44:1–6 — Revelation on a Blessed Night\n- Quran 44:17–33 — Musa and Pharaoh\n- Quran 44:51–57 — Rewards of the Righteous",
+    "kind": "surah"
+  },
+  {
+    "number": 45,
+    "title": "Al-Jathiyah",
+    "content": "- Quran 45:3–6 — Signs of Allah\n- Quran 45:12–15 — Blessings and Responsibility\n- Quran 45:26–35 — Resurrection and Judgment",
+    "kind": "surah"
+  },
+  {
+    "number": 46,
+    "title": "Al-Ahqaf",
+    "content": "- Quran 46:15–18 — Kindness to Parents\n- Quran 46:21–26 — Prophet Hud and Aad\n- Quran 46:29–32 — Jinn Listening to the Quran",
+    "kind": "surah"
+  },
+  {
+    "number": 47,
+    "title": "Muhammad",
+    "content": "- Quran 47:1–3 — Faith and Rejection\n- Quran 47:15 — Description of Paradise\n- Quran 47:33–38 — Obedience and Generosity",
+    "kind": "surah"
+  },
+  {
+    "number": 48,
+    "title": "Al-Fath",
+    "content": "- Quran 48:1–7 — Divine Victory and Tranquility\n- Quran 48:18–21 — Pledge and Divine Approval\n- Quran 48:27–29 — Divine Promise and Believers",
+    "kind": "surah"
+  },
+  {
+    "number": 49,
+    "title": "Al-Hujurat",
+    "content": "- Quran 49:1–5 — Respectful Conduct\n- Quran 49:6–10 — Verification and Brotherhood\n- Quran 49:11–13 — Social Ethics and Human Equality",
+    "kind": "surah"
+  },
+  {
+    "number": 50,
+    "title": "Qaf",
+    "content": "- Quran 50:1–5 — Resurrection\n- Quran 50:6–11 — Signs of Creation\n- Quran 50:12–14 — Earlier Nations\n- Quran 50:16–18 — Divine Knowledge and Recording Angels\n- Quran 50:19–22 — Death and Resurrection\n- Quran 50:31–35 — Rewards of Paradise",
+    "kind": "surah"
+  },
+  {
+    "number": 51,
+    "title": "Adh-Dhariyat",
+    "content": "- Quran 51:15–19 — Qualities of the Righteous\n- Quran 51:24–37 — Ibrahim's Guests and People of Lut\n- Quran 51:56–58 — Purpose of Creation",
+    "kind": "surah"
+  },
+  {
+    "number": 52,
+    "title": "At-Tur",
+    "content": "- Quran 52:1–16 — Judgment and Accountability\n- Quran 52:17–28 — Rewards of Paradise\n- Quran 52:48–49 — Patience and Glorification",
+    "kind": "surah"
+  },
+  {
+    "number": 53,
+    "title": "An-Najm",
+    "content": "- Quran 53:1–18 — Revelation\n- Quran 53:19–30 — Rejection of False Beliefs\n- Quran 53:38–42 — Individual Responsibility",
+    "kind": "surah"
+  },
+  {
+    "number": 54,
+    "title": "Al-Qamar",
+    "content": "- Quran 54:1–8 — Signs and Resurrection\n- Quran 54:9–17 — Prophet Nuh\n- Quran 54:18–22 — People of Aad\n- Quran 54:23–32 — People of Thamud",
+    "kind": "surah"
+  },
+  {
+    "number": 55,
+    "title": "Ar-Rahman",
+    "content": "- Quran 55:1–13 — Mercy and Creation\n- Quran 55:19–25 — Blessings of the Seas\n- Quran 55:26–30 — Allah's Everlasting Sovereignty\n- Quran 55:46–78 — Gardens of Paradise",
+    "kind": "surah"
+  },
+  {
+    "number": 56,
+    "title": "Al-Waqiah",
+    "content": "- Quran 56:1–10 — Resurrection and Three Groups\n- Quran 56:11–40 — Rewards of the Righteous\n- Quran 56:57–74 — Signs of Divine Power",
+    "kind": "surah"
+  },
+  {
+    "number": 57,
+    "title": "Al-Hadid",
+    "content": "- Quran 57:1–6 — Divine Sovereignty\n- Quran 57:7–11 — Faith and Charity\n- Quran 57:20–21 — Worldly Life and Hereafter",
+    "kind": "surah"
+  },
+  {
+    "number": 58,
+    "title": "Al-Mujadilah",
+    "content": "- Quran 58:1–4 — Complaint and Zihar\n- Quran 58:7–10 — Private Conversations\n- Quran 58:11 — Knowledge and Etiquette",
+    "kind": "surah"
+  },
+  {
+    "number": 59,
+    "title": "Al-Hashr",
+    "content": "- Quran 59:7–10 — Distribution of Wealth and Brotherhood\n- Quran 59:18–21 — Accountability and Quranic Reflection\n- Quran 59:22–24 — Names and Attributes of Allah",
+    "kind": "surah"
+  },
+  {
+    "number": 60,
+    "title": "Al-Mumtahanah",
+    "content": "- Quran 60:4–6 — Example of Ibrahim\n- Quran 60:8–9 — Justice and Kindness\n- Quran 60:10–12 — Believing Women",
+    "kind": "surah"
+  },
+  {
+    "number": 61,
+    "title": "As-Saff",
+    "content": "- Quran 61:2–4 — Consistency Between Words and Actions\n- Quran 61:5–6 — Musa and Isa\n- Quran 61:10–14 — Faith and Commitment",
+    "kind": "surah"
+  },
+  {
+    "number": 62,
+    "title": "Al-Jumuah",
+    "content": "- Quran 62:1–4 — Prophetic Mission\n- Quran 62:5–8 — Responsibility and Accountability\n- Quran 62:9–11 — Friday Prayer",
+    "kind": "surah"
+  },
+  {
+    "number": 63,
+    "title": "Al-Munafiqun",
+    "content": "- Quran 63:1–8 — Characteristics of Hypocrisy\n- Quran 63:9–11 — Remembrance and Charity",
+    "kind": "surah"
+  },
+  {
+    "number": 64,
+    "title": "At-Taghabun",
+    "content": "- Quran 64:1–10 — Faith and Resurrection\n- Quran 64:11–13 — Reliance on Allah\n- Quran 64:14–18 — Family, Forgiveness and Charity",
+    "kind": "surah"
+  },
+  {
+    "number": 65,
+    "title": "At-Talaq",
+    "content": "- Quran 65:1–7 — Divorce and Responsibilities\n- Quran 65:8–12 — Accountability and Divine Power",
+    "kind": "surah"
+  },
+  {
+    "number": 66,
+    "title": "At-Tahrim",
+    "content": "- Quran 66:1–5 — Household Matters\n- Quran 66:6–8 — Responsibility and Repentance\n- Quran 66:10–12 — Examples of Belief and Disbelief",
+    "kind": "surah"
+  },
+  {
+    "number": 67,
+    "title": "Al-Mulk",
+    "content": "- Quran 67:1–5 — Sovereignty and Creation\n- Quran 67:12–15 — Reverence and Provision\n- Quran 67:19–30 — Divine Power and Human Dependence",
+    "kind": "surah"
+  },
+  {
+    "number": 68,
+    "title": "Al-Qalam",
+    "content": "- Quran 68:1–7 — Prophetic Character\n- Quran 68:17–33 — Owners of the Garden\n- Quran 68:48–50 — Prophet Yunus",
+    "kind": "surah"
+  },
+  {
+    "number": 69,
+    "title": "Al-Haqqah",
+    "content": "- Quran 69:1–12 — Earlier Nations\n- Quran 69:13–37 — Judgment and Accountability\n- Quran 69:38–52 — Truth of Revelation",
+    "kind": "surah"
+  },
+  {
+    "number": 70,
+    "title": "Al-Maarij",
+    "content": "- Quran 70:1–18 — Day of Judgment\n- Quran 70:19–35 — Qualities of the Devout",
+    "kind": "surah"
+  },
+  {
+    "number": 71,
+    "title": "Nuh",
+    "content": "- Quran 71:1–10 — Invitation of Prophet Nuh\n- Quran 71:11–20 — Forgiveness and Divine Blessings\n- Quran 71:21–28 — Rejection and Supplication",
+    "kind": "surah"
+  },
+  {
+    "number": 72,
+    "title": "Al-Jinn",
+    "content": "- Quran 72:1–15 — Jinn Listening to the Quran\n- Quran 72:18–28 — Worship and Divine Knowledge",
+    "kind": "surah"
+  },
+  {
+    "number": 73,
+    "title": "Al-Muzzammil",
+    "content": "- Quran 73:1–10 — Night Prayer and Patience\n- Quran 73:20 — Worship and Divine Ease",
+    "kind": "surah"
+  },
+  {
+    "number": 74,
+    "title": "Al-Muddaththir",
+    "content": "- Quran 74:1–7 — Call to Prophetic Mission\n- Quran 74:38–48 — Accountability\n- Quran 74:49–56 — Quranic Reminder",
+    "kind": "surah"
+  },
+  {
+    "number": 75,
+    "title": "Al-Qiyamah",
+    "content": "- Quran 75:1–15 — Resurrection and Accountability\n- Quran 75:16–19 — Recitation of Revelation\n- Quran 75:36–40 — Creation and Resurrection",
+    "kind": "surah"
+  },
+  {
+    "number": 76,
+    "title": "Al-Insan",
+    "content": "- Quran 76:1–3 — Human Creation and Guidance\n- Quran 76:5–22 — Righteousness and Paradise\n- Quran 76:23–31 — Patience and Worship",
+    "kind": "surah"
+  },
+  {
+    "number": 77,
+    "title": "Al-Mursalat",
+    "content": "- Quran 77:1–15 — Certainty of Judgment\n- Quran 77:16–28 — Creation and Earlier Nations\n- Quran 77:41–44 — Rewards of the Righteous",
+    "kind": "surah"
+  },
+  {
+    "number": 78,
+    "title": "An-Naba",
+    "content": "- Quran 78:1–16 — The Great News and Creation\n- Quran 78:17–30 — Day of Judgment\n- Quran 78:31–40 — Rewards and Accountability",
+    "kind": "surah"
+  },
+  {
+    "number": 79,
+    "title": "An-Naziat",
+    "content": "- Quran 79:1–14 — Resurrection\n- Quran 79:15–26 — Musa and Pharaoh\n- Quran 79:34–46 — Judgment and the Hereafter",
+    "kind": "surah"
+  },
+  {
+    "number": 80,
+    "title": "Abasa",
+    "content": "- Quran 80:1–16 — Guidance and Sincere Seekers\n- Quran 80:17–32 — Creation and Provision\n- Quran 80:33–42 — Day of Judgment",
+    "kind": "surah"
+  },
+  {
+    "number": 81,
+    "title": "At-Takwir",
+    "content": "- Quran 81:1–14 — Events of the Last Day\n- Quran 81:15–29 — Revelation and Guidance",
+    "kind": "surah"
+  },
+  {
+    "number": 82,
+    "title": "Al-Infitar",
+    "content": "- Quran 82:1–5 — Events of the Last Day\n- Quran 82:6–12 — Human Creation and Recording Angels\n- Quran 82:13–19 — Judgment",
+    "kind": "surah"
+  },
+  {
+    "number": 83,
+    "title": "Al-Mutaffifin",
+    "content": "- Quran 83:1–6 — Dishonest Measurements\n- Quran 83:7–17 — Records of the Wicked\n- Quran 83:18–28 — Records and Rewards of the Righteous",
+    "kind": "surah"
+  },
+  {
+    "number": 84,
+    "title": "Al-Inshiqaq",
+    "content": "- Quran 84:1–15 — Resurrection and Accountability\n- Quran 84:16–25 — Faith and Recompense",
+    "kind": "surah"
+  },
+  {
+    "number": 85,
+    "title": "Al-Buruj",
+    "content": "- Quran 85:1–10 — People of the Ditch\n- Quran 85:11–16 — Rewards and Divine Attributes\n- Quran 85:21–22 — Glorious Quran",
+    "kind": "surah"
+  },
+  {
+    "number": 86,
+    "title": "At-Tariq",
+    "content": "- Quran 86:1–10 — Human Creation and Resurrection\n- Quran 86:11–17 — Truth of Revelation",
+    "kind": "surah"
+  },
+  {
+    "number": 87,
+    "title": "Al-Ala",
+    "content": "- Quran 87:1–8 — Glorification and Creation\n- Quran 87:9–19 — Reminder and the Hereafter",
+    "kind": "surah"
+  },
+  {
+    "number": 88,
+    "title": "Al-Ghashiyah",
+    "content": "- Quran 88:1–16 — Conditions in the Hereafter\n- Quran 88:17–26 — Creation and Reminder",
+    "kind": "surah"
+  },
+  {
+    "number": 89,
+    "title": "Al-Fajr",
+    "content": "- Quran 89:6–14 — Earlier Nations\n- Quran 89:15–20 — Wealth and Human Responsibility\n- Quran 89:27–30 — The Tranquil Soul",
+    "kind": "surah"
+  },
+  {
+    "number": 90,
+    "title": "Al-Balad",
+    "content": "- Quran 90:1–10 — Human Struggle and Guidance\n- Quran 90:11–20 — Compassion and Righteousness",
+    "kind": "surah"
+  },
+  {
+    "number": 91,
+    "title": "Ash-Shams",
+    "content": "- Quran 91:1–10 — Purification of the Soul\n- Quran 91:11–15 — People of Thamud",
+    "kind": "surah"
+  },
+  {
+    "number": 92,
+    "title": "Al-Layl",
+    "content": "- Quran 92:1–11 — Generosity and Miserliness\n- Quran 92:12–21 — Guidance and Sincere Charity",
+    "kind": "surah"
+  },
+  {
+    "number": 93,
+    "title": "Ad-Duha",
+    "content": "- Quran 93:1–11 — Divine Care and Gratitude",
+    "kind": "surah"
+  },
+  {
+    "number": 94,
+    "title": "Ash-Sharh",
+    "content": "- Quran 94:1–8 — Relief, Hardship and Ease",
+    "kind": "surah"
+  },
+  {
+    "number": 95,
+    "title": "At-Tin",
+    "content": "- Quran 95:1–8 — Human Creation and Accountability",
+    "kind": "surah"
+  },
+  {
+    "number": 96,
+    "title": "Al-Alaq",
+    "content": "- Quran 96:1–5 — First Revelation and Knowledge\n- Quran 96:6–19 — Arrogance and Worship",
+    "kind": "surah"
+  },
+  {
+    "number": 97,
+    "title": "Al-Qadr",
+    "content": "- Quran 97:1–5 — Night of Decree",
+    "kind": "surah"
+  },
+  {
+    "number": 98,
+    "title": "Al-Bayyinah",
+    "content": "- Quran 98:1–5 — Clear Evidence and Sincere Worship\n- Quran 98:6–8 — Accountability and Rewards",
+    "kind": "surah"
+  },
+  {
+    "number": 99,
+    "title": "Az-Zalzalah",
+    "content": "- Quran 99:1–8 — Earthquake and Accountability",
+    "kind": "surah"
+  },
+  {
+    "number": 100,
+    "title": "Al-Adiyat",
+    "content": "- Quran 100:1–11 — Human Ingratitude and Accountability",
+    "kind": "surah"
+  },
+  {
+    "number": 101,
+    "title": "Al-Qariah",
+    "content": "- Quran 101:1–11 — Judgment and Weighing of Deeds",
+    "kind": "surah"
+  },
+  {
+    "number": 102,
+    "title": "At-Takathur",
+    "content": "- Quran 102:1–8 — Rivalry and Worldly Distraction",
+    "kind": "surah"
+  },
+  {
+    "number": 103,
+    "title": "Al-Asr",
+    "content": "- Quran 103:1–3 — Faith, Good Deeds, Truth and Patience",
+    "kind": "surah"
+  },
+  {
+    "number": 104,
+    "title": "Al-Humazah",
+    "content": "- Quran 104:1–9 — Slander and Attachment to Wealth",
+    "kind": "surah"
+  },
+  {
+    "number": 105,
+    "title": "Al-Fil",
+    "content": "- Quran 105:1–5 — People of the Elephant",
+    "kind": "surah"
+  },
+  {
+    "number": 106,
+    "title": "Quraysh",
+    "content": "- Quran 106:1–4 — Security, Provision and Worship",
+    "kind": "surah"
+  },
+  {
+    "number": 107,
+    "title": "Al-Maun",
+    "content": "- Quran 107:1–7 — Sincere Worship and Social Responsibility",
+    "kind": "surah"
+  },
+  {
+    "number": 108,
+    "title": "Al-Kawthar",
+    "content": "- Quran 108:1–3 — Divine Abundance and Worship",
+    "kind": "surah"
+  },
+  {
+    "number": 109,
+    "title": "Al-Kafirun",
+    "content": "- Quran 109:1–6 — Exclusive Worship of Allah",
+    "kind": "surah"
+  },
+  {
+    "number": 110,
+    "title": "An-Nasr",
+    "content": "- Quran 110:1–3 — Divine Help and Seeking Forgiveness",
+    "kind": "surah"
+  },
+  {
+    "number": 111,
+    "title": "Al-Masad",
+    "content": "- Quran 111:1–5 — Abu Lahab and Accountability",
+    "kind": "surah"
+  },
+  {
+    "number": 112,
+    "title": "Al-Ikhlas",
+    "content": "- Quran 112:1–4 — Absolute Oneness of Allah",
+    "kind": "surah"
+  },
+  {
+    "number": 113,
+    "title": "Al-Falaq",
+    "content": "- Quran 113:1–5 — Seeking Refuge from Harm",
+    "kind": "surah"
+  },
+  {
+    "number": 114,
+    "title": "An-Nas",
+    "content": "- Quran 114:1–6 — Seeking Refuge from Evil Whispers",
+    "kind": "surah"
+  },
+  {
+    "number": 1,
+    "title": "Islam",
+    "content": "- Quran 3:18–20 — Submission to Allah\n- Quran 5:3 — Completion of Religion\n- Sahih al-Bukhari 8 — Five Pillars of Islam",
+    "kind": "topic"
+  },
+  {
+    "number": 2,
+    "title": "Iman",
+    "content": "- Quran 2:285 — Belief in Allah and His Messengers\n- Quran 4:136 — Fundamental Articles of Faith\n- Sahih Muslim 8a — Six Articles of Faith",
+    "kind": "topic"
+  },
+  {
+    "number": 3,
+    "title": "Ihsan",
+    "content": "- Quran 16:90 — Excellence and Good Conduct\n- Sahih Muslim 8a — Meaning of Ihsan",
+    "kind": "topic"
+  },
+  {
+    "number": 4,
+    "title": "Tawheed",
+    "content": "- Quran 112:1–4 — Oneness of Allah\n- Quran 2:255 — Allah's Sovereignty\n- Quran 21:22 — Oneness of the Creator",
+    "kind": "topic"
+  },
+  {
+    "number": 5,
+    "title": "Shirk",
+    "content": "- Quran 31:13 — Warning Against Shirk\n- Quran 4:48 — Associating Partners with Allah",
+    "kind": "topic"
+  },
+  {
+    "number": 6,
+    "title": "Aqeedah",
+    "content": "- Quran 2:285–286 — Islamic Belief\n- Quran 4:136 — Foundations of Faith",
+    "kind": "topic"
+  },
+  {
+    "number": 7,
+    "title": "Qadar",
+    "content": "- Quran 54:49 — Divine Decree\n- Quran 57:22–23 — Divine Knowledge and Decree",
+    "kind": "topic"
+  },
+  {
+    "number": 8,
+    "title": "Fitrah",
+    "content": "- Quran 30:30 — Natural Disposition\n- Sahih al-Bukhari 1358 — Human Natural Disposition",
+    "kind": "topic"
+  },
+  {
+    "number": 9,
+    "title": "Ba'l (Baal)",
+    "content": "- Quran 37:123–132 — Prophet Ilyas and His People\n- Quran 37:125 — Worship of Ba'l\n- Relevant Tafsir of Quran 37:125",
+    "kind": "topic"
+  },
+  {
+    "number": 10,
+    "title": "Dabbat al-Ard",
+    "content": "- Quran 27:82 — Creature of the Earth\n- Sahih Muslim 2901a — Major Signs of the Hour\n- Relevant Tafsir of Quran 27:82",
+    "kind": "topic"
+  },
+  {
+    "number": 11,
+    "title": "Ya'juj and Ma'juj",
+    "content": "- Quran 18:93–98 — Dhul-Qarnayn and the Barrier\n- Quran 21:96–97 — Emergence of Ya'juj and Ma'juj\n- Sahih Muslim 2937a — Prophet Isa and Ya'juj and Ma'juj\n- Sahih Muslim 2901a — Major Signs of the Hour",
+    "kind": "topic"
+  },
+  {
+    "number": 12,
+    "title": "Dajjal",
+    "content": "- Sahih Muslim 2937a — Trial of Dajjal\n- Sahih Muslim 809a — Protection Through Al-Kahf\n- Sahih Muslim 2901a — Major Signs of the Hour",
+    "kind": "topic"
+  },
+  {
+    "number": 13,
+    "title": "Dhul-Qarnayn",
+    "content": "- Quran 18:83–98 — Complete Narrative\n- Relevant Tafsir of Quran 18:83 — Meaning of His Title",
+    "kind": "topic"
+  },
+  {
+    "number": 14,
+    "title": "Al-Khidr",
+    "content": "- Quran 18:60–82 — Journey of Musa and Al-Khidr\n- Sahih al-Bukhari 122 — Musa and Al-Khidr",
+    "kind": "topic"
+  },
+  {
+    "number": 15,
+    "title": "Qarun",
+    "content": "- Quran 28:76–82 — Story of Qarun",
+    "kind": "topic"
+  },
+  {
+    "number": 16,
+    "title": "Samiri",
+    "content": "- Quran 20:85–98 — Samiri and the Calf",
+    "kind": "topic"
+  },
+  {
+    "number": 17,
+    "title": "Luqman",
+    "content": "- Quran 31:12–19 — Wisdom and Advice of Luqman",
+    "kind": "topic"
+  },
+  {
+    "number": 18,
+    "title": "Harut and Marut",
+    "content": "- Quran 2:102 — Account of Harut and Marut\n- Relevant Tafsir of Quran 2:102",
+    "kind": "topic"
+  },
+  {
+    "number": 19,
+    "title": "Talut and Jalut",
+    "content": "- Quran 2:246–251 — Story of Talut and Jalut",
+    "kind": "topic"
+  },
+  {
+    "number": 20,
+    "title": "Haman",
+    "content": "- Quran 28:38 — Pharaoh and Haman\n- Quran 40:36–37 — Pharaoh's Command",
+    "kind": "topic"
+  },
+  {
+    "number": 21,
+    "title": "Uzair",
+    "content": "- Quran 9:30 — Reference to Uzair\n- Relevant Tafsir of Quran 9:30",
+    "kind": "topic"
+  },
+  {
+    "number": 22,
+    "title": "Ashab al-Kahf",
+    "content": "- Quran 18:9–26 — Companions of the Cave",
+    "kind": "topic"
+  },
+  {
+    "number": 23,
+    "title": "Ashab al-Fil",
+    "content": "- Quran 105:1–5 — People of the Elephant",
+    "kind": "topic"
+  },
+  {
+    "number": 24,
+    "title": "Ashab al-Ukhdud",
+    "content": "- Quran 85:4–10 — People of the Ditch",
+    "kind": "topic"
+  },
+  {
+    "number": 25,
+    "title": "Ashab al-Sabt",
+    "content": "- Quran 7:163–166 — People of the Sabbath",
+    "kind": "topic"
+  },
+  {
+    "number": 26,
+    "title": "Ashab al-Rass",
+    "content": "- Quran 25:38 — People of Al-Rass\n- Quran 50:12–14 — Earlier Nations",
+    "kind": "topic"
+  },
+  {
+    "number": 27,
+    "title": "People of Aad",
+    "content": "- Quran 11:50–60 — Prophet Hud and Aad\n- Quran 46:21–26 — Warning to Aad",
+    "kind": "topic"
+  },
+  {
+    "number": 28,
+    "title": "People of Thamud",
+    "content": "- Quran 7:73–79 — Prophet Salih and Thamud\n- Quran 91:11–15 — Rejection by Thamud",
+    "kind": "topic"
+  },
+  {
+    "number": 29,
+    "title": "People of Madyan",
+    "content": "- Quran 11:84–95 — Prophet Shuayb and Madyan",
+    "kind": "topic"
+  },
+  {
+    "number": 30,
+    "title": "People of Sheba",
+    "content": "- Quran 34:15–19 — Blessings and Ingratitude",
+    "kind": "topic"
+  },
+  {
+    "number": 31,
+    "title": "Sidrat al-Muntaha",
+    "content": "- Quran 53:13–18 — Lote Tree of the Utmost Boundary",
+    "kind": "topic"
+  },
+  {
+    "number": 32,
+    "title": "Al-Lawh al-Mahfuz",
+    "content": "- Quran 85:21–22 — Preserved Tablet",
+    "kind": "topic"
+  },
+  {
+    "number": 33,
+    "title": "Al-Kawthar",
+    "content": "- Quran 108:1–3 — Divine Abundance\n- Sahih al-Bukhari 4964 — Al-Kawthar",
+    "kind": "topic"
+  },
+  {
+    "number": 34,
+    "title": "Sijjin",
+    "content": "- Quran 83:7–9 — Record of the Wicked",
+    "kind": "topic"
+  },
+  {
+    "number": 35,
+    "title": "Illiyyin",
+    "content": "- Quran 83:18–21 — Record of the Righteous",
+    "kind": "topic"
+  },
+  {
+    "number": 36,
+    "title": "Al-Araf",
+    "content": "- Quran 7:46–49 — People of Al-Araf",
+    "kind": "topic"
+  },
+  {
+    "number": 37,
+    "title": "Barzakh",
+    "content": "- Quran 23:99–100 — Barrier Until Resurrection",
+    "kind": "topic"
+  },
+  {
+    "number": 38,
+    "title": "Angels",
+    "content": "- Quran 35:1 — Angels as Messengers\n- Quran 66:6 — Obedience of Angels",
+    "kind": "topic"
+  },
+  {
+    "number": 39,
+    "title": "Jibreel",
+    "content": "- Quran 2:97–98 — Angel Jibreel\n- Quran 26:192–195 — Revelation of the Quran",
+    "kind": "topic"
+  },
+  {
+    "number": 40,
+    "title": "Mikaeel",
+    "content": "- Quran 2:98 — Angel Mikaeel",
+    "kind": "topic"
+  },
+  {
+    "number": 41,
+    "title": "Angel of Death",
+    "content": "- Quran 32:11 — Taking of Souls",
+    "kind": "topic"
+  },
+  {
+    "number": 42,
+    "title": "Recording Angels",
+    "content": "- Quran 50:17–18 — Recording Human Speech\n- Quran 82:10–12 — Recording Human Deeds",
+    "kind": "topic"
+  },
+  {
+    "number": 43,
+    "title": "Malik",
+    "content": "- Quran 43:77 — Guardian of Hell",
+    "kind": "topic"
+  },
+  {
+    "number": 44,
+    "title": "Jinn",
+    "content": "- Quran 72:1–15 — Beliefs of the Jinn\n- Quran 55:15 — Creation of Jinn\n- Quran 46:29–32 — Jinn Listening to the Quran",
+    "kind": "topic"
+  },
+  {
+    "number": 45,
+    "title": "Iblis",
+    "content": "- Quran 7:11–18 — Refusal and Arrogance\n- Quran 18:50 — Iblis and the Jinn",
+    "kind": "topic"
+  },
+  {
+    "number": 46,
+    "title": "Shaytan",
+    "content": "- Quran 7:19–27 — Deception of Shaytan\n- Quran 114:1–6 — Protection from Whispers",
+    "kind": "topic"
+  },
+  {
+    "number": 47,
+    "title": "Prophet Adam",
+    "content": "- Quran 2:30–39 — Creation and Guidance\n- Quran 7:11–27 — Adam and Iblis",
+    "kind": "topic"
+  },
+  {
+    "number": 48,
+    "title": "Prophet Idris",
+    "content": "- Quran 19:56–57 — Truthfulness of Idris",
+    "kind": "topic"
+  },
+  {
+    "number": 49,
+    "title": "Prophet Nuh",
+    "content": "- Quran 11:25–49 — Complete Flood Narrative\n- Quran 71:1–28 — Mission and Supplications",
+    "kind": "topic"
+  },
+  {
+    "number": 50,
+    "title": "Prophet Hud",
+    "content": "- Quran 11:50–60 — Hud and Aad",
+    "kind": "topic"
+  },
+  {
+    "number": 51,
+    "title": "Prophet Salih",
+    "content": "- Quran 11:61–68 — Salih and Thamud",
+    "kind": "topic"
+  },
+  {
+    "number": 52,
+    "title": "Prophet Ibrahim",
+    "content": "- Quran 6:74–83 — Ibrahim and Tawheed\n- Quran 21:51–73 — Rejection of Idolatry\n- Quran 37:83–113 — Faith and Submission",
+    "kind": "topic"
+  },
+  {
+    "number": 53,
+    "title": "Prophet Lut",
+    "content": "- Quran 11:77–83 — Story of Lut\n- Quran 26:160–175 — Mission of Lut",
+    "kind": "topic"
+  },
+  {
+    "number": 54,
+    "title": "Prophet Ismail",
+    "content": "- Quran 19:54–55 — Qualities of Ismail\n- Quran 2:125–129 — Ibrahim and Ismail",
+    "kind": "topic"
+  },
+  {
+    "number": 55,
+    "title": "Prophet Ishaq",
+    "content": "- Quran 37:112–113 — Glad Tidings of Ishaq",
+    "kind": "topic"
+  },
+  {
+    "number": 56,
+    "title": "Prophet Yaqub",
+    "content": "- Quran 12:83–87 — Patience and Hope of Yaqub",
+    "kind": "topic"
+  },
+  {
+    "number": 57,
+    "title": "Prophet Yusuf",
+    "content": "- Quran 12:4–18 — Yusuf and His Brothers\n- Quran 12:19–35 — Yusuf in Egypt\n- Quran 12:36–57 — Prison and Interpretation\n- Quran 12:58–101 — Reunion and Forgiveness",
+    "kind": "topic"
+  },
+  {
+    "number": 58,
+    "title": "Prophet Ayyub",
+    "content": "- Quran 21:83–84 — Supplication of Ayyub\n- Quran 38:41–44 — Patience of Ayyub",
+    "kind": "topic"
+  },
+  {
+    "number": 59,
+    "title": "Prophet Shuayb",
+    "content": "- Quran 11:84–95 — Mission of Shuayb",
+    "kind": "topic"
+  },
+  {
+    "number": 60,
+    "title": "Prophet Musa",
+    "content": "- Quran 28:3–35 — Early Life and Mission\n- Quran 20:9–98 — Musa and Pharaoh\n- Quran 26:10–68 — Deliverance of Musa's People",
+    "kind": "topic"
+  },
+  {
+    "number": 61,
+    "title": "Prophet Harun",
+    "content": "- Quran 20:29–36 — Musa's Supplication for Harun\n- Quran 20:90–94 — Harun and His People",
+    "kind": "topic"
+  },
+  {
+    "number": 62,
+    "title": "Prophet Dhul-Kifl",
+    "content": "- Quran 21:85–86 — Patience and Righteousness\n- Quran 38:48 — Chosen Righteous Servants",
+    "kind": "topic"
+  },
+  {
+    "number": 63,
+    "title": "Prophet Dawud",
+    "content": "- Quran 38:17–26 — Wisdom and Judgment\n- Quran 34:10–11 — Blessings of Dawud",
+    "kind": "topic"
+  },
+  {
+    "number": 64,
+    "title": "Prophet Sulayman",
+    "content": "- Quran 27:15–19 — Sulayman and the Ant\n- Quran 27:20–44 — Queen of Sheba\n- Quran 34:12–14 — Blessings of Sulayman",
+    "kind": "topic"
+  },
+  {
+    "number": 65,
+    "title": "Prophet Ilyas",
+    "content": "- Quran 37:123–132 — Ilyas and His People",
+    "kind": "topic"
+  },
+  {
+    "number": 66,
+    "title": "Prophet Al-Yasa",
+    "content": "- Quran 6:86 — Mention of Al-Yasa\n- Quran 38:48 — Righteous Servants",
+    "kind": "topic"
+  },
+  {
+    "number": 67,
+    "title": "Prophet Yunus",
+    "content": "- Quran 21:87–88 — Supplication of Yunus\n- Quran 37:139–148 — Story of Yunus\n- Quran 10:98 — People of Yunus",
+    "kind": "topic"
+  },
+  {
+    "number": 68,
+    "title": "Prophet Zakariya",
+    "content": "- Quran 19:2–11 — Supplication of Zakariya\n- Quran 3:38–41 — Glad Tidings of Yahya",
+    "kind": "topic"
+  },
+  {
+    "number": 69,
+    "title": "Prophet Yahya",
+    "content": "- Quran 19:12–15 — Qualities of Yahya",
+    "kind": "topic"
+  },
+  {
+    "number": 70,
+    "title": "Prophet Isa",
+    "content": "- Quran 19:16–36 — Birth and Mission\n- Quran 3:45–51 — Glad Tidings and Miracles\n- Quran 4:157–158 — Raising of Isa",
+    "kind": "topic"
+  },
+  {
+    "number": 71,
+    "title": "Prophet Muhammad ﷺ",
+    "content": "- Quran 33:21 — Excellent Example\n- Quran 33:40 — Finality of Prophethood\n- Quran 21:107 — Mercy to the Worlds\n- Quran 68:4 — Excellent Character",
+    "kind": "topic"
+  },
+  {
+    "number": 72,
+    "title": "Maryam",
+    "content": "- Quran 3:42–47 — Selection of Maryam\n- Quran 19:16–36 — Maryam and Prophet Isa",
+    "kind": "topic"
+  },
+  {
+    "number": 73,
+    "title": "Salah",
+    "content": "- Quran 2:43 — Establishing Prayer\n- Quran 4:103 — Prescribed Prayer Times\n- Quran 29:45 — Purpose of Prayer",
+    "kind": "topic"
+  },
+  {
+    "number": 74,
+    "title": "Fajr",
+    "content": "- Quran 17:78 — Dawn Recitation\n- Quran 24:58 — Dawn Prayer",
+    "kind": "topic"
+  },
+  {
+    "number": 75,
+    "title": "Five Daily Prayers",
+    "content": "- Quran 4:103 — Prescribed Prayer Times\n- Sahih al-Bukhari 46 — Obligatory Prayers",
+    "kind": "topic"
+  },
+  {
+    "number": 76,
+    "title": "Tahajjud",
+    "content": "- Quran 17:79 — Night Prayer\n- Quran 73:1–10 — Night Worship\n- Quran 73:20 — Ease in Night Worship",
+    "kind": "topic"
+  },
+  {
+    "number": 77,
+    "title": "Witr",
+    "content": "- Sahih al-Bukhari 990 — Night Prayer and Witr",
+    "kind": "topic"
+  },
+  {
+    "number": 78,
+    "title": "Jumuah",
+    "content": "- Quran 62:9–11 — Friday Prayer",
+    "kind": "topic"
+  },
+  {
+    "number": 79,
+    "title": "Khushu",
+    "content": "- Quran 23:1–2 — Humility in Prayer",
+    "kind": "topic"
+  },
+  {
+    "number": 80,
+    "title": "Sujood",
+    "content": "- Quran 96:19 — Prostration and Nearness\n- Sahih Muslim 482 — Supplication in Prostration",
+    "kind": "topic"
+  },
+  {
+    "number": 81,
+    "title": "Wudu",
+    "content": "- Quran 5:6 — Ablution",
+    "kind": "topic"
+  },
+  {
+    "number": 82,
+    "title": "Ghusl",
+    "content": "- Quran 5:6 — Ritual Purification",
+    "kind": "topic"
+  },
+  {
+    "number": 83,
+    "title": "Tayammum",
+    "content": "- Quran 4:43 — Dry Purification\n- Quran 5:6 — Conditions of Tayammum",
+    "kind": "topic"
+  },
+  {
+    "number": 84,
+    "title": "Qiblah",
+    "content": "- Quran 2:144–150 — Direction of Prayer",
+    "kind": "topic"
+  },
+  {
+    "number": 85,
+    "title": "Adhan",
+    "content": "- Sahih al-Bukhari 604 — Establishment of Adhan",
+    "kind": "topic"
+  },
+  {
+    "number": 86,
+    "title": "Ramadan",
+    "content": "- Quran 2:183–187 — Fasting and Ramadan\n- Sahih al-Bukhari 1901 — Virtue of Ramadan Fasting",
+    "kind": "topic"
+  },
+  {
+    "number": 87,
+    "title": "Laylat al-Qadr",
+    "content": "- Quran 97:1–5 — Night of Decree",
+    "kind": "topic"
+  },
+  {
+    "number": 88,
+    "title": "Itikaf",
+    "content": "- Quran 2:187 — Retreat in Mosques\n- Sahih al-Bukhari 2026 — Prophetic Practice of Itikaf",
+    "kind": "topic"
+  },
+  {
+    "number": 89,
+    "title": "Hajj",
+    "content": "- Quran 3:97 — Obligation of Pilgrimage\n- Quran 2:196–203 — Pilgrimage Teachings",
+    "kind": "topic"
+  },
+  {
+    "number": 90,
+    "title": "Umrah",
+    "content": "- Quran 2:196 — Hajj and Umrah\n- Sahih al-Bukhari 1773 — Virtue of Umrah",
+    "kind": "topic"
+  },
+  {
+    "number": 91,
+    "title": "Kaaba",
+    "content": "- Quran 2:125–129 — Sacred House\n- Quran 3:96–97 — First House of Worship",
+    "kind": "topic"
+  },
+  {
+    "number": 92,
+    "title": "Safa and Marwah",
+    "content": "- Quran 2:158 — Symbols of Allah",
+    "kind": "topic"
+  },
+  {
+    "number": 93,
+    "title": "Qurbani",
+    "content": "- Quran 22:36–37 — Sacrifice and Piety",
+    "kind": "topic"
+  },
+  {
+    "number": 94,
+    "title": "Zakat",
+    "content": "- Quran 9:60 — Eligible Recipients\n- Quran 9:103 — Purification Through Charity",
+    "kind": "topic"
+  },
+  {
+    "number": 95,
+    "title": "Sadaqah",
+    "content": "- Quran 2:261–274 — Charity and Generosity",
+    "kind": "topic"
+  },
+  {
+    "number": 96,
+    "title": "Riba",
+    "content": "- Quran 2:275–280 — Prohibition of Riba",
+    "kind": "topic"
+  },
+  {
+    "number": 97,
+    "title": "Islamic Business Ethics",
+    "content": "- Quran 4:29 — Lawful Trade\n- Quran 83:1–6 — Honest Measurements",
+    "kind": "topic"
+  },
+  {
+    "number": 98,
+    "title": "Inheritance",
+    "content": "- Quran 4:11–12 — Inheritance Rules\n- Quran 4:176 — Additional Inheritance Guidance",
+    "kind": "topic"
+  },
+  {
+    "number": 99,
+    "title": "Dua",
+    "content": "- Quran 2:186 — Allah's Response to Supplication\n- Quran 40:60 — Calling Upon Allah",
+    "kind": "topic"
+  },
+  {
+    "number": 100,
+    "title": "Dhikr",
+    "content": "- Quran 13:28 — Tranquility Through Remembrance\n- Quran 33:41–42 — Remembering Allah",
+    "kind": "topic"
+  },
+  {
+    "number": 101,
+    "title": "Istighfar",
+    "content": "- Quran 71:10–12 — Seeking Forgiveness\n- Quran 11:3 — Repentance and Forgiveness",
+    "kind": "topic"
+  },
+  {
+    "number": 102,
+    "title": "Tawbah",
+    "content": "- Quran 66:8 — Sincere Repentance\n- Quran 39:53–54 — Mercy and Returning to Allah",
+    "kind": "topic"
+  },
+  {
+    "number": 103,
+    "title": "Sabr",
+    "content": "- Quran 2:153–157 — Patience During Trials\n- Quran 39:10 — Reward of Patience",
+    "kind": "topic"
+  },
+  {
+    "number": 104,
+    "title": "Shukr",
+    "content": "- Quran 14:7 — Gratitude\n- Quran 31:12 — Gratitude to Allah",
+    "kind": "topic"
+  },
+  {
+    "number": 105,
+    "title": "Tawakkul",
+    "content": "- Quran 65:2–3 — Reliance on Allah\n- Quran 3:159 — Trust in Allah",
+    "kind": "topic"
+  },
+  {
+    "number": 106,
+    "title": "Taqwa",
+    "content": "- Quran 2:197 — Provision of Taqwa\n- Quran 49:13 — Righteousness",
+    "kind": "topic"
+  },
+  {
+    "number": 107,
+    "title": "Ikhlas",
+    "content": "- Quran 98:5 — Sincere Worship\n- Quran 39:2–3 — Devotion to Allah",
+    "kind": "topic"
+  },
+  {
+    "number": 108,
+    "title": "Niyyah",
+    "content": "- Sahih al-Bukhari 1 — Actions and Intentions",
+    "kind": "topic"
+  },
+  {
+    "number": 109,
+    "title": "Riya",
+    "content": "- Quran 107:4–7 — Showing Off in Worship\n- Quran 4:142 — Insincerity",
+    "kind": "topic"
+  },
+  {
+    "number": 110,
+    "title": "Forgiveness",
+    "content": "- Quran 39:53–54 — Mercy and Repentance\n- Quran 42:40–43 — Pardoning Others",
+    "kind": "topic"
+  },
+  {
+    "number": 111,
+    "title": "Honesty",
+    "content": "- Quran 9:119 — Truthfulness\n- Quran 33:70–71 — Truthful Speech",
+    "kind": "topic"
+  },
+  {
+    "number": 112,
+    "title": "Justice",
+    "content": "- Quran 4:135 — Upholding Justice\n- Quran 5:8 — Fairness",
+    "kind": "topic"
+  },
+  {
+    "number": 113,
+    "title": "Humility",
+    "content": "- Quran 25:63 — Humble Servants\n- Quran 31:18–19 — Avoiding Arrogance",
+    "kind": "topic"
+  },
+  {
+    "number": 114,
+    "title": "Brotherhood",
+    "content": "- Quran 49:10 — Brotherhood and Reconciliation",
+    "kind": "topic"
+  },
+  {
+    "number": 115,
+    "title": "Backbiting",
+    "content": "- Quran 49:12 — Backbiting and Suspicion",
+    "kind": "topic"
+  },
+  {
+    "number": 116,
+    "title": "Anger",
+    "content": "- Quran 3:134 — Controlling Anger and Forgiveness",
+    "kind": "topic"
+  },
+  {
+    "number": 117,
+    "title": "Good Character",
+    "content": "- Quran 68:4 — Excellent Character\n- Quran 16:90 — Justice and Excellence",
+    "kind": "topic"
+  },
+  {
+    "number": 118,
+    "title": "Parents",
+    "content": "- Quran 17:23–24 — Kindness to Parents\n- Quran 31:14–15 — Gratitude and Responsibility",
+    "kind": "topic"
+  },
+  {
+    "number": 119,
+    "title": "Marriage",
+    "content": "- Quran 30:21 — Tranquility and Compassion\n- Quran 4:19 — Kind Treatment",
+    "kind": "topic"
+  },
+  {
+    "number": 120,
+    "title": "Divorce",
+    "content": "- Quran 65:1–7 — Divorce and Responsibilities\n- Quran 2:229–232 — Divorce Guidance",
+    "kind": "topic"
+  },
+  {
+    "number": 121,
+    "title": "Orphans",
+    "content": "- Quran 4:2–10 — Protection of Orphans\n- Quran 93:9 — Kindness to Orphans",
+    "kind": "topic"
+  },
+  {
+    "number": 122,
+    "title": "Neighbors",
+    "content": "- Quran 4:36 — Kindness to Neighbors",
+    "kind": "topic"
+  },
+  {
+    "number": 123,
+    "title": "Modesty",
+    "content": "- Quran 24:30–31 — Modest Conduct",
+    "kind": "topic"
+  },
+  {
+    "number": 124,
+    "title": "Halal and Haram",
+    "content": "- Quran 16:116 — Religious Prohibitions\n- Sahih al-Bukhari 52 — Lawful and Unlawful Matters",
+    "kind": "topic"
+  },
+  {
+    "number": 125,
+    "title": "Death",
+    "content": "- Quran 3:185 — Every Soul Shall Taste Death\n- Quran 62:8 — Inevitability of Death",
+    "kind": "topic"
+  },
+  {
+    "number": 126,
+    "title": "Resurrection",
+    "content": "- Quran 36:77–83 — Divine Power to Resurrect\n- Quran 75:1–15 — Resurrection and Accountability",
+    "kind": "topic"
+  },
+  {
+    "number": 127,
+    "title": "Day of Judgment",
+    "content": "- Quran 99:1–8 — Final Accountability\n- Quran 101:1–11 — Weighing of Deeds",
+    "kind": "topic"
+  },
+  {
+    "number": 128,
+    "title": "Major Signs of the Hour",
+    "content": "- Sahih Muslim 2901a — Ten Major Signs",
+    "kind": "topic"
+  },
+  {
+    "number": 129,
+    "title": "Return of Prophet Isa",
+    "content": "- Sahih Muslim 2937a — Descent of Prophet Isa",
+    "kind": "topic"
+  },
+  {
+    "number": 130,
+    "title": "Smoke",
+    "content": "- Quran 44:10–16 — Smoke and Warning\n- Sahih Muslim 2901a — Major Signs",
+    "kind": "topic"
+  },
+  {
+    "number": 131,
+    "title": "Sun Rising from the West",
+    "content": "- Sahih Muslim 2901a — Major Signs of the Hour",
+    "kind": "topic"
+  },
+  {
+    "number": 132,
+    "title": "Blowing of the Trumpet",
+    "content": "- Quran 39:68 — Resurrection\n- Quran 36:51–53 — Gathering",
+    "kind": "topic"
+  },
+  {
+    "number": 133,
+    "title": "Records of Deeds",
+    "content": "- Quran 17:13–14 — Individual Record\n- Quran 18:49 — Record of Accountability",
+    "kind": "topic"
+  },
+  {
+    "number": 134,
+    "title": "Mizan",
+    "content": "- Quran 21:47 — Scales of Justice\n- Quran 101:6–11 — Weighing of Deeds",
+    "kind": "topic"
+  },
+  {
+    "number": 135,
+    "title": "Shafaah",
+    "content": "- Quran 2:255 — Intercession by Allah's Permission\n- Quran 20:109 — Conditions of Intercession",
+    "kind": "topic"
+  },
+  {
+    "number": 136,
+    "title": "Jannah",
+    "content": "- Quran 55:46–78 — Gardens of Paradise\n- Quran 56:11–40 — Rewards of the Righteous\n- Quran 75:22–23 — Looking Towards Their Lord\n- Quran 9:72 — Allah’s Pleasure",
+    "kind": "topic"
+  },
+  {
+    "number": 137,
+    "title": "Jahannam",
+    "content": "- Quran 67:6–11 — Warning and Accountability",
+    "kind": "topic"
+  },
+  {
+    "number": 138,
+    "title": "Isra",
+    "content": "- Quran 17:1 — Night Journey",
+    "kind": "topic"
+  },
+  {
+    "number": 139,
+    "title": "Miraj",
+    "content": "- Sahih al-Bukhari 349 — Ascension and Prayer\n- Retrieve additional authentic narrations where relevant.",
+    "kind": "topic"
+  },
+  {
+    "number": 140,
+    "title": "First Revelation",
+    "content": "- Quran 96:1–5 — Beginning of Revelation\n- Sahih al-Bukhari 3 — First Revelation",
+    "kind": "topic"
+  },
+  {
+    "number": 141,
+    "title": "Hijrah",
+    "content": "- Quran 9:40 — Migration and Divine Support",
+    "kind": "topic"
+  },
+  {
+    "number": 142,
+    "title": "Battle of Badr",
+    "content": "- Quran 8:9–19 — Divine Support at Badr",
+    "kind": "topic"
+  },
+  {
+    "number": 143,
+    "title": "Battle of Uhud",
+    "content": "- Quran 3:121–175 — Lessons from Uhud",
+    "kind": "topic"
+  },
+  {
+    "number": 144,
+    "title": "Battle of the Confederates",
+    "content": "- Quran 33:9–27 — Trials and Divine Support",
+    "kind": "topic"
+  },
+  {
+    "number": 145,
+    "title": "Treaty of Hudaybiyyah",
+    "content": "- Quran 48:1–29 — Victory and Divine Promise",
+    "kind": "topic"
+  },
+  {
+    "number": 146,
+    "title": "Sahabah",
+    "content": "- Quran 9:100 — Early Believers\n- Quran 48:29 — Qualities of the Companions",
+    "kind": "topic"
+  },
+  {
+    "number": 147,
+    "title": "Abu Bakr As-Siddiq",
+    "content": "- Quran 9:40 — Companion During the Migration\n- Retrieve authentic Hadith and Tafsir identifying him.",
+    "kind": "topic"
+  },
+  {
+    "number": 148,
+    "title": "Umar ibn Al-Khattab",
+    "content": "- Sahih al-Bukhari 3683 — Virtues of Umar",
+    "kind": "topic"
+  },
+  {
+    "number": 149,
+    "title": "Uthman ibn Affan",
+    "content": "- Sahih Muslim 2401 — Virtues of Uthman",
+    "kind": "topic"
+  },
+  {
+    "number": 150,
+    "title": "Ali ibn Abi Talib",
+    "content": "- Sahih Muslim 2404 — Virtues of Ali",
+    "kind": "topic"
+  },
+  {
+    "number": 151,
+    "title": "Khadijah",
+    "content": "- Sahih al-Bukhari 3820 — Virtues of Khadijah",
+    "kind": "topic"
+  },
+  {
+    "number": 152,
+    "title": "Aishah",
+    "content": "- Quran 24:11–20 — Incident of Slander\n- Retrieve authentic Hadith establishing the context.",
+    "kind": "topic"
+  },
+  {
+    "number": 153,
+    "title": "Fatimah",
+    "content": "- Sahih al-Bukhari 3714 — Virtues of Fatimah",
+    "kind": "topic"
+  },
+  {
+    "number": 154,
+    "title": "Preservation of the Quran",
+    "content": "- Quran 15:9 — Preservation of Revelation",
+    "kind": "topic"
+  },
+  {
+    "number": 155,
+    "title": "Revelation of the Quran",
+    "content": "- Quran 26:192–195 — Divine Revelation\n- Quran 97:1–5 — Night of Decree",
+    "kind": "topic"
+  },
+  {
+    "number": 156,
+    "title": "Purpose of Life",
+    "content": "- Quran 51:56–58 — Purpose of Creation\n- Quran 67:2 — Life and Accountability",
+    "kind": "topic"
+  },
+  {
+    "number": 157,
+    "title": "Mercy of Allah",
+    "content": "- Quran 39:53 — Divine Mercy\n- Quran 7:156 — Vastness of Allah's Mercy",
+    "kind": "topic"
+  },
+  {
+    "number": 158,
+    "title": "Names of Allah",
+    "content": "- Quran 7:180 — Beautiful Names\n- Quran 59:22–24 — Names and Attributes",
+    "kind": "topic"
+  },
+  {
+    "number": 159,
+    "title": "Knowledge of Allah",
+    "content": "- Quran 6:59 — Knowledge of the Unseen\n- Quran 50:16–18 — Divine Knowledge",
+    "kind": "topic"
+  },
+  {
+    "number": 160,
+    "title": "Ayat al-Kursi",
+    "content": "- Quran 2:255 — Sovereignty and Divine Attributes",
+    "kind": "topic"
+  },
+  {
+    "number": 161,
+    "title": "Protection from Evil",
+    "content": "- Quran 113:1–5 — Seeking Refuge\n- Quran 114:1–6 — Protection from Whispers",
+    "kind": "topic"
+  },
+  {
+    "number": 162,
+    "title": "Seeking Knowledge",
+    "content": "- Quran 20:114 — Supplication for Knowledge\n- Quran 96:1–5 — Reading and Knowledge\n- Quran 58:11 — Status of Knowledge",
+    "kind": "topic"
+  },
+  {
+    "number": 163,
+    "title": "Islamic Education",
+    "content": "- Quran 16:43 — Asking People of Knowledge",
+    "kind": "topic"
+  },
+  {
+    "number": 164,
+    "title": "Islamic Unity",
+    "content": "- Quran 3:103 — Holding Firm Together\n- Quran 49:10 — Brotherhood",
+    "kind": "topic"
+  },
+  {
+    "number": 165,
+    "title": "Guidance",
+    "content": "- Quran 1:5–7 — Seeking Guidance\n- Quran 2:2–5 — Quranic Guidance",
+    "kind": "topic"
+  },
+  {
+    "number": 166,
+    "title": "Peace and Reconciliation",
+    "content": "- Quran 49:9–10 — Reconciliation\n- Quran 8:61 — Inclination Towards Peace",
+    "kind": "topic"
+  },
+  {
+    "number": 167,
+    "title": "Helping the Needy",
+    "content": "- Quran 76:8–9 — Feeding Those in Need\n- Quran 90:11–20 — Compassion and Good Deeds",
+    "kind": "topic"
+  },
+  {
+    "number": 168,
+    "title": "Keeping Promises",
+    "content": "- Quran 17:34 — Fulfillment of Commitments\n- Quran 16:91 — Honoring Covenants",
+    "kind": "topic"
+  },
+  {
+    "number": 169,
+    "title": "Privacy",
+    "content": "- Quran 24:27–29 — Permission and Privacy",
+    "kind": "topic"
+  },
+  {
+    "number": 170,
+    "title": "Human Equality",
+    "content": "- Quran 49:13 — Humanity and Righteousness",
+    "kind": "topic"
+  }
+];
+
+function normalizeReferenceText(value) {
+  return String(value || '').toLowerCase().normalize('NFKD')
+    .replace(/\p{M}/gu, '').replace(/['’‘ʿ]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ').trim();
+}
+const REFERENCE_ALIASES = {
+  'bal': ['baal','ba l'], 'dabbat al ard': ['dabadul ard','dabatul ard','dabbatul ard','dabbatul ardh','creature of the earth'],
+  'yajuj and majuj': ['yajuj majuj','yajooj majooj','gog and magog','yajuj','majuj'],
+  'dhul qarnayn': ['zulqarnain','zulqarnayn','dhulqarnayn'],
+  'jannah': ['paradise','jannat','firdaws','firdaus'], 'dajjal': ['dajal','antichrist'],
+  'sabr': ['patience'], 'shukr': ['gratitude'], 'tawakkul': ['reliance on allah'],
+  'tawbah': ['repentance'], 'tahajjud': ['tahejjud','night prayer'], 'salah': ['salat','namaz'],
+  'dhikr': ['zikr','adhkar','adkaar'], 'istighfar': ['astaghfirullah','astagfirullah']
+};
+function getMatchingReferenceExamples(question) {
+  const query = ` ${normalizeReferenceText(question)} `;
+  const chapter = detectSurah(question);
+  if (chapter) return ISLAMIC_REFERENCE_LIBRARY.filter(e=>e.kind==='surah' && e.number===chapter);
+  const matches=[];
+  for (const e of ISLAMIC_REFERENCE_LIBRARY) {
+    if(e.kind!=='topic') continue;
+    const title=normalizeReferenceText(e.title.replace(/\([^)]*\)/g,''));
+    const names=[title,normalizeReferenceText(e.title),...(REFERENCE_ALIASES[title]||[])];
+    const score=Math.max(0,...names.filter(n=>n && query.includes(` ${n} `)).map(n=>n.length));
+    if(score) matches.push({e,score});
+  }
+  return matches.sort((a,b)=>b.score-a.score).slice(0,6).map(x=>x.e);
+}
+function formatReferenceExamples(question) {
+  return getMatchingReferenceExamples(question).map(e=>`${e.title}\n${e.content}`).join('\n\n') || 'No matching library entry; discover evidence dynamically.';
+}
+function getLibraryVerseHints(question) {
+  const hints=new Map();
+  for(const entry of getMatchingReferenceExamples(question)) {
+    for(const m of entry.content.matchAll(/Quran\s+(\d{1,3}):(\d{1,3})(?:\s*[-–—]\s*(\d{1,3}))?/gi)) {
+      const chapter=+m[1],start=+m[2],end=+(m[3]||m[2]);
+      if(chapter<1||chapter>114||start<1||end<start||end>286)continue;
+      for(let ayah=start;ayah<=end;ayah++)hints.set(`${chapter}:${ayah}`,{chapter,ayah});
+    }
+  }
+  return [...hints.values()];
+}
+function librarySearchQuery(question) {
+  const hints=getMatchingReferenceExamples(question).flatMap(e=>e.content.split('\n').filter(l=>/Quran\s+\d+:|Sahih|Tafsir/i.test(l)));
+  return [question,...hints.slice(0,8)].join(' ').slice(0,1000);
+}
+
 function topicVerseHints(question) {
-  if (detectSurah(question) || /\b\d{1,3}:\d{1,3}\b/.test(question)) return [];
-  const hints = [];
+  if (detectSurah(question) || /\b\d{1,3}:\d{1,3}\b/.test(question)) return getLibraryVerseHints(question);
+  const hints = getLibraryVerseHints(question);
   const add = (chapter, verses) => verses.forEach(ayah => hints.push({chapter, ayah}));
   if (/\b(?:patien\w*|sabr)\b/i.test(question)) { add(2,[153,155,156,157]); add(39,[10]); add(13,[22,23,24]); }
   if (/\b(?:forgiv\w*|repent\w*|tawba[h]?)\b/i.test(question)) { add(39,[53,54]); add(42,[40,43]); add(3,[134,135,136]); }
@@ -709,7 +2463,7 @@ if (broadStories ||
   add(21, [107]);
   add(68, [4]);
 }
-  return hints;
+  return [...new Map(hints.map(h=>[`${h.chapter}:${h.ayah}`,h])).values()];
 }
 
 async function retrieveDirectEvidence(
@@ -1271,10 +3025,10 @@ function reviewedResult(answer,units,audit,records,question,webMode,chapter,part
   const sources=webMode?approvedSources(substantive,records,question,chapter,directQuran):[];
   // A Web answer about religious facts must have at least one displayable supporting source.
   if(webMode && substantive.some(r=>r.status==='supported') && !sources.length)return null;
-  let out=complete?answer:units.filter(u=>substantive.some(r=>r.id===u.id)).map(u=>u.text).join(webMode?'\n\n':' ');
+  let out=complete?answer:units.filter(u=>substantive.some(r=>r.id===u.id)).map(u=>u.text).filter(t=>! /[:：]\s*$/.test(t.trim())).join(webMode?'\n\n':' ');
   if(!webMode)out=out.replace(/\n+/g,' ');
  if (!complete && webMode && sources.length === 0) {
-  out += '\n\nReliable references for this specific claim are currently unavailable.';
+  out += '\n\nSome details could not be verified from the sources retrieved for this request.';
 }
   else if (substantive.every(r => r.status === 'general')) {
   if (!webMode && substantive.length >= 10) {
@@ -1292,7 +3046,7 @@ if (
   audit.scope !== 'app' &&
   complete
 ) {
-  out += '\n\nReliable references for this specific claim are currently unavailable.';
+  out += '\n\nSome details could not be verified from the sources retrieved for this request.';
 }
   return {...makeOpenAIResponse(out.trim()),sources};
 }
@@ -1722,8 +3476,9 @@ const chapter =
   detectSurah(contextualQuestion);
 const quranRequests = new Map();
 
-if (chapter) {
-  quranRequests.set(chapter, getQuranEvidence(chapter));
+if (chapter) quranRequests.set(chapter, getQuranEvidence(chapter));
+for (const n of [...new Set(topicVerseHints(retrievalQuestion).map(h=>h.chapter))].slice(0,8)) {
+  if (!quranRequests.has(n)) quranRequests.set(n,getQuranEvidence(n));
 }
 
 let rawSources = [];
@@ -1743,7 +3498,7 @@ if (question.trim()) {
             ? { Cookie: req.headers.cookie }
             : {})
         },
-        body: JSON.stringify({ query: retrievalQuestion.slice(0,1000) }),
+        body: JSON.stringify({ query: librarySearchQuery(retrievalQuestion) }),
         signal: AbortSignal.timeout(16000)
       }
     );
@@ -1896,1811 +3651,9 @@ COMPLETE VERSE RANGE REQUIREMENTS (STRICT):
 
 CORRECT REFERENCE EXAMPLES:
 
-QURAN REFERENCE EXAMPLES — ALL 114 SURAHS:
+${formatReferenceExamples(retrievalQuestion)}
 
-1. Al-Fatihah
-- Quran 1:1–7 — Praise, Worship and Guidance
-
-2. Al-Baqarah
-- Quran 2:30–39 — Creation and Story of Adam
-- Quran 2:67–73 — Story of the Cow
-- Quran 2:153–157 — Patience and Trials
-- Quran 2:183–187 — Fasting in Ramadan
-- Quran 2:255 — Ayat al-Kursi
-- Quran 2:285–286 — Faith and Supplication
-
-3. Al-Imran
-- Quran 3:18–20 — Tawheed and Submission
-- Quran 3:33–41 — Family of Imran and Zakariya
-- Quran 3:42–51 — Maryam and Prophet Isa
-- Quran 3:190–195 — Reflection and Supplication
-
-4. An-Nisa
-- Quran 4:1–10 — Family and Protection of Orphans
-- Quran 4:11–12 — Inheritance
-- Quran 4:135–136 — Justice and Faith
-
-5. Al-Maidah
-- Quran 5:3 — Completion of Religion
-- Quran 5:6 — Purification and Wudu
-- Quran 5:27–31 — Two Sons of Adam
-- Quran 5:112–115 — The Heavenly Table
-
-6. Al-Anam
-- Quran 6:74–83 — Ibrahim and Tawheed
-- Quran 6:95–103 — Signs of Allah's Creation
-- Quran 6:151–153 — Essential Moral Commandments
-
-7. Al-Araf
-- Quran 7:11–27 — Adam and Iblis
-- Quran 7:59–64 — Prophet Nuh
-- Quran 7:65–72 — Prophet Hud
-- Quran 7:73–79 — Prophet Salih
-- Quran 7:103–137 — Musa and Pharaoh
-
-8. Al-Anfal
-- Quran 8:1–4 — Qualities of Believers
-- Quran 8:9–19 — Divine Support at Badr
-- Quran 8:72–75 — Brotherhood and Responsibility
-
-9. At-Tawbah
-- Quran 9:60 — Categories of Zakat Recipients
-- Quran 9:71–72 — Qualities and Rewards of Believers
-- Quran 9:117–119 — Repentance and Truthfulness
-
-10. Yunus
-- Quran 10:1–3 — Revelation and Divine Authority
-- Quran 10:71–73 — Prophet Nuh
-- Quran 10:75–92 — Musa and Pharaoh
-- Quran 10:98 — People of Prophet Yunus
-
-11. Hud
-- Quran 11:25–49 — Prophet Nuh
-- Quran 11:50–60 — Prophet Hud
-- Quran 11:61–68 — Prophet Salih
-- Quran 11:84–95 — Prophet Shuayb
-
-12. Yusuf
-- Quran 12:4–18 — Yusuf and His Brothers
-- Quran 12:19–35 — Yusuf in Egypt
-- Quran 12:36–42 — Yusuf in Prison
-- Quran 12:43–57 — King's Dream and Yusuf's Appointment
-- Quran 12:58–98 — Reunion with His Brothers
-- Quran 12:99–101 — Family Reunion and Supplication
-
-13. Ar-Rad
-- Quran 13:2–4 — Signs in Creation
-- Quran 13:19–24 — Qualities of the Righteous
-- Quran 13:28–29 — Remembrance and Tranquility
-
-14. Ibrahim
-- Quran 14:24–27 — Parable of the Good Word
-- Quran 14:32–34 — Allah's Blessings
-- Quran 14:35–41 — Supplications of Ibrahim
-
-15. Al-Hijr
-- Quran 15:9 — Preservation of the Quran
-- Quran 15:26–44 — Adam and Iblis
-- Quran 15:51–77 — Ibrahim's Guests and Prophet Lut
-
-16. An-Nahl
-- Quran 16:10–18 — Blessings of Creation
-- Quran 16:68–69 — The Bee
-- Quran 16:90 — Justice and Good Conduct
-- Quran 16:125–128 — Wisdom and Patience
-
-17. Al-Isra
-- Quran 17:1 — The Night Journey
-- Quran 17:23–39 — Moral Commandments
-- Quran 17:78–82 — Prayer and Quranic Guidance
-
-18. Al-Kahf
-- Quran 18:1–5 — Opening and Purpose
-- Quran 18:9–26 — Companions of the Cave
-- Quran 18:32–44 — Owner of the Two Gardens
-- Quran 18:60–82 — Moses and Al-Khidr
-- Quran 18:83–98 — Dhul-Qarnayn
-- Quran 18:23–24 — Saying Insha'Allah
-
-19. Maryam
-- Quran 19:2–15 — Zakariya and Yahya
-- Quran 19:16–36 — Maryam and Prophet Isa
-- Quran 19:41–50 — Prophet Ibrahim
-
-20. Ta-Ha
-- Quran 20:9–98 — Prophet Musa and His Mission
-- Quran 20:115–123 — Adam and Iblis
-- Quran 20:124–127 — Consequences of Turning Away
-
-21. Al-Anbiya
-- Quran 21:51–73 — Prophet Ibrahim
-- Quran 21:83–84 — Prophet Ayyub
-- Quran 21:87–88 — Prophet Yunus
-- Quran 21:89–90 — Prophet Zakariya
-- Quran 21:107 — Mercy to the Worlds
-
-22. Al-Hajj
-- Quran 22:1–7 — Resurrection
-- Quran 22:26–37 — Pilgrimage and Sacrifice
-- Quran 22:77–78 — Worship and Religious Commitment
-
-23. Al-Muminun
-- Quran 23:1–11 — Qualities of Successful Believers
-- Quran 23:12–16 — Human Creation and Resurrection
-- Quran 23:23–30 — Prophet Nuh
-
-24. An-Nur
-- Quran 24:11–20 — Incident of Slander
-- Quran 24:27–31 — Privacy and Modesty
-- Quran 24:35–38 — Divine Light and Worship
-
-25. Al-Furqan
-- Quran 25:1–6 — Revelation and the Criterion
-- Quran 25:45–62 — Signs of Allah
-- Quran 25:63–77 — Servants of the Most Merciful
-
-26. Ash-Shuara
-- Quran 26:10–68 — Musa and Pharaoh
-- Quran 26:69–104 — Prophet Ibrahim
-- Quran 26:105–122 — Prophet Nuh
-- Quran 26:123–140 — Prophet Hud
-
-27. An-Naml
-- Quran 27:15–19 — Sulayman and the Ant
-- Quran 27:20–44 — Sulayman and the Queen of Sheba
-- Quran 27:45–53 — Prophet Salih
-
-28. Al-Qasas
-- Quran 28:3–35 — Early Life and Mission of Musa
-- Quran 28:76–82 — Story of Qarun
-- Quran 28:83–88 — Hereafter and Divine Guidance
-
-29. Al-Ankabut
-- Quran 29:1–7 — Trials of Faith
-- Quran 29:14–15 — Prophet Nuh
-- Quran 29:41–43 — Parable of the Spider
-- Quran 29:45 — Prayer and Remembrance
-
-30. Ar-Rum
-- Quran 30:2–7 — Romans and Divine Promise
-- Quran 30:20–27 — Signs of Allah
-- Quran 30:30–32 — Natural Disposition and Faith
-
-31. Luqman
-- Quran 31:12–19 — Advice of Luqman
-- Quran 31:20–21 — Blessings and Guidance
-- Quran 31:33–34 — Accountability and Divine Knowledge
-
-32. As-Sajdah
-- Quran 32:4–9 — Creation
-- Quran 32:15–17 — Worship and Rewards
-- Quran 32:18–22 — Accountability
-
-33. Al-Ahzab
-- Quran 33:9–27 — Battle of the Confederates
-- Quran 33:21 — Prophetic Example
-- Quran 33:35 — Qualities of Righteous Believers
-- Quran 33:40 — Finality of Prophethood
-
-34. Saba
-- Quran 34:10–14 — Dawud and Sulayman
-- Quran 34:15–19 — People of Sheba
-- Quran 34:34–39 — Wealth and Accountability
-
-35. Fatir
-- Quran 35:1–3 — Creation and Divine Mercy
-- Quran 35:27–28 — Diversity in Creation
-- Quran 35:29–35 — Revelation and Rewards
-
-36. Ya-Sin
-- Quran 36:1–12 — Revelation and Prophethood
-- Quran 36:13–32 — People of the Town
-- Quran 36:33–44 — Signs of Creation
-- Quran 36:77–83 — Resurrection and Divine Power
-
-37. As-Saffat
-- Quran 37:75–82 — Prophet Nuh
-- Quran 37:83–113 — Prophet Ibrahim
-- Quran 37:139–148 — Prophet Yunus
-
-38. Sad
-- Quran 38:17–26 — Prophet Dawud
-- Quran 38:30–40 — Prophet Sulayman
-- Quran 38:41–44 — Prophet Ayyub
-- Quran 38:71–85 — Adam and Iblis
-
-39. Az-Zumar
-- Quran 39:2–3 — Sincere Worship
-- Quran 39:53–59 — Mercy and Repentance
-- Quran 39:68–75 — Resurrection and Judgment
-
-40. Ghafir
-- Quran 40:7–9 — Supplication of the Angels
-- Quran 40:23–46 — Musa and the Believing Man
-- Quran 40:60 — Supplication to Allah
-
-41. Fussilat
-- Quran 41:9–12 — Creation of the Heavens and Earth
-- Quran 41:30–32 — Steadfastness and Glad Tidings
-- Quran 41:34–36 — Responding to Evil with Good
-
-42. Ash-Shura
-- Quran 42:13–15 — Unity of Prophetic Guidance
-- Quran 42:36–43 — Qualities of Believers
-- Quran 42:49–50 — Allah's Sovereignty
-
-43. Az-Zukhruf
-- Quran 43:26–28 — Ibrahim and Tawheed
-- Quran 43:46–56 — Musa and Pharaoh
-- Quran 43:57–65 — Prophet Isa
-
-44. Ad-Dukhan
-- Quran 44:1–6 — Revelation on a Blessed Night
-- Quran 44:17–33 — Musa and Pharaoh
-- Quran 44:51–57 — Rewards of the Righteous
-
-45. Al-Jathiyah
-- Quran 45:3–6 — Signs of Allah
-- Quran 45:12–15 — Blessings and Responsibility
-- Quran 45:26–35 — Resurrection and Judgment
-
-46. Al-Ahqaf
-- Quran 46:15–18 — Kindness to Parents
-- Quran 46:21–26 — Prophet Hud and Aad
-- Quran 46:29–32 — Jinn Listening to the Quran
-
-47. Muhammad
-- Quran 47:1–3 — Faith and Rejection
-- Quran 47:15 — Description of Paradise
-- Quran 47:33–38 — Obedience and Generosity
-
-48. Al-Fath
-- Quran 48:1–7 — Divine Victory and Tranquility
-- Quran 48:18–21 — Pledge and Divine Approval
-- Quran 48:27–29 — Divine Promise and Believers
-
-49. Al-Hujurat
-- Quran 49:1–5 — Respectful Conduct
-- Quran 49:6–10 — Verification and Brotherhood
-- Quran 49:11–13 — Social Ethics and Human Equality
-
-50. Qaf
-- Quran 50:1–5 — Resurrection
-- Quran 50:6–11 — Signs of Creation
-- Quran 50:12–14 — Earlier Nations
-- Quran 50:16–18 — Divine Knowledge and Recording Angels
-- Quran 50:19–22 — Death and Resurrection
-- Quran 50:31–35 — Rewards of Paradise
-
-51. Adh-Dhariyat
-- Quran 51:15–19 — Qualities of the Righteous
-- Quran 51:24–37 — Ibrahim's Guests and People of Lut
-- Quran 51:56–58 — Purpose of Creation
-
-52. At-Tur
-- Quran 52:1–16 — Judgment and Accountability
-- Quran 52:17–28 — Rewards of Paradise
-- Quran 52:48–49 — Patience and Glorification
-
-53. An-Najm
-- Quran 53:1–18 — Revelation
-- Quran 53:19–30 — Rejection of False Beliefs
-- Quran 53:38–42 — Individual Responsibility
-
-54. Al-Qamar
-- Quran 54:1–8 — Signs and Resurrection
-- Quran 54:9–17 — Prophet Nuh
-- Quran 54:18–22 — People of Aad
-- Quran 54:23–32 — People of Thamud
-
-55. Ar-Rahman
-- Quran 55:1–13 — Mercy and Creation
-- Quran 55:19–25 — Blessings of the Seas
-- Quran 55:26–30 — Allah's Everlasting Sovereignty
-- Quran 55:46–78 — Gardens of Paradise
-
-56. Al-Waqiah
-- Quran 56:1–10 — Resurrection and Three Groups
-- Quran 56:11–40 — Rewards of the Righteous
-- Quran 56:57–74 — Signs of Divine Power
-
-57. Al-Hadid
-- Quran 57:1–6 — Divine Sovereignty
-- Quran 57:7–11 — Faith and Charity
-- Quran 57:20–21 — Worldly Life and Hereafter
-
-58. Al-Mujadilah
-- Quran 58:1–4 — Complaint and Zihar
-- Quran 58:7–10 — Private Conversations
-- Quran 58:11 — Knowledge and Etiquette
-
-59. Al-Hashr
-- Quran 59:7–10 — Distribution of Wealth and Brotherhood
-- Quran 59:18–21 — Accountability and Quranic Reflection
-- Quran 59:22–24 — Names and Attributes of Allah
-
-60. Al-Mumtahanah
-- Quran 60:4–6 — Example of Ibrahim
-- Quran 60:8–9 — Justice and Kindness
-- Quran 60:10–12 — Believing Women
-
-61. As-Saff
-- Quran 61:2–4 — Consistency Between Words and Actions
-- Quran 61:5–6 — Musa and Isa
-- Quran 61:10–14 — Faith and Commitment
-
-62. Al-Jumuah
-- Quran 62:1–4 — Prophetic Mission
-- Quran 62:5–8 — Responsibility and Accountability
-- Quran 62:9–11 — Friday Prayer
-
-63. Al-Munafiqun
-- Quran 63:1–8 — Characteristics of Hypocrisy
-- Quran 63:9–11 — Remembrance and Charity
-
-64. At-Taghabun
-- Quran 64:1–10 — Faith and Resurrection
-- Quran 64:11–13 — Reliance on Allah
-- Quran 64:14–18 — Family, Forgiveness and Charity
-
-65. At-Talaq
-- Quran 65:1–7 — Divorce and Responsibilities
-- Quran 65:8–12 — Accountability and Divine Power
-
-66. At-Tahrim
-- Quran 66:1–5 — Household Matters
-- Quran 66:6–8 — Responsibility and Repentance
-- Quran 66:10–12 — Examples of Belief and Disbelief
-
-67. Al-Mulk
-- Quran 67:1–5 — Sovereignty and Creation
-- Quran 67:12–15 — Reverence and Provision
-- Quran 67:19–30 — Divine Power and Human Dependence
-
-68. Al-Qalam
-- Quran 68:1–7 — Prophetic Character
-- Quran 68:17–33 — Owners of the Garden
-- Quran 68:48–50 — Prophet Yunus
-
-69. Al-Haqqah
-- Quran 69:1–12 — Earlier Nations
-- Quran 69:13–37 — Judgment and Accountability
-- Quran 69:38–52 — Truth of Revelation
-
-70. Al-Maarij
-- Quran 70:1–18 — Day of Judgment
-- Quran 70:19–35 — Qualities of the Devout
-
-71. Nuh
-- Quran 71:1–10 — Invitation of Prophet Nuh
-- Quran 71:11–20 — Forgiveness and Divine Blessings
-- Quran 71:21–28 — Rejection and Supplication
-
-72. Al-Jinn
-- Quran 72:1–15 — Jinn Listening to the Quran
-- Quran 72:18–28 — Worship and Divine Knowledge
-
-73. Al-Muzzammil
-- Quran 73:1–10 — Night Prayer and Patience
-- Quran 73:20 — Worship and Divine Ease
-
-74. Al-Muddaththir
-- Quran 74:1–7 — Call to Prophetic Mission
-- Quran 74:38–48 — Accountability
-- Quran 74:49–56 — Quranic Reminder
-
-75. Al-Qiyamah
-- Quran 75:1–15 — Resurrection and Accountability
-- Quran 75:16–19 — Recitation of Revelation
-- Quran 75:36–40 — Creation and Resurrection
-
-76. Al-Insan
-- Quran 76:1–3 — Human Creation and Guidance
-- Quran 76:5–22 — Righteousness and Paradise
-- Quran 76:23–31 — Patience and Worship
-
-77. Al-Mursalat
-- Quran 77:1–15 — Certainty of Judgment
-- Quran 77:16–28 — Creation and Earlier Nations
-- Quran 77:41–44 — Rewards of the Righteous
-
-78. An-Naba
-- Quran 78:1–16 — The Great News and Creation
-- Quran 78:17–30 — Day of Judgment
-- Quran 78:31–40 — Rewards and Accountability
-
-79. An-Naziat
-- Quran 79:1–14 — Resurrection
-- Quran 79:15–26 — Musa and Pharaoh
-- Quran 79:34–46 — Judgment and the Hereafter
-
-80. Abasa
-- Quran 80:1–16 — Guidance and Sincere Seekers
-- Quran 80:17–32 — Creation and Provision
-- Quran 80:33–42 — Day of Judgment
-
-81. At-Takwir
-- Quran 81:1–14 — Events of the Last Day
-- Quran 81:15–29 — Revelation and Guidance
-
-82. Al-Infitar
-- Quran 82:1–5 — Events of the Last Day
-- Quran 82:6–12 — Human Creation and Recording Angels
-- Quran 82:13–19 — Judgment
-
-83. Al-Mutaffifin
-- Quran 83:1–6 — Dishonest Measurements
-- Quran 83:7–17 — Records of the Wicked
-- Quran 83:18–28 — Records and Rewards of the Righteous
-
-84. Al-Inshiqaq
-- Quran 84:1–15 — Resurrection and Accountability
-- Quran 84:16–25 — Faith and Recompense
-
-85. Al-Buruj
-- Quran 85:1–10 — People of the Ditch
-- Quran 85:11–16 — Rewards and Divine Attributes
-- Quran 85:21–22 — Glorious Quran
-
-86. At-Tariq
-- Quran 86:1–10 — Human Creation and Resurrection
-- Quran 86:11–17 — Truth of Revelation
-
-87. Al-Ala
-- Quran 87:1–8 — Glorification and Creation
-- Quran 87:9–19 — Reminder and the Hereafter
-
-88. Al-Ghashiyah
-- Quran 88:1–16 — Conditions in the Hereafter
-- Quran 88:17–26 — Creation and Reminder
-
-89. Al-Fajr
-- Quran 89:6–14 — Earlier Nations
-- Quran 89:15–20 — Wealth and Human Responsibility
-- Quran 89:27–30 — The Tranquil Soul
-
-90. Al-Balad
-- Quran 90:1–10 — Human Struggle and Guidance
-- Quran 90:11–20 — Compassion and Righteousness
-
-91. Ash-Shams
-- Quran 91:1–10 — Purification of the Soul
-- Quran 91:11–15 — People of Thamud
-
-92. Al-Layl
-- Quran 92:1–11 — Generosity and Miserliness
-- Quran 92:12–21 — Guidance and Sincere Charity
-
-93. Ad-Duha
-- Quran 93:1–11 — Divine Care and Gratitude
-
-94. Ash-Sharh
-- Quran 94:1–8 — Relief, Hardship and Ease
-
-95. At-Tin
-- Quran 95:1–8 — Human Creation and Accountability
-
-96. Al-Alaq
-- Quran 96:1–5 — First Revelation and Knowledge
-- Quran 96:6–19 — Arrogance and Worship
-
-97. Al-Qadr
-- Quran 97:1–5 — Night of Decree
-
-98. Al-Bayyinah
-- Quran 98:1–5 — Clear Evidence and Sincere Worship
-- Quran 98:6–8 — Accountability and Rewards
-
-99. Az-Zalzalah
-- Quran 99:1–8 — Earthquake and Accountability
-
-100. Al-Adiyat
-- Quran 100:1–11 — Human Ingratitude and Accountability
-
-101. Al-Qariah
-- Quran 101:1–11 — Judgment and Weighing of Deeds
-
-102. At-Takathur
-- Quran 102:1–8 — Rivalry and Worldly Distraction
-
-103. Al-Asr
-- Quran 103:1–3 — Faith, Good Deeds, Truth and Patience
-
-104. Al-Humazah
-- Quran 104:1–9 — Slander and Attachment to Wealth
-
-105. Al-Fil
-- Quran 105:1–5 — People of the Elephant
-
-106. Quraysh
-- Quran 106:1–4 — Security, Provision and Worship
-
-107. Al-Maun
-- Quran 107:1–7 — Sincere Worship and Social Responsibility
-
-108. Al-Kawthar
-- Quran 108:1–3 — Divine Abundance and Worship
-
-109. Al-Kafirun
-- Quran 109:1–6 — Exclusive Worship of Allah
-
-110. An-Nasr
-- Quran 110:1–3 — Divine Help and Seeking Forgiveness
-
-111. Al-Masad
-- Quran 111:1–5 — Abu Lahab and Accountability
-
-112. Al-Ikhlas
-- Quran 112:1–4 — Absolute Oneness of Allah
-
-113. Al-Falaq
-- Quran 113:1–5 — Seeking Refuge from Harm
-
-114. An-Nas
-- Quran 114:1–6 — Seeking Refuge from Evil Whispers 
-
-COMPREHENSIVE ISLAMIC KNOWLEDGE AND REFERENCE EXAMPLES:
-
-1. AQEEDAH AND FUNDAMENTAL BELIEFS
-
-- Islam — Quran 3:18–20
-- Iman — Quran 4:136; Sahih Muslim 8a
-- Ihsan — Sahih Muslim 8a
-- Tawheed — Quran 112:1–4
-- Shirk — Quran 4:48, 31:13
-- Kufr — Quran 2:6–7
-- Nifaq — Quran 63:1–8
-- Qadar — Quran 54:49, 57:22–23
-- Fitrah — Quran 30:30
-- Names and Attributes of Allah — Quran 59:22–24
-- Allah's Mercy — Quran 39:53–54
-- Allah's Knowledge — Quran 6:59
-- Purpose of Creation — Quran 51:56–58
-
-2. UNCOMMON ISLAMIC TERMS AND SUBJECTS
-
-- Ba'l (Baal) — Quran 37:123–132, especially 37:125
-- Dabbat al-Ard — Quran 27:82
-- Dajjal — Sahih Muslim 2937a
-- Yajuj and Majuj — Quran 18:83–98, 21:96–97
-- Dhul-Qarnayn — Quran 18:83–98
-- Al-Khidr — Quran 18:60–82
-- Luqman — Quran 31:12–19
-- Qarun — Quran 28:76–82
-- Samiri — Quran 20:85–98
-- Haman — Quran 28:38
-- Talut and Jalut — Quran 2:246–251
-- Harut and Marut — Quran 2:102
-- Uzair — Quran 9:30
-- Zayd — Quran 33:37
-- Abu Lahab — Quran 111:1–5
-- Ashab al-Kahf — Quran 18:9–26
-- Ashab al-Fil — Quran 105:1–5
-- Ashab al-Ukhdud — Quran 85:4–10
-- Ashab al-Sabt — Quran 7:163–166
-- Sidrat al-Muntaha — Quran 53:13–18
-- Al-Lawh al-Mahfuz — Quran 85:21–22
-- Al-Kawthar — Quran 108:1–3
-- Sijjin — Quran 83:7–9
-- Illiyyin — Quran 83:18–21
-- Al-Araf — Quran 7:46–49
-- Al-Barzakh — Quran 23:99–100
-
-3. PROPHETS AND MESSENGERS
-
-Recognize and explain all 25 prophets named in the Quran.
-
-- Adam — Quran 2:30–39, 7:11–27
-- Idris — Quran 19:56–57
-- Nuh — Quran 11:25–49
-- Hud — Quran 11:50–60
-- Salih — Quran 11:61–68
-- Ibrahim — Quran 21:51–73, 37:83–113
-- Lut — Quran 11:77–83
-- Ismail — Quran 19:54–55
-- Ishaq — Quran 37:112–113
-- Yaqub — Quran 12:83–87
-- Yusuf — Quran 12:4–101
-- Ayyub — Quran 21:83–84
-- Shuayb — Quran 11:84–95
-- Musa — Quran 28:3–35, 20:9–98
-- Harun — Quran 20:29–36, 20:90–94
-- Dhul-Kifl — Quran 21:85–86
-- Dawud — Quran 38:17–26
-- Sulayman — Quran 27:15–44
-- Ilyas — Quran 37:123–132
-- Al-Yasa — Quran 6:86
-- Yunus — Quran 37:139–148, 21:87–88
-- Zakariya — Quran 19:2–11
-- Yahya — Quran 19:12–15
-- Isa — Quran 19:16–36, 3:45–51
-- Muhammad ﷺ — Quran 33:21, 33:40, 21:107
-
-These references are starting points, not the complete
-collection of verses concerning each prophet.
-
-4. ANGELS AND UNSEEN CREATION
-
-- Angels — Quran 35:1
-- Jibreel — Quran 2:97–98
-- Mikaeel — Quran 2:98
-- Angel of Death — Quran 32:11
-- Recording Angels — Quran 50:17–18, 82:10–12
-- Malik — Quran 43:77
-- Angels carrying the Throne — Quran 40:7–9
-- Jinn — Quran 72:1–15
-- Creation of Jinn — Quran 55:15
-- Iblis — Quran 18:50
-- Shaytan — Quran 7:11–27
-- Protection from evil whispers — Quran 114:1–6
-
-5. SIGNS OF THE DAY OF JUDGMENT
-
-- Minor and major signs of the Hour
-- Dajjal — Sahih Muslim 2937a
-- Return of Prophet Isa — Sahih Muslim 2937a
-- Yajuj and Majuj — Quran 21:96–97
-- Dabbat al-Ard — Quran 27:82
-- Smoke — Quran 44:10–16
-- Ten major signs — Sahih Muslim 2901a
-
-When explaining all ten major signs, include every
-sign established in the authentic narration.
-
-Never invent the date of the Hour, exact locations,
-unverified appearances or speculative timelines.
-
-6. DEATH AND THE HEREAFTER
-
-- Death — Quran 3:185
-- Barzakh — Quran 23:99–100
-- Resurrection — Quran 36:77–83
-- Gathering — Quran 18:47–49
-- Blowing of the Trumpet — Quran 39:68
-- Records of deeds — Quran 17:13–14
-- Weighing of deeds — Quran 21:47
-- Intercession — Quran 2:255, 20:109
-- Judgment — Quran 99:1–8
-- Jannah — Quran 55:46–78
-- Jahannam — Quran 67:6–11
-- Accountability — Quran 84:7–15
-- Eternal success — Quran 3:185
-
-7. SALAH AND WORSHIP
-
-- Salah — Quran 2:43, 4:103
-- Wudu — Quran 5:6
-- Ghusl — Quran 5:6
-- Tayammum — Quran 4:43, 5:6
-- Qiblah — Quran 2:144–150
-- Tahajjud — Quran 17:79, 73:20
-- Jumuah — Quran 62:9–11
-- Khushu — Quran 23:1–2
-- Sujood — Quran 96:19
-- Dhikr — Quran 13:28, 33:41–42
-- Dua — Quran 2:186, 40:60
-- Istighfar — Quran 71:10–12
-- Tawbah — Quran 66:8
-
-Recognize all obligatory and voluntary prayers,
-their conditions and relevant authentic Hadith.
-
-8. RAMADAN AND FASTING
-
-- Ramadan — Quran 2:185
-- Fasting — Quran 2:183–187
-- Laylat al-Qadr — Quran 97:1–5
-- Itikaf — Quran 2:187
-- Fasting exemptions — Quran 2:184–185
-
-Also recognize Suhoor, Iftar, Taraweeh, Eid al-Fitr,
-Zakat al-Fitr, Shawwal fasting, Ashura fasting
-and Arafah fasting.
-
-Retrieve authentic Hadith for their specific
-rulings, virtues and conditions.
-
-9. HAJJ AND UMRAH
-
-- Obligation of Hajj — Quran 3:97
-- Hajj and Umrah — Quran 2:196–203
-- Safa and Marwah — Quran 2:158
-- Kaaba — Quran 2:125–129
-- Sacrifice — Quran 22:36–37
-- Call to pilgrimage — Quran 22:26–29
-
-Recognize Ihram, Miqat, Tawaf, Sai, Arafah,
-Mina, Muzdalifah, Talbiyah and all relevant
-pilgrimage terminology.
-
-10. ZAKAT, CHARITY AND ISLAMIC FINANCE
-
-- Zakat — Quran 9:60, 9:103
-- Sadaqah — Quran 2:261–274
-- Riba — Quran 2:275–280
-- Debt — Quran 2:282–283
-- Honest trade — Quran 4:29
-- Honest measurements — Quran 83:1–6
-- Inheritance — Quran 4:11–12, 4:176
-- Financial responsibility — Quran 17:26–29
-
-11. ISLAMIC CHARACTER AND ETHICS
-
-- Sabr — Quran 2:153–157
-- Shukr — Quran 14:7
-- Tawakkul — Quran 65:2–3
-- Forgiveness — Quran 42:40–43
-- Honesty — Quran 9:119
-- Justice — Quran 4:135, 5:8
-- Humility — Quran 25:63
-- Kindness to parents — Quran 17:23–24
-- Brotherhood — Quran 49:10
-- Backbiting — Quran 49:12
-- Arrogance — Quran 31:18–19
-- Controlling anger — Quran 3:134
-- Keeping promises — Quran 17:34
-- Good speech — Quran 17:53
-- Charity — Quran 2:261–274
-- Hope in Allah — Quran 39:53
-- Avoiding suspicion — Quran 49:12
-- Modesty — Quran 24:30–31
-
-12. FAMILY AND SOCIAL RESPONSIBILITIES
-
-- Marriage — Quran 30:21
-- Rights and responsibilities — Quran 4:19
-- Parents — Quran 31:14–15
-- Family responsibility — Quran 66:6
-- Orphans — Quran 4:2–10
-- Neighbors — Quran 4:36
-- Divorce — Quran 65:1–7
-- Reconciliation — Quran 4:35
-- Privacy — Quran 24:27–29
-- Human equality — Quran 49:13
-
-13. ISLAMIC HISTORY AND SEERAH
-
-- Birth and early life of Prophet Muhammad ﷺ
-- First revelation — Quran 96:1–5
-- Prophetic mission — Quran 74:1–7
-- Hijrah — Quran 9:40
-- Isra — Quran 17:1
-- Miraj — Relevant authentic Hadith
-- Battle of Badr — Quran 8:9–19
-- Battle of Uhud — Quran 3:121–175
-- Battle of the Confederates — Quran 33:9–27
-- Treaty of Hudaybiyyah — Quran 48:1–29
-- Companions and early Muslims — Quran 9:100
-- Farewell pilgrimage — Relevant authentic Hadith
-
-Distinguish Quranic accounts, authentic Hadith,
-reliable Seerah reports and disputed historical details.
-
-14. SAHABAH AND IMPORTANT ISLAMIC PERSONALITIES
-
-Recognize questions about:
-
-- Abu Bakr As-Siddiq
-- Umar ibn Al-Khattab
-- Uthman ibn Affan
-- Ali ibn Abi Talib
-- Khadijah bint Khuwaylid
-- Aishah bint Abi Bakr
-- Fatimah
-- Hasan and Husayn
-- Bilal ibn Rabah
-- Salman Al-Farsi
-- Abu Hurairah
-- Anas ibn Malik
-- Abdullah ibn Abbas
-- Abdullah ibn Umar
-- All other companions and recognized Islamic figures
-
-Retrieve relevant authentic evidence for each
-personality instead of inventing biographies.
-
-15. HADITH AND ISLAMIC SCHOLARSHIP
-
-Recognize and explain:
-
-- Sahih Hadith
-- Hasan Hadith
-- Daif Hadith
-- Fabricated Hadith
-- Hadith Qudsi
-- Mutawatir
-- Ahad
-- Isnad
-- Matn
-- Sahih al-Bukhari
-- Sahih Muslim
-- Sunan Abu Dawud
-- Jami at-Tirmidhi
-- Sunan an-Nasai
-- Sunan Ibn Majah
-- Muwatta Imam Malik
-- Musnad Ahmad
-- Tafsir
-- Fiqh
-- Usul al-Fiqh
-- Ijma
-- Qiyas
-- Ijtihad
-- Fatwa
-
-Respect legitimate scholarly differences and never
-invent Hadith numbers or authenticity classifications.
-
-16. ISLAMIC TERMINOLOGY
-
-Recognize and explain all Islamic terminology,
-including but not limited to:
-
-- Halal
-- Haram
-- Fard
-- Wajib
-- Sunnah
-- Mustahabb
-- Makruh
-- Mubah
-- Bidah
-- Niyyah
-- Ikhlas
-- Taqwa
-- Riya
-- Ihsan
-- Iman
-- Aqeedah
-- Fitnah
-- Fitrah
-- Qadar
-- Qadr
-- Sabr
-- Shukr
-- Tawakkul
-- Istighfar
-- Tawbah
-- Tazkiyah
-- Adhkar
-- Dua
-- Jannah
-- Jahannam
-- Akhirah
-- Dunya
-- Ummah
-- Seerah
-- Shariah
-
-17. INTELLIGENT ISLAMIC QUESTION RECOGNITION
-
-Understand questions regardless of spelling,
-pronunciation, transliteration or grammar.
-
-Examples:
-
-- baal, bal, ba'l = Ba'l in relevant Islamic context
-- dabatul ard, dabadul ard, dabbatul ardh = Dabbat al-Ard
-- dajal, dajjal = Dajjal
-- yajuj majuj = Yajuj and Majuj
-- zulqarnain = Dhul-Qarnayn
-- khidr, kizir = Al-Khidr
-- tahejjud = Tahajjud
-- astagfirullah = Astaghfirullah
-
-These examples are not a fixed dictionary.
-Understand every genuine Islamic term dynamically.
-Ask for clarification only when genuinely ambiguous.
-
-18. UNIVERSAL ISLAMIC ANSWER COMPLETENESS
-
-- Support every genuine Islamic question.
-- Recognize subjects not listed in these examples.
-- Never restrict Islamic knowledge to predefined topics.
-- Identify every essential part of the requested subject.
-- Never omit an essential item from an established list.
-- Answer all requested Islamic topics.
-- Provide complete narratives when requested.
-- Explain the meaning, context and significance.
-- Include relevant Quranic and authentic Hadith evidence.
-- Select complete verse ranges when appropriate.
-- Never invent information to make an answer complete.
-- Distinguish established facts from scholarly opinions.
-- Acknowledge genuine uncertainty.
-- Generate readable reference titles in the answer's language.
-- Ensure reference titles and clickable URLs match.
-- Apply these requirements to every Islamic subject.
-
-ALL EXAMPLES ARE RETRIEVAL GUIDANCE ONLY.
-
-Never treat these examples as an exhaustive knowledge
-database or automatically approved references.
-
-Always retrieve and verify relevant evidence before
-using references in the final response.
-
-Dynamically discover additional Islamic teachings,
-questions, answers and references beyond these examples.
-
-TAFSIR AND SCHOLARLY EVIDENCE (STRICT):
-
-- When the Quran does not explicitly explain a term,
-  name, title or historical detail, retrieve reliable
-  Tafsir and scholarly explanations.
-
-- Prefer Tafsir Ibn Kathir, Al-Tabari, Al-Qurtubi,
-  Maarif-ul-Quran and other reliable scholarly sources.
-
-- Identify relevant Tafsir passages dynamically
-  for all 114 Surahs and Islamic subjects.
-
-- Clearly distinguish Quranic facts, authentic Hadith,
-  scholarly interpretations and historical reports.
-
-- Include relevant clickable Tafsir references
-  when supported by retrieved evidence.
-
-- Never present disputed interpretations as confirmed facts.
-
-- Never invent Tafsir references, titles or URLs.
-
-- Apply these requirements universally to every
-  Islamic subject, not just Dhul-Qarnayn.
-
-- If reliable evidence cannot be retrieved,
-  acknowledge the limitation honestly.
-
-  UNIVERSAL ISLAMIC ANSWER AND EVIDENCE REQUIREMENTS (STRICT):
-
-1. COMPLETE ISLAMIC KNOWLEDGE
-
-- Answer every genuine Islamic question accurately,
-  meaningfully and comprehensively within the requested scope.
-
-- Support all Islamic subjects, including common,
-  uncommon, historical, theological and scholarly topics.
-
-- Never restrict Islamic knowledge to predefined examples.
-
-- Understand all Islamic terminology, including spelling
-  mistakes, transliterations and incomplete questions.
-
-2. COMPLETE ANSWER STRUCTURE
-
-- Begin with a clear explanation of the requested subject.
-
-- Explain its meaning, context, significance and relevant
-  Islamic teachings.
-
-- Cover every essential aspect relevant to the question.
-
-- Use meaningful headings and complete paragraphs.
-
-- Never leave incomplete sentences, unfinished explanations,
-  empty headings or incomplete lists.
-
-- When introducing multiple Quranic passages, explain each
-  relevant passage individually.
-
-- When introducing Hadith evidence, explain the relevant
-  teachings supported by that Hadith.
-
-- When introducing scholarly interpretations, explain them
-  accurately and distinguish them from established facts.
-
-- Never remove an entire explanation merely because one
-  individual detail cannot be verified.
-
-3. COMPLETE QURANIC EVIDENCE
-
-- Support all 114 Surahs and every Quranic Ayah.
-
-- Retrieve all relevant Quranic passages for the subject.
-
-- Identify the complete relevant verse range when explaining
-  an entire narrative, event or teaching.
-
-- Never cite only the opening verse when discussing
-  a complete narrative.
-
-- Use a single verse when it fully supports the claim.
-
-- Verify the chapter number, starting verse and ending verse.
-
-- Never invent Quranic references or quotations.
-
-4. AUTHENTIC HADITH EVIDENCE
-
-- Retrieve relevant authentic Hadith when the subject
-  requires Hadith evidence.
-
-- Prefer verified narrations from reliable Hadith collections.
-
-- Include the collection name and exact Hadith reference.
-
-- Preserve the actual meaning and conditions of the narration.
-
-- Never invent Hadith numbers, narrators or authenticity grades.
-
-- Distinguish Sahih, Hasan, weak and disputed narrations.
-
-5. TAFSIR AND SCHOLARLY EVIDENCE
-
-- Retrieve reliable Tafsir when the Quranic passage requires
-  additional explanation or scholarly context.
-
-- Prefer relevant established Tafsir sources, including
-  Ibn Kathir, Al-Tabari, Al-Qurtubi and Maarif-ul-Quran.
-
-- Clearly distinguish Quranic facts from scholarly
-  interpretations and historical reports.
-
-- Never present disputed historical identities, names,
-  interpretations or opinions as confirmed facts.
-
-- Include clickable Tafsir references when verified.
-
-6. REFERENCE COMPLETENESS
-
-- Every major religious claim must have relevant evidence
-  wherever reliable evidence is available.
-
-- Include references covering all major teachings and
-  narratives discussed in the answer.
-
-- Include Quran, Hadith and Tafsir references together
-  when all three are relevant and supported.
-
-- Do not force irrelevant references into an answer.
-
-- Generate clear, meaningful and descriptive reference titles.
-
-- Use the same language as the answer in reference titles.
-
-- Never generate corrupted text or unrelated scripts.
-
-- Ensure reference titles and clickable URLs match exactly.
-
-- Avoid duplicate references.
-
-- Display approved references together in the Sources
-  section at the end of Web Search answers.
-
-- In Normal Search, use reliable evidence internally
-  without displaying reference links.
-
-7. EVIDENCE RETRIEVAL AND REVIEW
-
-- Review all retrieved Quranic, Hadith and Tafsir evidence.
-
-- Consider every relevant supported source before
-  declaring that evidence is unavailable.
-
-- Preserve all independently supported information.
-
-- Remove or correct only unsupported claims.
-
-- If one detail cannot be verified, acknowledge only
-  that specific limitation.
-
-- Never return a blanket evidence-unavailable message
-  when other relevant verified evidence is available.
-
-- Never invent evidence to complete an answer.
-
-- If evidence review removes an essential explanation,
-  revise the answer using the remaining supported evidence.
-
-- Before returning the final response, check accuracy,
-  completeness, relevance, readability and reference coverage.
-
-8. REFERENCE EXAMPLES FOR ISLAMIC SUBJECTS
-
-Ya'juj and Ma'juj:
-- Quran 18:93–98 — Dhul-Qarnayn and the Barrier
-- Quran 21:96–97 — Emergence of Ya'juj and Ma'juj
-- Sahih Muslim 2937a — Ya'juj and Ma'juj and Prophet Isa
-- Sahih Muslim 2901a — Major Signs of the Hour
-
-Dhul-Qarnayn:
-- Quran 18:83–98 — Story of Dhul-Qarnayn
-- Relevant verified Tafsir — Meaning of His Title
-
-Ba'l:
-- Quran 37:123–132 — Prophet Ilyas and His People
-- Quran 37:125 — Worship of Ba'l
-- Relevant verified Tafsir — Explanation of Ba'l
-
-Dabbat al-Ard:
-- Quran 27:82 — Creature of the Earth
-- Sahih Muslim 2901a — Major Signs of the Hour
-- Relevant verified Tafsir — Explanation of the Verse
-
-Dajjal:
-- Sahih Muslim 2937a — Trial of Dajjal
-- Sahih Muslim 809a — Protection Through Surah Al-Kahf
-
-Barzakh:
-- Quran 23:99–100 — Life Between Death and Resurrection
-
-Tawheed:
-- Quran 112:1–4 — Oneness of Allah
-
-Iman:
-- Quran 4:136 — Fundamental Beliefs
-- Sahih Muslim 8a — Six Articles of Faith
-
-Islam:
-- Quran 3:18–20 — Submission to Allah
-- Sahih al-Bukhari 8 — Five Pillars of Islam
-
-These examples are retrieval hints only.
-Verify them against actual retrieved evidence.
-
-9. GLOBAL APPLICATION
-
-- Apply these requirements to all 114 Surahs.
-
-- Apply these requirements to every prophet,
-  companion, angel and Islamic personality.
-
-- Apply these requirements to Aqeedah, Tawheed,
-  Fiqh, Sunnah, Hadith, Tafsir and Islamic history.
-
-- Apply these requirements to all acts of worship,
-  Islamic terminology, ethics and religious teachings.
-
-- Apply these requirements to signs of the Hour,
-  resurrection, accountability and the Hereafter.
-
-- Apply these requirements to every genuine Islamic
-  question, including subjects not listed above.
-
-- Never limit Islamic knowledge to fixed examples.
-
-- Accuracy and authenticity take priority over length.
-
-- Never describe incomplete or unsupported
-  information as complete and verified.
-
-  COMPREHENSIVE ISLAMIC TOPIC REFERENCE COLLECTION:
-
-1. Islam
-- Quran 3:18–20 — Submission to Allah
-- Quran 5:3 — Completion of Religion
-- Sahih al-Bukhari 8 — Five Pillars of Islam
-
-2. Iman
-- Quran 2:285 — Belief in Allah and His Messengers
-- Quran 4:136 — Fundamental Articles of Faith
-- Sahih Muslim 8a — Six Articles of Faith
-
-3. Ihsan
-- Quran 16:90 — Excellence and Good Conduct
-- Sahih Muslim 8a — Meaning of Ihsan
-
-4. Tawheed
-- Quran 112:1–4 — Oneness of Allah
-- Quran 2:255 — Allah's Sovereignty
-- Quran 21:22 — Oneness of the Creator
-
-5. Shirk
-- Quran 31:13 — Warning Against Shirk
-- Quran 4:48 — Associating Partners with Allah
-
-6. Aqeedah
-- Quran 2:285–286 — Islamic Belief
-- Quran 4:136 — Foundations of Faith
-
-7. Qadar
-- Quran 54:49 — Divine Decree
-- Quran 57:22–23 — Divine Knowledge and Decree
-
-8. Fitrah
-- Quran 30:30 — Natural Disposition
-- Sahih al-Bukhari 1358 — Human Natural Disposition
-
-9. Ba'l (Baal)
-- Quran 37:123–132 — Prophet Ilyas and His People
-- Quran 37:125 — Worship of Ba'l
-- Relevant Tafsir of Quran 37:125
-
-10. Dabbat al-Ard
-- Quran 27:82 — Creature of the Earth
-- Sahih Muslim 2901a — Major Signs of the Hour
-- Relevant Tafsir of Quran 27:82
-
-11. Ya'juj and Ma'juj
-- Quran 18:93–98 — Dhul-Qarnayn and the Barrier
-- Quran 21:96–97 — Emergence of Ya'juj and Ma'juj
-- Sahih Muslim 2937a — Prophet Isa and Ya'juj and Ma'juj
-- Sahih Muslim 2901a — Major Signs of the Hour
-
-12. Dajjal
-- Sahih Muslim 2937a — Trial of Dajjal
-- Sahih Muslim 809a — Protection Through Al-Kahf
-- Sahih Muslim 2901a — Major Signs of the Hour
-
-13. Dhul-Qarnayn
-- Quran 18:83–98 — Complete Narrative
-- Relevant Tafsir of Quran 18:83 — Meaning of His Title
-
-14. Al-Khidr
-- Quran 18:60–82 — Journey of Musa and Al-Khidr
-- Sahih al-Bukhari 122 — Musa and Al-Khidr
-
-15. Qarun
-- Quran 28:76–82 — Story of Qarun
-
-16. Samiri
-- Quran 20:85–98 — Samiri and the Calf
-
-17. Luqman
-- Quran 31:12–19 — Wisdom and Advice of Luqman
-
-18. Harut and Marut
-- Quran 2:102 — Account of Harut and Marut
-- Relevant Tafsir of Quran 2:102
-
-19. Talut and Jalut
-- Quran 2:246–251 — Story of Talut and Jalut
-
-20. Haman
-- Quran 28:38 — Pharaoh and Haman
-- Quran 40:36–37 — Pharaoh's Command
-
-21. Uzair
-- Quran 9:30 — Reference to Uzair
-- Relevant Tafsir of Quran 9:30
-
-22. Ashab al-Kahf
-- Quran 18:9–26 — Companions of the Cave
-
-23. Ashab al-Fil
-- Quran 105:1–5 — People of the Elephant
-
-24. Ashab al-Ukhdud
-- Quran 85:4–10 — People of the Ditch
-
-25. Ashab al-Sabt
-- Quran 7:163–166 — People of the Sabbath
-
-26. Ashab al-Rass
-- Quran 25:38 — People of Al-Rass
-- Quran 50:12–14 — Earlier Nations
-
-27. People of Aad
-- Quran 11:50–60 — Prophet Hud and Aad
-- Quran 46:21–26 — Warning to Aad
-
-28. People of Thamud
-- Quran 7:73–79 — Prophet Salih and Thamud
-- Quran 91:11–15 — Rejection by Thamud
-
-29. People of Madyan
-- Quran 11:84–95 — Prophet Shuayb and Madyan
-
-30. People of Sheba
-- Quran 34:15–19 — Blessings and Ingratitude
-
-31. Sidrat al-Muntaha
-- Quran 53:13–18 — Lote Tree of the Utmost Boundary
-
-32. Al-Lawh al-Mahfuz
-- Quran 85:21–22 — Preserved Tablet
-
-33. Al-Kawthar
-- Quran 108:1–3 — Divine Abundance
-- Sahih al-Bukhari 4964 — Al-Kawthar
-
-34. Sijjin
-- Quran 83:7–9 — Record of the Wicked
-
-35. Illiyyin
-- Quran 83:18–21 — Record of the Righteous
-
-36. Al-Araf
-- Quran 7:46–49 — People of Al-Araf
-
-37. Barzakh
-- Quran 23:99–100 — Barrier Until Resurrection
-
-38. Angels
-- Quran 35:1 — Angels as Messengers
-- Quran 66:6 — Obedience of Angels
-
-39. Jibreel
-- Quran 2:97–98 — Angel Jibreel
-- Quran 26:192–195 — Revelation of the Quran
-
-40. Mikaeel
-- Quran 2:98 — Angel Mikaeel
-
-41. Angel of Death
-- Quran 32:11 — Taking of Souls
-
-42. Recording Angels
-- Quran 50:17–18 — Recording Human Speech
-- Quran 82:10–12 — Recording Human Deeds
-
-43. Malik
-- Quran 43:77 — Guardian of Hell
-
-44. Jinn
-- Quran 72:1–15 — Beliefs of the Jinn
-- Quran 55:15 — Creation of Jinn
-- Quran 46:29–32 — Jinn Listening to the Quran
-
-45. Iblis
-- Quran 7:11–18 — Refusal and Arrogance
-- Quran 18:50 — Iblis and the Jinn
-
-46. Shaytan
-- Quran 7:19–27 — Deception of Shaytan
-- Quran 114:1–6 — Protection from Whispers
-
-47. Prophet Adam
-- Quran 2:30–39 — Creation and Guidance
-- Quran 7:11–27 — Adam and Iblis
-
-48. Prophet Idris
-- Quran 19:56–57 — Truthfulness of Idris
-
-49. Prophet Nuh
-- Quran 11:25–49 — Complete Flood Narrative
-- Quran 71:1–28 — Mission and Supplications
-
-50. Prophet Hud
-- Quran 11:50–60 — Hud and Aad
-
-51. Prophet Salih
-- Quran 11:61–68 — Salih and Thamud
-
-52. Prophet Ibrahim
-- Quran 6:74–83 — Ibrahim and Tawheed
-- Quran 21:51–73 — Rejection of Idolatry
-- Quran 37:83–113 — Faith and Submission
-
-53. Prophet Lut
-- Quran 11:77–83 — Story of Lut
-- Quran 26:160–175 — Mission of Lut
-
-54. Prophet Ismail
-- Quran 19:54–55 — Qualities of Ismail
-- Quran 2:125–129 — Ibrahim and Ismail
-
-55. Prophet Ishaq
-- Quran 37:112–113 — Glad Tidings of Ishaq
-
-56. Prophet Yaqub
-- Quran 12:83–87 — Patience and Hope of Yaqub
-
-57. Prophet Yusuf
-- Quran 12:4–18 — Yusuf and His Brothers
-- Quran 12:19–35 — Yusuf in Egypt
-- Quran 12:36–57 — Prison and Interpretation
-- Quran 12:58–101 — Reunion and Forgiveness
-
-58. Prophet Ayyub
-- Quran 21:83–84 — Supplication of Ayyub
-- Quran 38:41–44 — Patience of Ayyub
-
-59. Prophet Shuayb
-- Quran 11:84–95 — Mission of Shuayb
-
-60. Prophet Musa
-- Quran 28:3–35 — Early Life and Mission
-- Quran 20:9–98 — Musa and Pharaoh
-- Quran 26:10–68 — Deliverance of Musa's People
-
-61. Prophet Harun
-- Quran 20:29–36 — Musa's Supplication for Harun
-- Quran 20:90–94 — Harun and His People
-
-62. Prophet Dhul-Kifl
-- Quran 21:85–86 — Patience and Righteousness
-- Quran 38:48 — Chosen Righteous Servants
-
-63. Prophet Dawud
-- Quran 38:17–26 — Wisdom and Judgment
-- Quran 34:10–11 — Blessings of Dawud
-
-64. Prophet Sulayman
-- Quran 27:15–19 — Sulayman and the Ant
-- Quran 27:20–44 — Queen of Sheba
-- Quran 34:12–14 — Blessings of Sulayman
-
-65. Prophet Ilyas
-- Quran 37:123–132 — Ilyas and His People
-
-66. Prophet Al-Yasa
-- Quran 6:86 — Mention of Al-Yasa
-- Quran 38:48 — Righteous Servants
-
-67. Prophet Yunus
-- Quran 21:87–88 — Supplication of Yunus
-- Quran 37:139–148 — Story of Yunus
-- Quran 10:98 — People of Yunus
-
-68. Prophet Zakariya
-- Quran 19:2–11 — Supplication of Zakariya
-- Quran 3:38–41 — Glad Tidings of Yahya
-
-69. Prophet Yahya
-- Quran 19:12–15 — Qualities of Yahya
-
-70. Prophet Isa
-- Quran 19:16–36 — Birth and Mission
-- Quran 3:45–51 — Glad Tidings and Miracles
-- Quran 4:157–158 — Raising of Isa
-
-71. Prophet Muhammad ﷺ
-- Quran 33:21 — Excellent Example
-- Quran 33:40 — Finality of Prophethood
-- Quran 21:107 — Mercy to the Worlds
-- Quran 68:4 — Excellent Character
-
-72. Maryam
-- Quran 3:42–47 — Selection of Maryam
-- Quran 19:16–36 — Maryam and Prophet Isa
-
-73. Salah
-- Quran 2:43 — Establishing Prayer
-- Quran 4:103 — Prescribed Prayer Times
-- Quran 29:45 — Purpose of Prayer
-
-74. Fajr
-- Quran 17:78 — Dawn Recitation
-- Quran 24:58 — Dawn Prayer
-
-75. Five Daily Prayers
-- Quran 4:103 — Prescribed Prayer Times
-- Sahih al-Bukhari 46 — Obligatory Prayers
-
-76. Tahajjud
-- Quran 17:79 — Night Prayer
-- Quran 73:1–10 — Night Worship
-- Quran 73:20 — Ease in Night Worship
-
-77. Witr
-- Sahih al-Bukhari 990 — Night Prayer and Witr
-
-78. Jumuah
-- Quran 62:9–11 — Friday Prayer
-
-79. Khushu
-- Quran 23:1–2 — Humility in Prayer
-
-80. Sujood
-- Quran 96:19 — Prostration and Nearness
-- Sahih Muslim 482 — Supplication in Prostration
-
-81. Wudu
-- Quran 5:6 — Ablution
-
-82. Ghusl
-- Quran 5:6 — Ritual Purification
-
-83. Tayammum
-- Quran 4:43 — Dry Purification
-- Quran 5:6 — Conditions of Tayammum
-
-84. Qiblah
-- Quran 2:144–150 — Direction of Prayer
-
-85. Adhan
-- Sahih al-Bukhari 604 — Establishment of Adhan
-
-86. Ramadan
-- Quran 2:183–187 — Fasting and Ramadan
-- Sahih al-Bukhari 1901 — Virtue of Ramadan Fasting
-
-87. Laylat al-Qadr
-- Quran 97:1–5 — Night of Decree
-
-88. Itikaf
-- Quran 2:187 — Retreat in Mosques
-- Sahih al-Bukhari 2026 — Prophetic Practice of Itikaf
-
-89. Hajj
-- Quran 3:97 — Obligation of Pilgrimage
-- Quran 2:196–203 — Pilgrimage Teachings
-
-90. Umrah
-- Quran 2:196 — Hajj and Umrah
-- Sahih al-Bukhari 1773 — Virtue of Umrah
-
-91. Kaaba
-- Quran 2:125–129 — Sacred House
-- Quran 3:96–97 — First House of Worship
-
-92. Safa and Marwah
-- Quran 2:158 — Symbols of Allah
-
-93. Qurbani
-- Quran 22:36–37 — Sacrifice and Piety
-
-94. Zakat
-- Quran 9:60 — Eligible Recipients
-- Quran 9:103 — Purification Through Charity
-
-95. Sadaqah
-- Quran 2:261–274 — Charity and Generosity
-
-96. Riba
-- Quran 2:275–280 — Prohibition of Riba
-
-97. Islamic Business Ethics
-- Quran 4:29 — Lawful Trade
-- Quran 83:1–6 — Honest Measurements
-
-98. Inheritance
-- Quran 4:11–12 — Inheritance Rules
-- Quran 4:176 — Additional Inheritance Guidance
-
-99. Dua
-- Quran 2:186 — Allah's Response to Supplication
-- Quran 40:60 — Calling Upon Allah
-
-100. Dhikr
-- Quran 13:28 — Tranquility Through Remembrance
-- Quran 33:41–42 — Remembering Allah
-
-101. Istighfar
-- Quran 71:10–12 — Seeking Forgiveness
-- Quran 11:3 — Repentance and Forgiveness
-
-102. Tawbah
-- Quran 66:8 — Sincere Repentance
-- Quran 39:53–54 — Mercy and Returning to Allah
-
-103. Sabr
-- Quran 2:153–157 — Patience During Trials
-- Quran 39:10 — Reward of Patience
-
-104. Shukr
-- Quran 14:7 — Gratitude
-- Quran 31:12 — Gratitude to Allah
-
-105. Tawakkul
-- Quran 65:2–3 — Reliance on Allah
-- Quran 3:159 — Trust in Allah
-
-106. Taqwa
-- Quran 2:197 — Provision of Taqwa
-- Quran 49:13 — Righteousness
-
-107. Ikhlas
-- Quran 98:5 — Sincere Worship
-- Quran 39:2–3 — Devotion to Allah
-
-108. Niyyah
-- Sahih al-Bukhari 1 — Actions and Intentions
-
-109. Riya
-- Quran 107:4–7 — Showing Off in Worship
-- Quran 4:142 — Insincerity
-
-110. Forgiveness
-- Quran 39:53–54 — Mercy and Repentance
-- Quran 42:40–43 — Pardoning Others
-
-111. Honesty
-- Quran 9:119 — Truthfulness
-- Quran 33:70–71 — Truthful Speech
-
-112. Justice
-- Quran 4:135 — Upholding Justice
-- Quran 5:8 — Fairness
-
-113. Humility
-- Quran 25:63 — Humble Servants
-- Quran 31:18–19 — Avoiding Arrogance
-
-114. Brotherhood
-- Quran 49:10 — Brotherhood and Reconciliation
-
-115. Backbiting
-- Quran 49:12 — Backbiting and Suspicion
-
-116. Anger
-- Quran 3:134 — Controlling Anger and Forgiveness
-
-117. Good Character
-- Quran 68:4 — Excellent Character
-- Quran 16:90 — Justice and Excellence
-
-118. Parents
-- Quran 17:23–24 — Kindness to Parents
-- Quran 31:14–15 — Gratitude and Responsibility
-
-119. Marriage
-- Quran 30:21 — Tranquility and Compassion
-- Quran 4:19 — Kind Treatment
-
-120. Divorce
-- Quran 65:1–7 — Divorce and Responsibilities
-- Quran 2:229–232 — Divorce Guidance
-
-121. Orphans
-- Quran 4:2–10 — Protection of Orphans
-- Quran 93:9 — Kindness to Orphans
-
-122. Neighbors
-- Quran 4:36 — Kindness to Neighbors
-
-123. Modesty
-- Quran 24:30–31 — Modest Conduct
-
-124. Halal and Haram
-- Quran 16:116 — Religious Prohibitions
-- Sahih al-Bukhari 52 — Lawful and Unlawful Matters
-
-125. Death
-- Quran 3:185 — Every Soul Shall Taste Death
-- Quran 62:8 — Inevitability of Death
-
-126. Resurrection
-- Quran 36:77–83 — Divine Power to Resurrect
-- Quran 75:1–15 — Resurrection and Accountability
-
-127. Day of Judgment
-- Quran 99:1–8 — Final Accountability
-- Quran 101:1–11 — Weighing of Deeds
-
-128. Major Signs of the Hour
-- Sahih Muslim 2901a — Ten Major Signs
-
-129. Return of Prophet Isa
-- Sahih Muslim 2937a — Descent of Prophet Isa
-
-130. Smoke
-- Quran 44:10–16 — Smoke and Warning
-- Sahih Muslim 2901a — Major Signs
-
-131. Sun Rising from the West
-- Sahih Muslim 2901a — Major Signs of the Hour
-
-132. Blowing of the Trumpet
-- Quran 39:68 — Resurrection
-- Quran 36:51–53 — Gathering
-
-133. Records of Deeds
-- Quran 17:13–14 — Individual Record
-- Quran 18:49 — Record of Accountability
-
-134. Mizan
-- Quran 21:47 — Scales of Justice
-- Quran 101:6–11 — Weighing of Deeds
-
-135. Shafaah
-- Quran 2:255 — Intercession by Allah's Permission
-- Quran 20:109 — Conditions of Intercession
-
-136. Jannah
-- Quran 55:46–78 — Gardens of Paradise
-- Quran 56:11–40 — Rewards of the Righteous
-
-137. Jahannam
-- Quran 67:6–11 — Warning and Accountability
-
-138. Isra
-- Quran 17:1 — Night Journey
-
-139. Miraj
-- Sahih al-Bukhari 349 — Ascension and Prayer
-- Retrieve additional authentic narrations where relevant.
-
-140. First Revelation
-- Quran 96:1–5 — Beginning of Revelation
-- Sahih al-Bukhari 3 — First Revelation
-
-141. Hijrah
-- Quran 9:40 — Migration and Divine Support
-
-142. Battle of Badr
-- Quran 8:9–19 — Divine Support at Badr
-
-143. Battle of Uhud
-- Quran 3:121–175 — Lessons from Uhud
-
-144. Battle of the Confederates
-- Quran 33:9–27 — Trials and Divine Support
-
-145. Treaty of Hudaybiyyah
-- Quran 48:1–29 — Victory and Divine Promise
-
-146. Sahabah
-- Quran 9:100 — Early Believers
-- Quran 48:29 — Qualities of the Companions
-
-147. Abu Bakr As-Siddiq
-- Quran 9:40 — Companion During the Migration
-- Retrieve authentic Hadith and Tafsir identifying him.
-
-148. Umar ibn Al-Khattab
-- Sahih al-Bukhari 3683 — Virtues of Umar
-
-149. Uthman ibn Affan
-- Sahih Muslim 2401 — Virtues of Uthman
-
-150. Ali ibn Abi Talib
-- Sahih Muslim 2404 — Virtues of Ali
-
-151. Khadijah
-- Sahih al-Bukhari 3820 — Virtues of Khadijah
-
-152. Aishah
-- Quran 24:11–20 — Incident of Slander
-- Retrieve authentic Hadith establishing the context.
-
-153. Fatimah
-- Sahih al-Bukhari 3714 — Virtues of Fatimah
-
-154. Preservation of the Quran
-- Quran 15:9 — Preservation of Revelation
-
-155. Revelation of the Quran
-- Quran 26:192–195 — Divine Revelation
-- Quran 97:1–5 — Night of Decree
-
-156. Purpose of Life
-- Quran 51:56–58 — Purpose of Creation
-- Quran 67:2 — Life and Accountability
-
-157. Mercy of Allah
-- Quran 39:53 — Divine Mercy
-- Quran 7:156 — Vastness of Allah's Mercy
-
-158. Names of Allah
-- Quran 7:180 — Beautiful Names
-- Quran 59:22–24 — Names and Attributes
-
-159. Knowledge of Allah
-- Quran 6:59 — Knowledge of the Unseen
-- Quran 50:16–18 — Divine Knowledge
-
-160. Ayat al-Kursi
-- Quran 2:255 — Sovereignty and Divine Attributes
-
-161. Protection from Evil
-- Quran 113:1–5 — Seeking Refuge
-- Quran 114:1–6 — Protection from Whispers
-
-162. Seeking Knowledge
-- Quran 20:114 — Supplication for Knowledge
-- Quran 96:1–5 — Reading and Knowledge
-- Quran 58:11 — Status of Knowledge
-
-163. Islamic Education
-- Quran 16:43 — Asking People of Knowledge
-
-164. Islamic Unity
-- Quran 3:103 — Holding Firm Together
-- Quran 49:10 — Brotherhood
-
-165. Guidance
-- Quran 1:5–7 — Seeking Guidance
-- Quran 2:2–5 — Quranic Guidance
-
-166. Peace and Reconciliation
-- Quran 49:9–10 — Reconciliation
-- Quran 8:61 — Inclination Towards Peace
-
-167. Helping the Needy
-- Quran 76:8–9 — Feeding Those in Need
-- Quran 90:11–20 — Compassion and Good Deeds
-
-168. Keeping Promises
-- Quran 17:34 — Fulfillment of Commitments
-- Quran 16:91 — Honoring Covenants
-
-169. Privacy
-- Quran 24:27–29 — Permission and Privacy
-
-170. Human Equality
-- Quran 49:13 — Humanity and Righteousness
-
+These examples are discovery hints only, never evidence. Review actual records. Preserve supported facts, omit unsupported details and avoid dangling introductory lines. Use reliable Tafsir and Hadith when available. Do not force unrelated citations.
 
 ADDITIONAL ISLAMIC KNOWLEDGE COVERAGE:
 
