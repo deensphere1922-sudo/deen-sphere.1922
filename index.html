@@ -11759,10 +11759,7 @@ if (edit) {
           return `<div class="checkrow"><button class="chk ${status === 'completed' ? 'done' : ''}" data-salah="${k}"${past && !historyEditing('home') ? 'disabled' : ''}></button>
             <div style="flex:1"><div class="rowtitle">${label}</div><div class="rowsub">${fmtPrayerTime(time)}</div></div>${tag}</div>`;
         }).join('');
-        const anyMissed = order.some(([k]) => salah[k] !== 'completed' && order.find(o => o[0] === k)[2] < now);
-        return rows + (anyMissed
-          ? `<div style="padding:12px 4px 2px;color:var(--tx2);font-size:12.5px;font-style:italic;">Return to Allah and continue.</div>`
-          : '');
+       return rows + `<div style="padding:12px 4px 2px;color:var(--tx2);font-size:12.5px;font-style:italic;">Return to Allah and continue.</div>`;
       }
 
     function _routineStatsForDate(day, dateObj) {
