@@ -201,7 +201,7 @@ function classifySource(url) {
       const html = await response.text();
       const text = [...html.matchAll(/<div\b[^>]*class=["'][^"']*\btext_details\b[^"']*["'][^>]*>([\s\S]*?)<\/div>/gi)].map(m=>plain(m[1])).filter(Boolean);
       if (text.length !== 1 || text[0].length < 30) return source;
-     const grade = /class=["'][^"']*(?:\bgrade\b|arabic_grade|english_grade)[^"']*["'][^>]*>([\s\S]*?)<\/(?:td|div|span)>/i.exec(html);
+      const grade = /class=["'][^"']*\bgrade\b[^"']*["'][^>]*>([\s\S]*?)<\/(?:td|div|span)>/i.exec(html);
       return {...source,content:text[0],evidenceQuality:'page_excerpt',grade:grade?plain(grade[1]):null};
     } catch { return source; }
   }
