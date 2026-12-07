@@ -2918,6 +2918,30 @@ function authenticGrade(grade){
 function cleanReferenceTitle(value){
   return referenceLabel(value).replace(/^(?:(?:the\s+)?(?:qur['’]?an|surah)\s*\d+\s*:\s*\d+(?:\s*[-–]\s*\d+)?\s*[-–—:]*\s*)+/i,'').trim();
 }
+
+function getLibraryPassages(question) {
+  const passages = [];
+
+  for (const entry of getMatchingReferenceExamples(question)) {
+    for (const line of entry.content.split('\n')) {
+      const match = line.match(
+        /Quran\s+(\d{1,3}):(\d{1,3})(?:\s*[-–—]\s*(\d{1,3}))?\s*[-–—]\s*(.+)/i
+      );
+
+      if (!match) continue;
+
+      passages.push({
+        chapter: Number(match[1]),
+        start: Number(match[2]),
+        end: Number(match[3] || match[2]),
+        title: match[4].trim()
+      });
+    }
+  }
+
+  return passages;
+}
+
 function approvedSources(rows, records, question, chapter, directQuran=[]){
   const map=new Map(records.map(r=>[r.id,r]));
   const retrieved=new Set(directQuran.filter(v=>typeof v.translation==='string'&&v.translation.trim()).map(v=>`Q${v.surah}:${v.ayah}`));
@@ -2927,6 +2951,54 @@ function approvedSources(rows, records, question, chapter, directQuran=[]){
   const add=(src,row)=>{const old=unique.get(src.url);if(old){old.units.add(row.id);return;}unique.set(src.url,{...src,units:new Set([row.id])});};
   for(const row of rows.filter(r=>r.status==='supported')){
     const used=new Set();
+
+    const libraryPassages = getLibraryPassages(question);
+
+for (const passage of libraryPassages) {
+  const { chapter: ch, start, end } = passage;
+
+  if (exact && (
+    ch !== Number(exact[1]) ||
+    start < Number(exact[2]) ||
+    end > Number(exact[3] || exact[2])
+  )) continue;
+
+  const anchors = row.sources.filter(id => {
+    if (!map.has(id)) return false;
+
+    const match = id.match(/^Q(\d+):(\d+)$/);
+
+    return match &&
+      Number(match[1]) === ch &&
+      Number(match[2]) >= start &&
+      Number(match[2]) <= end;
+  });
+
+  if (!anchors.length) continue;
+
+  const fullyRetrieved = Array.from(
+    { length: end - start + 1 },
+    (_, i) => retrieved.has(`Q${ch}:${start + i}`)
+  ).every(Boolean);
+
+  if (!fullyRetrieved) continue;
+
+  const verseRange = start === end
+    ? `${start}`
+    : `${start}–${end}`;
+
+  const urlRange = start === end
+    ? `${start}`
+    : `${start}-${end}`;
+
+  add({
+    title: `Quran ${ch}:${verseRange} — ${passage.title}`,
+    url: `https://quran.com/${ch}/${urlRange}`,
+    sourceType: 'Quran translation'
+  }, row);
+
+  anchors.forEach(id => used.add(id));
+}
     for(const p of [...(row.passages||[])].sort((a,b)=>(b.end-b.start)-(a.end-a.start))){
       const {chapter:ch,start:lo,end:hi}=p;
       if(![ch,lo,hi].every(Number.isInteger)||ch<1||ch>114||lo<1||hi<lo||hi-lo>285)continue;
@@ -2944,7 +3016,7 @@ function approvedSources(rows, records, question, chapter, directQuran=[]){
       const label=cleanReferenceTitle(row.labels?.[id]);
       const base=src.title.split(' — ')[0];
       // When a semantic title is absent, use an actual short evidence excerpt, not another verse's title.
-      const fallback=referenceLabel(String(record.text||'').split(/(?<=[.!?])\s/)[0]).slice(0,80);
+      const fallback = 'Supporting evidence';
       add({...src,title:`${base} — ${label||fallback||'Supporting evidence'}`},row);
     }
   }
@@ -3003,7 +3075,7 @@ remaining.sort((a, b) => {
   const xLength = x ? x[2] - x[1] : 0;
   const yLength = y ? y[2] - y[1] : 0;
 
-  return xLength - yLength;
+  return yLength - xLength;
 });
   const selected=[],covered=new Set();
   // Reserve one actual narration when the answer includes a supported Hadith claim.
