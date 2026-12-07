@@ -19424,7 +19424,10 @@ function resetGuideTyping() {
                 checkbox.style.background = checkbox.checked ? 'var(--green-l)' : 'transparent';
                 checkbox.style.borderColor = checkbox.checked ? 'var(--green-l)' : '#A1A1AA';
                 checkbox.style.backgroundImage = checkbox.checked ? 'url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27 fill=%27none%27 stroke=%27white%27 stroke-width=%272.2%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27m3 8 3 3 7-7%27/%3E%3C/svg%3E")' : 'none';
-                const message = checkbox.closest('[data-guide-message]') || checkbox.closest('div[style*="border-left:2px solid var(--green)"]');
+              const message =
+  checkbox.closest('[data-guide-typing-id]') ||
+  checkbox.closest('[data-guide-message]') ||
+  checkbox.closest('#guide-thread > div');
                 if (message) {
                   const boxes = [...message.querySelectorAll('.guide-task-checkbox')];
                   const done = boxes.filter(item => item.checked).length;
