@@ -22280,9 +22280,15 @@ document.addEventListener(
   banner.style.cssText = `
     position: fixed;
     top: 20px;
-    left: ${window.innerWidth <= 880
-      ? '50%'
-      : 'calc(50% + 125px)'};
+   left: ${(() => {
+  const content = document.querySelector('.main .content');
+
+  if (!content) return '50%';
+
+  const rect = content.getBoundingClientRect();
+
+  return `${rect.left + rect.width / 2}px`;
+})()};
     transform: translateX(-50%);
     background: var(--green);
     color: #fff;
