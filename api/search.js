@@ -15,13 +15,13 @@
       query: (question) =>
         `Find Quran verses and English translations directly answering this question: ${question}. Include exact Surah and verse references.`
     },
-    {
-      type: 'Hadith evidence',
-      domains: ['sunnah.com', 'hadeethenc.com'],
-      limit: 4,
-      query: (question) =>
-        `Find relevant English Hadith directly answering this question: ${question}. Include collection, Hadith number and authenticity grade when available.`
-    }
+   {
+  type: 'Hadith evidence',
+  domains: ['sunnah.com', 'hadeethenc.com'],
+  limit: 4,
+  query: question =>
+    `${question} authentic Hadith Sahih Hasan narration Sunnah reference`
+}
   , {type: 'Tafsir evidence', domains: ['quran.com'], limit: 4, query: question => `Quran.com tafsir named commentary explaining ${question} historical context and verse references` }
 ];
   
