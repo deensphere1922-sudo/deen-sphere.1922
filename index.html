@@ -15953,9 +15953,23 @@ if (b.disabled && !done) {
               if (s < 1 || s > 114) return;
               if (s > bestSurah || (s === bestSurah && v > bestVerse)) { bestSurah = s; bestVerse = v; }
             };
-            if (Array.isArray(S.bookmarks)) {
-              for (const bm of S.bookmarks) if (bm && bm.surah && bm.verse) consider(bm.surah, bm.verse);
-            }
+           const selectedDates = new Set(
+  days.map(dd => dateStr(dd))
+);
+
+if (Array.isArray(S.bookmarks)) {
+  for (const bm of S.bookmarks) {
+    if (!bm || !bm.surah || !bm.verse || !bm.date) continue;
+
+    const bookmarkDate = new Date(bm.date);
+
+    if (Number.isNaN(bookmarkDate.getTime())) continue;
+
+    if (selectedDates.has(dateStr(bookmarkDate))) {
+      consider(bm.surah, bm.verse);
+    }
+  }
+}
             if (bestSurah && bestVerse) {
               const surMeta = SURAHS.find(x => x.num === bestSurah);
               if (surMeta) {
