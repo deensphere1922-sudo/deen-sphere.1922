@@ -3075,8 +3075,26 @@ function sourceRecord(record) {
 function referenceLabel(value) {
   return typeof value==='string' ? value.replace(/[\r\n<>\[\]`*]/g,' ').replace(/https?:\/\/\S+/gi,'').replace(/\s+/g,' ').trim().slice(0,100) : '';
 }
-function authenticGrade(grade){
-  return typeof grade==='string' && /\b(?:sahih|saheeh|authentic|hasan|hassan|sound)\b|صحيح|حسن/i.test(grade) && !/\b(?:weak|fabricated|not|inauthentic|da.if|disputed)\b|ضعيف|موضوع/i.test(grade);
+function authenticGrade(grade) {
+  if (typeof grade !== 'string') return false;
+
+  const text = grade
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
+    .replace(/\u0640/g, '')
+    .trim();
+
+  if (
+    /\b(?:weak|fabricated|inauthentic|disputed|not|da.if)\b/i.test(text) ||
+    /ضعيف|موضوع|منكر|ليس بصحيح|غير صحيح/.test(text)
+  ) {
+    return false;
+  }
+
+  return (
+    /\b(?:sahih|saheeh|hasan|hassan|authentic|sound)\b/i.test(text) ||
+    /صحيح|حسن/.test(text)
+  );
 }
 function cleanReferenceTitle(value){
   return referenceLabel(value).replace(/^(?:(?:the\s+)?(?:qur['’]?an|surah)\s*\d+\s*:\s*\d+(?:\s*[-–]\s*\d+)?\s*[-–—:]*\s*)+/i,'').trim();
