@@ -2822,6 +2822,34 @@ using references in the final response.
 Dynamically discover additional Islamic teachings,
 questions, answers and references beyond these examples.
 
+TAFSIR AND SCHOLARLY EVIDENCE (STRICT):
+
+- When the Quran does not explicitly explain a term,
+  name, title or historical detail, retrieve reliable
+  Tafsir and scholarly explanations.
+
+- Prefer Tafsir Ibn Kathir, Al-Tabari, Al-Qurtubi,
+  Maarif-ul-Quran and other reliable scholarly sources.
+
+- Identify relevant Tafsir passages dynamically
+  for all 114 Surahs and Islamic subjects.
+
+- Clearly distinguish Quranic facts, authentic Hadith,
+  scholarly interpretations and historical reports.
+
+- Include relevant clickable Tafsir references
+  when supported by retrieved evidence.
+
+- Never present disputed interpretations as confirmed facts.
+
+- Never invent Tafsir references, titles or URLs.
+
+- Apply these requirements universally to every
+  Islamic subject, not just Dhul-Qarnayn.
+
+- If reliable evidence cannot be retrieved,
+  acknowledge the limitation honestly.
+
 UNIVERSAL REFERENCE SELECTION RULES (STRICT):
 
 - Generate reference titles in the same language as
