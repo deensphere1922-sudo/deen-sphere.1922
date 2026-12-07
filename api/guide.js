@@ -393,6 +393,33 @@ const DEEN_GUIDE_MANDATORY_SCOPE = [
 "Mention the collection and grade where relevant and verified; let the server display specific references in Web Search mode.",
 
   // ISLAMIC SCHOLARSHIP
+
+  "Never describe a disputed Islamic ruling as unanimously agreed upon.",
+
+"Use the terms consensus, Ijma and agreed-upon only when genuine scholarly consensus is established.",
+
+"Distinguish majority scholarly opinions from unanimous scholarly agreement.",
+
+"Clearly distinguish the Hanafi, Maliki, Shafi'i and Hanbali positions whenever relevant.",
+
+"Never introduce additional religious rulings or worship conditions without reliable supporting evidence.",
+
+"Do not present one school's method of worship as the universal Islamic method.",
+
+"Regarding Sajdah at-Tilawah, there are 15 commonly marked locations across 14 Surahs, but scholars differ regarding their exact number and classification.",
+
+"Never describe all 15 Sajdah locations as unanimously agreed upon.",
+
+"The majority of scholars consider Sajdah at-Tilawah recommended, while the Hanafi school considers it Wajib under applicable conditions.",
+
+"The majority of scholars, including the four major Sunni schools, require Wudu for Sajdah at-Tilawah. Some other scholars permit it without Wudu.",
+
+"Never claim scholarly consensus that Wudu is optional for Sajdah at-Tilawah.",
+
+"Surah An-Naml 27:26 emphasizes the oneness of Allah and His lordship over the Mighty Throne.",
+
+"Apply these scholarly accuracy requirements to every Islamic question.", 
+  
   "Use reliable Islamic sources and established scholarly explanations.",
 
   "Prioritize relevant Quranic evidence and authentic Sunnah.",
@@ -3653,6 +3680,120 @@ if (!hasAttachments && isAppListRequest) {
 }
 
 const webMode = webModeEnabled(req.body || {});
+
+// VERIFIED SAJDAH LIST RESPONSE
+
+const sajdahListQuery = String(question || "")
+  .toLowerCase()
+  .replace(/[’']/g, "")
+  .replace(/[?.!]/g, "")
+  .replace(/\s+/g, " ")
+  .trim();
+
+const verifiedSajdahListRequest =
+  /^(?:sajdahs?|sajdas?|sajdat al[- ]tilawah|sajdah at[- ]tilawah|sajdah tilawah)$/.test(sajdahListQuery) ||
+  /^(?:how many|list(?: all)?|what are the|show me(?: all)?)\s+(?:the\s+)?(?:15\s+)?(?:sajdahs?|sajdas?|prostrations?)(?:\s+(?:are there|in (?:the )?quran|in (?:the )?quranic verses|of recitation))*$/.test(sajdahListQuery);
+
+if (verifiedSajdahListRequest) {
+
+  const sajdahLocations = [
+    ["Al-A'raf", 7, 206],
+    ["Ar-Ra'd", 13, 15],
+    ["An-Nahl", 16, 50],
+    ["Al-Isra", 17, 109],
+    ["Maryam", 19, 58],
+    ["Al-Hajj", 22, 18],
+    ["Al-Hajj", 22, 77],
+    ["Al-Furqan", 25, 60],
+    ["An-Naml", 27, 26],
+    ["As-Sajdah", 32, 15],
+    ["Sad", 38, 24],
+    ["Fussilat", 41, 38],
+    ["An-Najm", 53, 62],
+    ["Al-Inshiqaq", 84, 21],
+    ["Al-'Alaq", 96, 19]
+  ];
+
+  const introduction =
+    "Sajdah at-Tilawah is the prostration performed upon reciting or hearing designated verses of the Quran. There are 15 commonly marked places of prostration across 14 Surahs, although scholars differ regarding their exact number and classification.";
+
+  const ruling =
+    "The majority of scholars consider Sajdah at-Tilawah recommended, while the Hanafi school considers it Wajib under applicable conditions.";
+
+  const purity =
+    "The majority of scholars, including the four major Sunni schools, require Wudu for Sajdah at-Tilawah. However, some other scholars permit it without Wudu.";
+
+  const list = sajdahLocations
+    .map(([name, chapter, ayah], index) =>
+      `${index + 1}. **Surah ${name}** — ${chapter}:${ayah}`
+    )
+    .join("\n");
+
+  const normalList = [
+    ...new Set(
+      sajdahLocations.map(([name]) => name)
+    )
+  ].join(", ");
+
+  const answer = webMode
+    ? [
+        "**Sajdah at-Tilawah**",
+        introduction,
+        "**The Fifteen Locations of Sajdah**",
+        list,
+        "Surah Al-Hajj contains two commonly marked places of prostration. The final Sajdah is in Surah Al-'Alaq.",
+        "**Islamic Ruling**",
+        ruling,
+        "**Requirement of Wudu**",
+        purity
+      ].join("\n\n")
+    : [
+        introduction,
+        `These locations occur in Surahs ${normalList}.`,
+        "Surah Al-Hajj contains two commonly marked places of prostration.",
+        "The final Sajdah is in Surah Al-'Alaq.",
+        ruling,
+        purity
+      ].join(" ");
+
+  const verifiedSources = [
+    {
+      title: "The Fifteen Sajdah Locations",
+      url: "https://islamqa.info/en/answers/5126",
+      sourceType: "Islamic scholarship"
+    },
+    {
+      title: "Quran 27:26 — An-Naml",
+      url: "https://quran.com/27/26",
+      sourceType: "Quran translation"
+    },
+    {
+      title: "Quran 96:19 — Al-'Alaq",
+      url: "https://quran.com/96/19",
+      sourceType: "Quran translation"
+    },
+    {
+      title: "Sahih al-Bukhari 1077",
+      url: "https://sunnah.com/bukhari:1077",
+      sourceType: "Hadith"
+    },
+    {
+      title: "Hanafi Ruling on Sajdah at-Tilawah",
+      url: "https://islamqa.org/hanafi/fatwa-tt/134348/procedure-of-sajdah-tilawah/",
+      sourceType: "Islamic scholarship"
+    },
+    {
+      title: "Scholarly Differences Regarding Wudu",
+      url: "https://islamqa.info/en/answers/235969",
+      sourceType: "Islamic scholarship"
+    }
+  ];
+
+  return res.status(200).json({
+    ...makeOpenAIResponse(answer),
+    sources: webMode ? verifiedSources : []
+  });
+}
 const previousQuestion=messages.filter(m=>m?.role==='user' && m!==latestUserMessage && typeof m.content==='string').slice(-1)[0]?.content || '';
 const contextualQuestion = /^(?:and\b|what about\b|its\b|tell me more\b|continue\b|(?:the |full )?stor(?:y|ies)(?: in it)?[?.!]*$|benefits?[?.!]*$)/i.test(question.trim()) && previousQuestion && !detectSurah(question) ? `${previousQuestion.slice(0,350)}\n${question}` : question;
 const normalizedIntent =
