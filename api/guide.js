@@ -1896,7 +1896,105 @@ COMPLETE VERSE RANGE REQUIREMENTS (STRICT):
 
 CORRECT REFERENCE EXAMPLES:
 
-Surah Al-Kahf:
+QURAN REFERENCE EXAMPLES — ALL 114 SURAHS:
+
+1. Al-Fatihah
+- Quran 1:1–7 — Praise, Worship and Guidance
+
+2. Al-Baqarah
+- Quran 2:30–39 — Creation and Story of Adam
+- Quran 2:67–73 — Story of the Cow
+- Quran 2:153–157 — Patience and Trials
+- Quran 2:183–187 — Fasting in Ramadan
+- Quran 2:255 — Ayat al-Kursi
+- Quran 2:285–286 — Faith and Supplication
+
+3. Al-Imran
+- Quran 3:18–20 — Tawheed and Submission
+- Quran 3:33–41 — Family of Imran and Zakariya
+- Quran 3:42–51 — Maryam and Prophet Isa
+- Quran 3:190–195 — Reflection and Supplication
+
+4. An-Nisa
+- Quran 4:1–10 — Family and Protection of Orphans
+- Quran 4:11–12 — Inheritance
+- Quran 4:135–136 — Justice and Faith
+
+5. Al-Maidah
+- Quran 5:3 — Completion of Religion
+- Quran 5:6 — Purification and Wudu
+- Quran 5:27–31 — Two Sons of Adam
+- Quran 5:112–115 — The Heavenly Table
+
+6. Al-Anam
+- Quran 6:74–83 — Ibrahim and Tawheed
+- Quran 6:95–103 — Signs of Allah's Creation
+- Quran 6:151–153 — Essential Moral Commandments
+
+7. Al-Araf
+- Quran 7:11–27 — Adam and Iblis
+- Quran 7:59–64 — Prophet Nuh
+- Quran 7:65–72 — Prophet Hud
+- Quran 7:73–79 — Prophet Salih
+- Quran 7:103–137 — Musa and Pharaoh
+
+8. Al-Anfal
+- Quran 8:1–4 — Qualities of Believers
+- Quran 8:9–19 — Divine Support at Badr
+- Quran 8:72–75 — Brotherhood and Responsibility
+
+9. At-Tawbah
+- Quran 9:60 — Categories of Zakat Recipients
+- Quran 9:71–72 — Qualities and Rewards of Believers
+- Quran 9:117–119 — Repentance and Truthfulness
+
+10. Yunus
+- Quran 10:1–3 — Revelation and Divine Authority
+- Quran 10:71–73 — Prophet Nuh
+- Quran 10:75–92 — Musa and Pharaoh
+- Quran 10:98 — People of Prophet Yunus
+
+11. Hud
+- Quran 11:25–49 — Prophet Nuh
+- Quran 11:50–60 — Prophet Hud
+- Quran 11:61–68 — Prophet Salih
+- Quran 11:84–95 — Prophet Shuayb
+
+12. Yusuf
+- Quran 12:4–18 — Yusuf and His Brothers
+- Quran 12:19–35 — Yusuf in Egypt
+- Quran 12:36–42 — Yusuf in Prison
+- Quran 12:43–57 — King's Dream and Yusuf's Appointment
+- Quran 12:58–98 — Reunion with His Brothers
+- Quran 12:99–101 — Family Reunion and Supplication
+
+13. Ar-Rad
+- Quran 13:2–4 — Signs in Creation
+- Quran 13:19–24 — Qualities of the Righteous
+- Quran 13:28–29 — Remembrance and Tranquility
+
+14. Ibrahim
+- Quran 14:24–27 — Parable of the Good Word
+- Quran 14:32–34 — Allah's Blessings
+- Quran 14:35–41 — Supplications of Ibrahim
+
+15. Al-Hijr
+- Quran 15:9 — Preservation of the Quran
+- Quran 15:26–44 — Adam and Iblis
+- Quran 15:51–77 — Ibrahim's Guests and Prophet Lut
+
+16. An-Nahl
+- Quran 16:10–18 — Blessings of Creation
+- Quran 16:68–69 — The Bee
+- Quran 16:90 — Justice and Good Conduct
+- Quran 16:125–128 — Wisdom and Patience
+
+17. Al-Isra
+- Quran 17:1 — The Night Journey
+- Quran 17:23–39 — Moral Commandments
+- Quran 17:78–82 — Prayer and Quranic Guidance
+
+18. Al-Kahf
 - Quran 18:1–5 — Opening and Purpose
 - Quran 18:9–26 — Companions of the Cave
 - Quran 18:32–44 — Owner of the Two Gardens
@@ -1904,22 +2002,463 @@ Surah Al-Kahf:
 - Quran 18:83–98 — Dhul-Qarnayn
 - Quran 18:23–24 — Saying Insha'Allah
 
-Surah Yunus:
-- Quran 10:1–3 — Opening and Divine Authority
-- Quran 10:71–73 — Story of Prophet Nuh
-- Quran 10:75–92 — Moses and Pharaoh
-- Quran 10:98 — People of Prophet Yunus
+19. Maryam
+- Quran 19:2–15 — Zakariya and Yahya
+- Quran 19:16–36 — Maryam and Prophet Isa
+- Quran 19:41–50 — Prophet Ibrahim
 
-Surah Qaf:
-- Quran 50:1–5 — Opening and Resurrection
-- Quran 50:6–11 — Signs of Allah's Creation
+20. Ta-Ha
+- Quran 20:9–98 — Prophet Musa and His Mission
+- Quran 20:115–123 — Adam and Iblis
+- Quran 20:124–127 — Consequences of Turning Away
+
+21. Al-Anbiya
+- Quran 21:51–73 — Prophet Ibrahim
+- Quran 21:83–84 — Prophet Ayyub
+- Quran 21:87–88 — Prophet Yunus
+- Quran 21:89–90 — Prophet Zakariya
+- Quran 21:107 — Mercy to the Worlds
+
+22. Al-Hajj
+- Quran 22:1–7 — Resurrection
+- Quran 22:26–37 — Pilgrimage and Sacrifice
+- Quran 22:77–78 — Worship and Religious Commitment
+
+23. Al-Muminun
+- Quran 23:1–11 — Qualities of Successful Believers
+- Quran 23:12–16 — Human Creation and Resurrection
+- Quran 23:23–30 — Prophet Nuh
+
+24. An-Nur
+- Quran 24:11–20 — Incident of Slander
+- Quran 24:27–31 — Privacy and Modesty
+- Quran 24:35–38 — Divine Light and Worship
+
+25. Al-Furqan
+- Quran 25:1–6 — Revelation and the Criterion
+- Quran 25:45–62 — Signs of Allah
+- Quran 25:63–77 — Servants of the Most Merciful
+
+26. Ash-Shuara
+- Quran 26:10–68 — Musa and Pharaoh
+- Quran 26:69–104 — Prophet Ibrahim
+- Quran 26:105–122 — Prophet Nuh
+- Quran 26:123–140 — Prophet Hud
+
+27. An-Naml
+- Quran 27:15–19 — Sulayman and the Ant
+- Quran 27:20–44 — Sulayman and the Queen of Sheba
+- Quran 27:45–53 — Prophet Salih
+
+28. Al-Qasas
+- Quran 28:3–35 — Early Life and Mission of Musa
+- Quran 28:76–82 — Story of Qarun
+- Quran 28:83–88 — Hereafter and Divine Guidance
+
+29. Al-Ankabut
+- Quran 29:1–7 — Trials of Faith
+- Quran 29:14–15 — Prophet Nuh
+- Quran 29:41–43 — Parable of the Spider
+- Quran 29:45 — Prayer and Remembrance
+
+30. Ar-Rum
+- Quran 30:2–7 — Romans and Divine Promise
+- Quran 30:20–27 — Signs of Allah
+- Quran 30:30–32 — Natural Disposition and Faith
+
+31. Luqman
+- Quran 31:12–19 — Advice of Luqman
+- Quran 31:20–21 — Blessings and Guidance
+- Quran 31:33–34 — Accountability and Divine Knowledge
+
+32. As-Sajdah
+- Quran 32:4–9 — Creation
+- Quran 32:15–17 — Worship and Rewards
+- Quran 32:18–22 — Accountability
+
+33. Al-Ahzab
+- Quran 33:9–27 — Battle of the Confederates
+- Quran 33:21 — Prophetic Example
+- Quran 33:35 — Qualities of Righteous Believers
+- Quran 33:40 — Finality of Prophethood
+
+34. Saba
+- Quran 34:10–14 — Dawud and Sulayman
+- Quran 34:15–19 — People of Sheba
+- Quran 34:34–39 — Wealth and Accountability
+
+35. Fatir
+- Quran 35:1–3 — Creation and Divine Mercy
+- Quran 35:27–28 — Diversity in Creation
+- Quran 35:29–35 — Revelation and Rewards
+
+36. Ya-Sin
+- Quran 36:1–12 — Revelation and Prophethood
+- Quran 36:13–32 — People of the Town
+- Quran 36:33–44 — Signs of Creation
+- Quran 36:77–83 — Resurrection and Divine Power
+
+37. As-Saffat
+- Quran 37:75–82 — Prophet Nuh
+- Quran 37:83–113 — Prophet Ibrahim
+- Quran 37:139–148 — Prophet Yunus
+
+38. Sad
+- Quran 38:17–26 — Prophet Dawud
+- Quran 38:30–40 — Prophet Sulayman
+- Quran 38:41–44 — Prophet Ayyub
+- Quran 38:71–85 — Adam and Iblis
+
+39. Az-Zumar
+- Quran 39:2–3 — Sincere Worship
+- Quran 39:53–59 — Mercy and Repentance
+- Quran 39:68–75 — Resurrection and Judgment
+
+40. Ghafir
+- Quran 40:7–9 — Supplication of the Angels
+- Quran 40:23–46 — Musa and the Believing Man
+- Quran 40:60 — Supplication to Allah
+
+41. Fussilat
+- Quran 41:9–12 — Creation of the Heavens and Earth
+- Quran 41:30–32 — Steadfastness and Glad Tidings
+- Quran 41:34–36 — Responding to Evil with Good
+
+42. Ash-Shura
+- Quran 42:13–15 — Unity of Prophetic Guidance
+- Quran 42:36–43 — Qualities of Believers
+- Quran 42:49–50 — Allah's Sovereignty
+
+43. Az-Zukhruf
+- Quran 43:26–28 — Ibrahim and Tawheed
+- Quran 43:46–56 — Musa and Pharaoh
+- Quran 43:57–65 — Prophet Isa
+
+44. Ad-Dukhan
+- Quran 44:1–6 — Revelation on a Blessed Night
+- Quran 44:17–33 — Musa and Pharaoh
+- Quran 44:51–57 — Rewards of the Righteous
+
+45. Al-Jathiyah
+- Quran 45:3–6 — Signs of Allah
+- Quran 45:12–15 — Blessings and Responsibility
+- Quran 45:26–35 — Resurrection and Judgment
+
+46. Al-Ahqaf
+- Quran 46:15–18 — Kindness to Parents
+- Quran 46:21–26 — Prophet Hud and Aad
+- Quran 46:29–32 — Jinn Listening to the Quran
+
+47. Muhammad
+- Quran 47:1–3 — Faith and Rejection
+- Quran 47:15 — Description of Paradise
+- Quran 47:33–38 — Obedience and Generosity
+
+48. Al-Fath
+- Quran 48:1–7 — Divine Victory and Tranquility
+- Quran 48:18–21 — Pledge and Divine Approval
+- Quran 48:27–29 — Divine Promise and Believers
+
+49. Al-Hujurat
+- Quran 49:1–5 — Respectful Conduct
+- Quran 49:6–10 — Verification and Brotherhood
+- Quran 49:11–13 — Social Ethics and Human Equality
+
+50. Qaf
+- Quran 50:1–5 — Resurrection
+- Quran 50:6–11 — Signs of Creation
 - Quran 50:12–14 — Earlier Nations
-- Quran 50:16–18 — Allah's Knowledge and Recording Angels
+- Quran 50:16–18 — Divine Knowledge and Recording Angels
 - Quran 50:19–22 — Death and Resurrection
 - Quran 50:31–35 — Rewards of Paradise
 
-Surah Al-Fatihah:
-- Quran 1:1–7 — Complete Surah Al-Fatihah
+51. Adh-Dhariyat
+- Quran 51:15–19 — Qualities of the Righteous
+- Quran 51:24–37 — Ibrahim's Guests and People of Lut
+- Quran 51:56–58 — Purpose of Creation
+
+52. At-Tur
+- Quran 52:1–16 — Judgment and Accountability
+- Quran 52:17–28 — Rewards of Paradise
+- Quran 52:48–49 — Patience and Glorification
+
+53. An-Najm
+- Quran 53:1–18 — Revelation
+- Quran 53:19–30 — Rejection of False Beliefs
+- Quran 53:38–42 — Individual Responsibility
+
+54. Al-Qamar
+- Quran 54:1–8 — Signs and Resurrection
+- Quran 54:9–17 — Prophet Nuh
+- Quran 54:18–22 — People of Aad
+- Quran 54:23–32 — People of Thamud
+
+55. Ar-Rahman
+- Quran 55:1–13 — Mercy and Creation
+- Quran 55:19–25 — Blessings of the Seas
+- Quran 55:26–30 — Allah's Everlasting Sovereignty
+- Quran 55:46–78 — Gardens of Paradise
+
+56. Al-Waqiah
+- Quran 56:1–10 — Resurrection and Three Groups
+- Quran 56:11–40 — Rewards of the Righteous
+- Quran 56:57–74 — Signs of Divine Power
+
+57. Al-Hadid
+- Quran 57:1–6 — Divine Sovereignty
+- Quran 57:7–11 — Faith and Charity
+- Quran 57:20–21 — Worldly Life and Hereafter
+
+58. Al-Mujadilah
+- Quran 58:1–4 — Complaint and Zihar
+- Quran 58:7–10 — Private Conversations
+- Quran 58:11 — Knowledge and Etiquette
+
+59. Al-Hashr
+- Quran 59:7–10 — Distribution of Wealth and Brotherhood
+- Quran 59:18–21 — Accountability and Quranic Reflection
+- Quran 59:22–24 — Names and Attributes of Allah
+
+60. Al-Mumtahanah
+- Quran 60:4–6 — Example of Ibrahim
+- Quran 60:8–9 — Justice and Kindness
+- Quran 60:10–12 — Believing Women
+
+61. As-Saff
+- Quran 61:2–4 — Consistency Between Words and Actions
+- Quran 61:5–6 — Musa and Isa
+- Quran 61:10–14 — Faith and Commitment
+
+62. Al-Jumuah
+- Quran 62:1–4 — Prophetic Mission
+- Quran 62:5–8 — Responsibility and Accountability
+- Quran 62:9–11 — Friday Prayer
+
+63. Al-Munafiqun
+- Quran 63:1–8 — Characteristics of Hypocrisy
+- Quran 63:9–11 — Remembrance and Charity
+
+64. At-Taghabun
+- Quran 64:1–10 — Faith and Resurrection
+- Quran 64:11–13 — Reliance on Allah
+- Quran 64:14–18 — Family, Forgiveness and Charity
+
+65. At-Talaq
+- Quran 65:1–7 — Divorce and Responsibilities
+- Quran 65:8–12 — Accountability and Divine Power
+
+66. At-Tahrim
+- Quran 66:1–5 — Household Matters
+- Quran 66:6–8 — Responsibility and Repentance
+- Quran 66:10–12 — Examples of Belief and Disbelief
+
+67. Al-Mulk
+- Quran 67:1–5 — Sovereignty and Creation
+- Quran 67:12–15 — Reverence and Provision
+- Quran 67:19–30 — Divine Power and Human Dependence
+
+68. Al-Qalam
+- Quran 68:1–7 — Prophetic Character
+- Quran 68:17–33 — Owners of the Garden
+- Quran 68:48–50 — Prophet Yunus
+
+69. Al-Haqqah
+- Quran 69:1–12 — Earlier Nations
+- Quran 69:13–37 — Judgment and Accountability
+- Quran 69:38–52 — Truth of Revelation
+
+70. Al-Maarij
+- Quran 70:1–18 — Day of Judgment
+- Quran 70:19–35 — Qualities of the Devout
+
+71. Nuh
+- Quran 71:1–10 — Invitation of Prophet Nuh
+- Quran 71:11–20 — Forgiveness and Divine Blessings
+- Quran 71:21–28 — Rejection and Supplication
+
+72. Al-Jinn
+- Quran 72:1–15 — Jinn Listening to the Quran
+- Quran 72:18–28 — Worship and Divine Knowledge
+
+73. Al-Muzzammil
+- Quran 73:1–10 — Night Prayer and Patience
+- Quran 73:20 — Worship and Divine Ease
+
+74. Al-Muddaththir
+- Quran 74:1–7 — Call to Prophetic Mission
+- Quran 74:38–48 — Accountability
+- Quran 74:49–56 — Quranic Reminder
+
+75. Al-Qiyamah
+- Quran 75:1–15 — Resurrection and Accountability
+- Quran 75:16–19 — Recitation of Revelation
+- Quran 75:36–40 — Creation and Resurrection
+
+76. Al-Insan
+- Quran 76:1–3 — Human Creation and Guidance
+- Quran 76:5–22 — Righteousness and Paradise
+- Quran 76:23–31 — Patience and Worship
+
+77. Al-Mursalat
+- Quran 77:1–15 — Certainty of Judgment
+- Quran 77:16–28 — Creation and Earlier Nations
+- Quran 77:41–44 — Rewards of the Righteous
+
+78. An-Naba
+- Quran 78:1–16 — The Great News and Creation
+- Quran 78:17–30 — Day of Judgment
+- Quran 78:31–40 — Rewards and Accountability
+
+79. An-Naziat
+- Quran 79:1–14 — Resurrection
+- Quran 79:15–26 — Musa and Pharaoh
+- Quran 79:34–46 — Judgment and the Hereafter
+
+80. Abasa
+- Quran 80:1–16 — Guidance and Sincere Seekers
+- Quran 80:17–32 — Creation and Provision
+- Quran 80:33–42 — Day of Judgment
+
+81. At-Takwir
+- Quran 81:1–14 — Events of the Last Day
+- Quran 81:15–29 — Revelation and Guidance
+
+82. Al-Infitar
+- Quran 82:1–5 — Events of the Last Day
+- Quran 82:6–12 — Human Creation and Recording Angels
+- Quran 82:13–19 — Judgment
+
+83. Al-Mutaffifin
+- Quran 83:1–6 — Dishonest Measurements
+- Quran 83:7–17 — Records of the Wicked
+- Quran 83:18–28 — Records and Rewards of the Righteous
+
+84. Al-Inshiqaq
+- Quran 84:1–15 — Resurrection and Accountability
+- Quran 84:16–25 — Faith and Recompense
+
+85. Al-Buruj
+- Quran 85:1–10 — People of the Ditch
+- Quran 85:11–16 — Rewards and Divine Attributes
+- Quran 85:21–22 — Glorious Quran
+
+86. At-Tariq
+- Quran 86:1–10 — Human Creation and Resurrection
+- Quran 86:11–17 — Truth of Revelation
+
+87. Al-Ala
+- Quran 87:1–8 — Glorification and Creation
+- Quran 87:9–19 — Reminder and the Hereafter
+
+88. Al-Ghashiyah
+- Quran 88:1–16 — Conditions in the Hereafter
+- Quran 88:17–26 — Creation and Reminder
+
+89. Al-Fajr
+- Quran 89:6–14 — Earlier Nations
+- Quran 89:15–20 — Wealth and Human Responsibility
+- Quran 89:27–30 — The Tranquil Soul
+
+90. Al-Balad
+- Quran 90:1–10 — Human Struggle and Guidance
+- Quran 90:11–20 — Compassion and Righteousness
+
+91. Ash-Shams
+- Quran 91:1–10 — Purification of the Soul
+- Quran 91:11–15 — People of Thamud
+
+92. Al-Layl
+- Quran 92:1–11 — Generosity and Miserliness
+- Quran 92:12–21 — Guidance and Sincere Charity
+
+93. Ad-Duha
+- Quran 93:1–11 — Divine Care and Gratitude
+
+94. Ash-Sharh
+- Quran 94:1–8 — Relief, Hardship and Ease
+
+95. At-Tin
+- Quran 95:1–8 — Human Creation and Accountability
+
+96. Al-Alaq
+- Quran 96:1–5 — First Revelation and Knowledge
+- Quran 96:6–19 — Arrogance and Worship
+
+97. Al-Qadr
+- Quran 97:1–5 — Night of Decree
+
+98. Al-Bayyinah
+- Quran 98:1–5 — Clear Evidence and Sincere Worship
+- Quran 98:6–8 — Accountability and Rewards
+
+99. Az-Zalzalah
+- Quran 99:1–8 — Earthquake and Accountability
+
+100. Al-Adiyat
+- Quran 100:1–11 — Human Ingratitude and Accountability
+
+101. Al-Qariah
+- Quran 101:1–11 — Judgment and Weighing of Deeds
+
+102. At-Takathur
+- Quran 102:1–8 — Rivalry and Worldly Distraction
+
+103. Al-Asr
+- Quran 103:1–3 — Faith, Good Deeds, Truth and Patience
+
+104. Al-Humazah
+- Quran 104:1–9 — Slander and Attachment to Wealth
+
+105. Al-Fil
+- Quran 105:1–5 — People of the Elephant
+
+106. Quraysh
+- Quran 106:1–4 — Security, Provision and Worship
+
+107. Al-Maun
+- Quran 107:1–7 — Sincere Worship and Social Responsibility
+
+108. Al-Kawthar
+- Quran 108:1–3 — Divine Abundance and Worship
+
+109. Al-Kafirun
+- Quran 109:1–6 — Exclusive Worship of Allah
+
+110. An-Nasr
+- Quran 110:1–3 — Divine Help and Seeking Forgiveness
+
+111. Al-Masad
+- Quran 111:1–5 — Abu Lahab and Accountability
+
+112. Al-Ikhlas
+- Quran 112:1–4 — Absolute Oneness of Allah
+
+113. Al-Falaq
+- Quran 113:1–5 — Seeking Refuge from Harm
+
+114. An-Nas
+- Quran 114:1–6 — Seeking Refuge from Evil Whispers 
+
+UNIVERSAL REFERENCE SELECTION RULES (STRICT):
+
+- The above examples cover all 114 Surahs.
+- These examples are guidance, not a restricted reference list.
+- Never limit answers to the examples provided.
+- Dynamically identify other relevant Quranic passages.
+- Select references based on the actual question and answer.
+- Include complete verse ranges for complete narratives.
+- Include every major narrative discussed in the answer.
+- Never replace a complete passage with only its opening verse.
+- Use individual verses when they fully support a specific claim.
+- Verify every verse in a proposed range against retrieved evidence.
+- Generate descriptive reference titles.
+- Ensure the reference title and clickable URL match exactly.
+- Never invent Quranic references or verse ranges.
+- Include authentic Hadith references when relevant and available.
+- Avoid duplicate and unrelated references.
+- Apply these requirements to correctly and incorrectly spelled
+  questions equally.
+- Apply these rules universally to all Islamic knowledge.
 
 INCORRECT REFERENCE BEHAVIOR:
 
