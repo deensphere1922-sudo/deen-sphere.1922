@@ -22280,15 +22280,7 @@ document.addEventListener(
   banner.style.cssText = `
     position: fixed;
     top: 20px;
-   left: ${(() => {
-  const content = document.querySelector('.main .content');
-
-  if (!content) return '50%';
-
-  const rect = content.getBoundingClientRect();
-
-  return `${rect.left + rect.width / 2}px`;
-})()};
+   left: 50%;
     transform: translateX(-50%);
     background: var(--green);
     color: #fff;
@@ -22944,6 +22936,18 @@ _markPrompted(key);
     margin-left: auto;
   }
 }
+
+/* Responsive Azaan banner position */
+#in-app-banner[data-adhan-prayer] {
+  left: calc(50% + 125px) !important;
+  transform: translateX(-50%) !important;
+}
+
+@media (max-width: 880px) {
+  #in-app-banner[data-adhan-prayer] {
+    left: 50% !important;
+  }
+}                  
 </style>
 
 <script>
