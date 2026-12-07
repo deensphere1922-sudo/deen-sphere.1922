@@ -2949,9 +2949,62 @@ function approvedSources(rows, records, question, chapter, directQuran=[]){
     }
   }
   const bounds=r=>{const m=r.url.match(/^https:\/\/quran\.com\/(\d+)\/(\d+)(?:-(\d+))?$/);return m?[+m[1],+m[2],+(m[3]||m[2])]:null;};
-  const all=[...unique.values()].sort((a,b)=>{const x=bounds(a),y=bounds(b);return (y?y[2]-y[1]:-1)-(x?x[2]-x[1]:-1);});
-  const remaining=[];
-  for(const r of all){const x=bounds(r);const parent=x&&remaining.find(p=>{const y=bounds(p);return y&&y[0]===x[0]&&y[1]<=x[1]&&y[2]>=x[2];});if(parent)r.units.forEach(u=>parent.units.add(u));else remaining.push(r);}
+ const all = [...unique.values()];
+
+const remaining = all.filter(reference => {
+  const current = bounds(reference);
+
+  // Preserve Hadith and Tafsir references.
+  if (!current) return true;
+
+  const [chapter, start, end] = current;
+
+  const specificReferences = all.filter(other => {
+    if (other.url === reference.url) return false;
+
+    const range = bounds(other);
+
+    if (!range) return false;
+
+    return (
+      range[0] === chapter &&
+      range[1] >= start &&
+      range[2] <= end &&
+      (range[1] > start || range[2] < end)
+    );
+  });
+
+  // Remove a broad reference only when more
+  // specific references cover its supported claims.
+  const coveredUnits = new Set(
+    specificReferences.flatMap(other => [
+      ...other.units
+    ])
+  );
+
+  const fullyCovered = [...reference.units].every(
+    unit => coveredUnits.has(unit)
+  );
+
+  if (
+    specificReferences.length >= 2 &&
+    fullyCovered
+  ) {
+    return false;
+  }
+
+  return true;
+});
+
+remaining.sort((a, b) => {
+  const x = bounds(a);
+  const y = bounds(b);
+
+  const xLength = x ? x[2] - x[1] : 0;
+  const yLength = y ? y[2] - y[1] : 0;
+
+  return xLength - yLength;
+});
   const selected=[],covered=new Set();
   // Reserve one actual narration when the answer includes a supported Hadith claim.
   const h=remaining.find(r=>r.sourceType.startsWith('Hadith'));
