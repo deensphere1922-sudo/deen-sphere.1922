@@ -478,7 +478,13 @@ function classifySource(url) {
    const seenUrls = new Set();
   const seenTitles = new Set();
   
-  const hydratedCandidates = await Promise.all(candidates.map(source => source.content ? source : hydrateHadith(source)));
+  const hydratedCandidates = await Promise.all(
+  candidates.map(source =>
+    source.sourceType === 'Hadith evidence'
+      ? hydrateHadith(source)
+      : source
+  )
+);
   const unique = hydratedCandidates.filter(source => source.content)
     .sort((a, b) => Number(b.evidenceQuality === "page_excerpt") - Number(a.evidenceQuality === "page_excerpt") || b.score - a.score)
     .filter(source => {
@@ -519,9 +525,20 @@ function classifySource(url) {
     const buckets = sourceGroups.map(group => results.filter(s => s.sourceType === group.type));
     const balanced = [];
     for (let i=0;i<4;i++) for (const bucket of buckets) if (bucket[i]) balanced.push(bucket[i]);
-    const finalResults = await Promise.all(balanced
-    .slice(0, MAX_SOURCES)
-    .map(({ score, ...source }) => hydrateHadith(source)));
+   const finalResults = balanced
+  .slice(0, MAX_SOURCES)
+  .map(({ score, ...source }) => source);
+
+console.log("HADITH_RESULTS",
+  finalResults
+    .filter(s => s.sourceType === 'Hadith evidence')
+    .map(s => ({
+      title: s.title,
+      url: s.url,
+      grade: s.grade,
+      quality: s.evidenceQuality
+    }))
+);
   
   return res.status(200).json({
     results: finalResults,
