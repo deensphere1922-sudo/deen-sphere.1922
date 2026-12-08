@@ -296,23 +296,19 @@ function classifySource(url) {
                 'Content-Type': 'application/json',
                 Authorization: `Bearer ${apiKey.trim()}`
               },
-              body: JSON.stringify({
-              query: group.query(
-  group.type === 'Hadith evidence'
-    ? (
-        typeof body.hadithQuery === 'string'
-          ? body.hadithQuery.trim() || searchQuestion
-          : searchQuestion
-      )
-    : searchQuestion,
-  topic.topic
-).slice(0, 390),
-                search_depth: 'advanced',
-                max_results: group.limit,
-                include_domains: group.domains,
-                include_answer: false,
-                include_raw_content: true
-              }),
+          body: JSON.stringify({
+  query: group.query(
+    group.type === 'Hadith evidence'
+      ? (body.hadithQuery || searchQuestion)
+      : searchQuestion,
+    topic.topic
+  ).slice(0, 390),
+  search_depth: 'advanced',
+  max_results: group.limit,
+  include_domains: group.domains,
+  include_answer: false,
+  include_raw_content: true
+}),
               signal: AbortSignal.timeout(6500)
             }
           );
