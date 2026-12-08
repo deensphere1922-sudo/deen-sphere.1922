@@ -3952,15 +3952,12 @@ if (question.trim()) {
             ? { Cookie: req.headers.cookie }
             : {})
         },
-       body: JSON.stringify({
-  query: librarySearchQuery(retrievalQuestion),
+      body: JSON.stringify({
+  query: webMode
+    ? librarySearchQuery(retrievalQuestion)
+    : retrievalQuestion,
 
   hadithQuery: retrievalQuestion
-    .replace(/\bfri\b/gi, 'Friday')
-    .replace(/\bthurs\b/gi, 'Thursday')
-    .replace(/\bjummah\b/gi, "Jumu'ah")
-    .replace(/\s+/g, ' ')
-    .trim()
 }),
         signal: AbortSignal.timeout(16000)
       }
