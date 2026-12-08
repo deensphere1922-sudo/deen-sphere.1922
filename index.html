@@ -4579,6 +4579,191 @@ html[data-theme="dark"] {
   background: var(--green);
   color: #fff !important;
 }
+
+/* TRACKER ACHIEVEMENT POPUP */
+
+#tracker-achievement {
+  position: fixed;
+  inset: 0;
+  z-index: 99999 !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 20px 20px 270px;
+  background: rgba(0,0,0,.40);
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  animation: achievementBackdrop .35s ease both;
+}
+
+/* KEEP EXISTING THEME TOGGLE CLICKABLE */
+
+body:has(#tracker-achievement) #theme-toggle {
+  z-index: 1000001 !important;
+  pointer-events: auto !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  filter: none !important;
+}
+
+.achievement-card {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  max-height: 90dvh;
+  overflow: auto;
+  padding: 32px 24px 24px;
+  border-radius: 24px;
+  background: var(--card);
+  color: var(--tx);
+  border: 1px solid var(--border);
+  box-shadow: 0 20px 65px rgba(0,0,0,.25);
+  text-align: center;
+  animation: achievementEnter .45s
+    cubic-bezier(.2,.8,.2,1) both;
+}
+
+.achievement-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 40px;
+  height: 40px;
+  font-size: 25px;
+  color: var(--tx2);
+}
+
+.achievement-icon {
+  position: relative;
+  font-size: 90px;
+  line-height: 1.5;
+  margin: 10px 0;
+}
+
+.achievement-icon > span:last-child {
+  display: inline-block;
+  animation: achievementTrophy .65s ease both;
+}
+
+.achievement-card h2 {
+  font-size: 27px;
+  font-weight: 750;
+  margin-bottom: 8px;
+}
+
+.achievement-score {
+  display: inline-block;
+  font-size: 48px;
+  font-weight: 800;
+  color: var(--green-l);
+  background: var(--green-dim);
+  border-radius: 16px;
+  padding: 8px 30px;
+  margin: 20px 0 12px;
+}
+
+.achievement-message {
+  color: var(--tx2);
+  line-height: 1.7;
+  font-size: 14px;
+  margin: 20px 0;
+}
+
+.achievement-continue {
+  width: 100%;
+  padding: 15px;
+  background: var(--green);
+  color: #fff;
+  font-weight: 600;
+  font-size: 15px;
+  border-radius: 12px;
+}
+
+.achievement-confetti {
+  position: absolute;
+  width: 6px;
+  height: 12px;
+  border-radius: 2px;
+  pointer-events: none;
+  animation: achievementConfetti 1.8s ease-out both;
+}
+
+@keyframes achievementBackdrop {
+  from {
+    background: rgba(0,0,0,0);
+  }
+  to {
+    background: rgba(0,0,0,.40);
+  }
+}
+
+@keyframes achievementEnter {
+  from {
+    opacity: 0;
+    transform: scale(.88) translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes achievementTrophy {
+  0% {
+    transform: scale(.5) rotate(-8deg);
+    opacity: 0;
+  }
+  65% {
+    transform: scale(1.12) rotate(4deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0);
+    opacity: 1;
+  }
+}
+
+@keyframes achievementConfetti {
+  from {
+    opacity: 0;
+    transform: translateY(-40px) rotate(0deg);
+  }
+  25% {
+    opacity: 1;
+  }
+  to {
+    opacity: .8;
+    transform: translateY(35px) rotate(220deg);
+  }
+}
+
+@media (max-width: 880px) {
+  #tracker-achievement {
+    padding: 16px;
+  }
+
+  .achievement-card {
+    max-width: 360px;
+    padding: 24px 18px 20px;
+  }
+
+  .achievement-icon {
+    font-size: 72px;
+  }
+
+  .achievement-card h2 {
+    font-size: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #tracker-achievement,
+  .achievement-card,
+  .achievement-confetti,
+  .achievement-icon > span:last-child {
+    animation: none !important;
+  }
+}
 </style>
       <!-- Code injected by Five-server -->
   <script async data-id="five-server" data-file="c:\Users\T0151\Desktop\deensphere1922\index.html" type="application/javascript" src="/fiveserver.js"></script>
@@ -16005,8 +16190,7 @@ if (b.disabled && !done) {
             return Number.isNaN(parsed.getTime()) ? new Date() : parsed;
           }
 
-          function _trackerDays(range) {
-            const anchor = _trackerAnchorDate();
+          function _trackerDays(range, anchor = _trackerAnchorDate()) {
             const days = [];
             if (range === 'year') {
               const y = anchor.getFullYear();
@@ -16137,9 +16321,10 @@ if (b.disabled && !done) {
             });
           }
 
-            function _computeTrackerStats(range, records) {
-    const now = new Date();
-    const days = _trackerDays(range);
+          function _computeTrackerStats(
+  range, records, days = _trackerDays(range)
+) {
+  const now = new Date();
 
     const catTotals = {
       salah: 0, salahMax: 0, routine: 0, routineMax: 0,
@@ -16417,6 +16602,323 @@ if (Array.isArray(S.bookmarks)) {
               ${countedDays === 0 ? `<div class="empty" style="margin-top:14px;">No entries yet. Complete a prayer or routine item to see this fill up.</div>` : ''}
             `;
           }
+
+          /* GLOBAL TRACKER PERIOD ACHIEVEMENTS */
+
+let _achievementBusy = false;
+let _achievementRetryAt = 0;
+
+function showTrackerAchievement(range, score, period) {
+
+  if (document.getElementById('tracker-achievement')) {
+    return false;
+  }
+
+  const high = score >= 85;
+  const middle = score >= 60 && score < 85;
+
+  const heading = high
+    ? 'Congratulations!'
+    : middle
+      ? 'Well Done!'
+      : 'A Fresh Start';
+
+  const subtitle = high
+    ? 'MashaAllah! Excellent consistency'
+    : middle
+      ? 'Alhamdulillah! Good progress'
+      : 'Keep going, InshaAllah!';
+
+  const icon = high
+    ? '🏆'
+    : middle
+      ? '🥈'
+      : '🌱';
+
+  const message = high
+    ? 'May Allah accept your efforts and grant you steadfastness.'
+    : middle
+      ? 'May Allah bless your efforts and help you continue with consistency.'
+      : 'Every effort matters. Begin the new period with renewed intention and hope.';
+
+  const confetti = high
+    ? Array.from({ length: 30 }, (_, i) => `
+        <span class="achievement-confetti"
+          style="
+            left:${8 + (i * 17) % 84}%;
+            top:${8 + (i * 13) % 70}%;
+            background:${[
+              '#D4AF37',
+              '#1E8A5F',
+              '#80C9A4'
+            ][i % 3]};
+            animation-delay:${(i % 8) * .06}s;
+          ">
+        </span>
+      `).join('')
+    : '';
+
+  const overlay = document.createElement('div');
+  overlay.id = 'tracker-achievement';
+
+  overlay.innerHTML = `
+    <div class="achievement-card"
+      role="dialog"
+      aria-label="Tracker achievement">
+
+      <button class="achievement-close"
+        aria-label="Close">×</button>
+
+      <div class="achievement-icon">
+        ${confetti}
+        <span>${icon}</span>
+      </div>
+
+      <h2>${heading}</h2>
+
+      <div style="font-weight:600;">
+        ${subtitle}
+      </div>
+
+      <div class="achievement-score">
+        ${score}%
+      </div>
+
+      <div style="font-size:13px;color:var(--tx2);">
+        ${range === 'week' ? 'Weekly' : 'Monthly'}
+        summary · ${period}
+      </div>
+
+      <div class="divider"
+        style="margin:20px 0 0;"></div>
+
+      <div class="achievement-message">
+        ${message}
+      </div>
+
+      <button class="achievement-continue">
+        ${score >= 60 ? 'Alhamdulillah' : 'Continue'}
+      </button>
+
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+
+  overlay.addEventListener('wheel', e => {
+    if (e.target === overlay) e.preventDefault();
+  }, { passive: false });
+
+  overlay.addEventListener('touchmove', e => {
+    if (e.target === overlay) e.preventDefault();
+  }, { passive: false });
+
+  const close = () => {
+    overlay.remove();
+    checkTrackerAchievements();
+  };
+
+  overlay.querySelector('.achievement-close')
+    .onclick = close;
+
+  overlay.querySelector('.achievement-continue')
+    .onclick = close;
+
+  return true;
+}
+
+
+async function checkTrackerAchievements() {
+
+  const user = window.fb?.auth?.currentUser;
+
+  if (
+    !user ||
+    !S.profile ||
+    !S.settings?.setupDone ||
+    ['splash', 'auth'].includes(S.screen) ||
+    document.visibilityState !== 'visible' ||
+    _achievementBusy ||
+    Date.now() < _achievementRetryAt ||
+    document.querySelector(
+      '#tracker-achievement, #tracker-day-modal, dialog[open]'
+    )
+  ) return;
+
+  _achievementBusy = true;
+
+  try {
+
+    const now = new Date();
+
+    /* CURRENT WEEK START — MONDAY */
+
+    const monday = new Date(now);
+    monday.setHours(0, 0, 0, 0);
+
+    monday.setDate(
+      monday.getDate() - (monday.getDay() + 6) % 7
+    );
+
+    /* CURRENT MONTH START */
+
+    const monthStart = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      1
+    );
+
+    const periods = [
+      { range: 'week', start: monday },
+      { range: 'month', start: monthStart }
+    ];
+
+    for (const item of periods) {
+
+      const boundary = dateStr(item.start);
+
+      const key =
+        'u:' + user.uid +
+        ':achievement-v1:' + item.range;
+
+      const previous = localStorage.getItem(key);
+
+      /* FIRST VISIT AFTER INSTALLING THE FEATURE */
+
+      if (!previous) {
+        localStorage.setItem(key, boundary);
+        continue;
+      }
+
+      /* DO NOT SHOW BEFORE THE PERIOD ENDS */
+
+      if (previous >= boundary) continue;
+
+      const end = new Date(item.start);
+      end.setDate(end.getDate() - 1);
+
+      const days = _trackerDays(item.range, end);
+
+      const records = await Promise.all(
+        days.map(async day => {
+
+          const ds = dateStr(day);
+
+          if (S.dayCache[ds]) {
+            return S.dayCache[ds];
+          }
+
+          const snap = await Promise.race([
+            window.fb.getDoc(
+              window.fb.doc(
+                window.fb.db,
+                'users',
+                user.uid,
+                'data',
+                'day:' + ds
+              )
+            ),
+            new Promise((_, reject) =>
+              setTimeout(
+                () => reject(
+                  new Error('History read timeout')
+                ),
+                10000
+              )
+            )
+          ]);
+
+          if (snap.metadata.fromCache) {
+            throw new Error('Waiting for cloud history');
+          }
+
+          return snap.exists()
+            ? snap.data().value
+            : _trackerEmptyDay();
+
+        })
+      );
+
+      if (
+        window.fb?.auth?.currentUser?.uid !== user.uid
+      ) {
+        return;
+      }
+
+      /* USE EXISTING TRACKER PERCENTAGE CALCULATION */
+
+      const stats = _computeTrackerStats(
+        item.range,
+        records,
+        days
+      );
+
+      const period = item.range === 'month'
+        ? end.toLocaleDateString('en-US', {
+            month: 'long',
+            year: 'numeric'
+          })
+        : days[0].toLocaleDateString('en-US', {
+            month: 'short',
+            day: 'numeric'
+          }) + ' – ' +
+          end.toLocaleDateString('en-US', {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric'
+          });
+
+      if (
+        document.visibilityState !== 'visible' ||
+        document.querySelector(
+          '#tracker-achievement, #tracker-day-modal, dialog[open]'
+        )
+      ) return;
+
+      const shown = showTrackerAchievement(
+        item.range,
+        stats.avgPct,
+        period
+      );
+
+      /* PREVENT REPEATED POPUPS */
+
+      if (shown) {
+        localStorage.setItem(key, boundary);
+        break;
+      }
+    }
+
+  } catch (error) {
+
+    console.warn(
+      'Tracker achievement check failed:',
+      error
+    );
+
+    _achievementRetryAt = Date.now() + 60000;
+
+  } finally {
+
+    _achievementBusy = false;
+
+  }
+}
+
+
+/* GLOBAL CHECK — WORKS ON EVERY MAIN PAGE */
+
+setInterval(checkTrackerAchievements, 1000);
+
+window.addEventListener(
+  'focus',
+  checkTrackerAchievements
+);
+
+document.addEventListener(
+  'visibilitychange',
+  checkTrackerAchievements
+);
 
           let _trackerHydrationToken = 0;
           async function hydrateTracker() {
