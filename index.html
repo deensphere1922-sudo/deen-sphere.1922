@@ -4764,6 +4764,101 @@ body:has(#tracker-achievement) #theme-toggle {
     animation: none !important;
   }
 }
+
+/* IMPROVED ACHIEVEMENT POPUP */
+
+.achievement-card {
+  max-width: 460px;
+  padding: 28px 24px 22px;
+  border-radius: 24px;
+  overscroll-behavior: contain;
+}
+
+.achievement-icon {
+  position: relative;
+  width: 240px;
+  max-width: 100%;
+  height: 140px;
+  margin: 0 auto 14px;
+  display: grid;
+  place-items: center;
+  font-size: 84px;
+  line-height: 1;
+  background: radial-gradient(
+    circle,
+    var(--green-dim),
+    transparent 65%
+  );
+}
+
+.achievement-icon > span:last-child {
+  position: relative;
+  z-index: 2;
+}
+
+.achievement-confetti {
+  width: 6px;
+  height: 12px;
+  border-radius: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .achievement-icon > span:last-child {
+    animation: trophyContinuous 2.4s ease-in-out infinite;
+  }
+
+  .achievement-confetti {
+    animation: confettiContinuous 2.6s ease-in-out infinite;
+  }
+}
+
+@keyframes trophyContinuous {
+  0%, 100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(2deg);
+  }
+}
+
+@keyframes confettiContinuous {
+  0%, 100% {
+    transform: translateY(-7px) rotate(15deg);
+    opacity: .65;
+  }
+  50% {
+    transform: translateY(10px) rotate(95deg);
+    opacity: 1;
+  }
+}
+
+.achievement-continue {
+  min-height: 50px;
+  border-radius: 14px;
+  font-weight: 700;
+}
+
+@media (hover: hover) {
+  .achievement-continue:hover {
+    background: #16784f;
+  }
+}
+
+.achievement-continue:active {
+  transform: scale(.98);
+}
+
+@media (max-width: 880px) {
+  .achievement-card {
+    max-width: 360px;
+    padding: 24px 18px 20px;
+  }
+
+  .achievement-icon {
+    height: 120px;
+    font-size: 74px;
+  }
+}
 </style>
       <!-- Code injected by Five-server -->
   <script async data-id="five-server" data-file="c:\Users\T0151\Desktop\deensphere1922\index.html" type="application/javascript" src="/fiveserver.js"></script>
@@ -16629,11 +16724,7 @@ function showTrackerAchievement(range, score, period) {
       ? 'Alhamdulillah! Good progress'
       : 'Keep going, InshaAllah!';
 
-  const icon = high
-    ? '🏆'
-    : middle
-      ? '🥈'
-      : '🌱';
+  const icon = high ? '🏆' : middle ? '🥈' : '🌱';
 
   const message = high
     ? 'May Allah accept your efforts and grant you steadfastness.'
@@ -16642,17 +16733,18 @@ function showTrackerAchievement(range, score, period) {
       : 'Every effort matters. Begin the new period with renewed intention and hope.';
 
   const confetti = high
-    ? Array.from({ length: 30 }, (_, i) => `
+    ? Array.from({ length: 24 }, (_, i) => `
         <span class="achievement-confetti"
           style="
-            left:${8 + (i * 17) % 84}%;
-            top:${8 + (i * 13) % 70}%;
+            left:${8 + (i * 37) % 84}%;
+            top:${10 + (i * 29) % 78}%;
             background:${[
               '#D4AF37',
               '#1E8A5F',
               '#80C9A4'
             ][i % 3]};
-            animation-delay:${(i % 8) * .06}s;
+            animation-delay:-${(i % 9) * .23}s;
+            animation-duration:${2.1 + (i % 5) * .23}s;
           ">
         </span>
       `).join('')
@@ -16665,9 +16757,6 @@ function showTrackerAchievement(range, score, period) {
     <div class="achievement-card"
       role="dialog"
       aria-label="Tracker achievement">
-
-      <button class="achievement-close"
-        aria-label="Close">×</button>
 
       <div class="achievement-icon">
         ${confetti}
@@ -16696,7 +16785,8 @@ function showTrackerAchievement(range, score, period) {
         ${message}
       </div>
 
-      <button class="achievement-continue">
+      <button type="button"
+        class="achievement-continue">
         ${score >= 60 ? 'Alhamdulillah' : 'Continue'}
       </button>
 
@@ -16704,6 +16794,14 @@ function showTrackerAchievement(range, score, period) {
   `;
 
   document.body.appendChild(overlay);
+
+  /* Prevent outside clicks from closing */
+
+  overlay.addEventListener('click', e => {
+    e.stopPropagation();
+  });
+
+  /* Prevent background scrolling */
 
   overlay.addEventListener('wheel', e => {
     if (e.target === overlay) e.preventDefault();
@@ -16713,16 +16811,13 @@ function showTrackerAchievement(range, score, period) {
     if (e.target === overlay) e.preventDefault();
   }, { passive: false });
 
-  const close = () => {
-    overlay.remove();
-    checkTrackerAchievements();
-  };
-
-  overlay.querySelector('.achievement-close')
-    .onclick = close;
+  /* Only the bottom button closes the popup */
 
   overlay.querySelector('.achievement-continue')
-    .onclick = close;
+    .onclick = () => {
+      overlay.remove();
+      checkTrackerAchievements();
+    };
 
   return true;
 }
