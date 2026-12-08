@@ -191,20 +191,84 @@ function classifySource(url) {
   
 
   async function hydrateHadith(source) {
+  try {
     const u = new URL(source.url);
-    if (u.hostname !== 'sunnah.com' && u.hostname !== 'www.sunnah.com') return source;
-    if (!/^\/[a-z0-9-]+(?::\d+[a-z]?|\/\d+\/\d+)\/?$/i.test(u.pathname)) return source;
-    const plain = value => value.replace(/<[^>]*>/g,' ').replace(/&(?:nbsp|amp|quot|#39|lt|gt);/g, x=>({'&nbsp;':' ','&amp;':'&','&quot;':'"','&#39;':"'",'&lt;':'<','&gt;':'>'}[x])).replace(/\s+/g,' ').trim();
-    try {
-      const response = await fetch(u.href, {redirect:'error',signal:AbortSignal.timeout(2500)});
-      if (!response.ok) return source;
-      const html = await response.text();
-      const text = [...html.matchAll(/<div\b[^>]*class=["'][^"']*\btext_details\b[^"']*["'][^>]*>([\s\S]*?)<\/div>/gi)].map(m=>plain(m[1])).filter(Boolean);
-      if (text.length !== 1 || text[0].length < 30) return source;
-      const grade = /class=["'][^"']*\bgrade\b[^"']*["'][^>]*>([\s\S]*?)<\/(?:td|div|span)>/i.exec(html);
-      return {...source,content:text[0],evidenceQuality:'page_excerpt',grade:grade?plain(grade[1]):null};
-    } catch { return source; }
+
+    if (
+      u.protocol !== 'https:' ||
+      !['sunnah.com', 'www.sunnah.com'].includes(u.hostname)
+    ) {
+      return source;
+    }
+
+    const path = decodeURIComponent(u.pathname)
+      .replace(/\/$/, '');
+
+    if (
+      !/^\/[a-z0-9-]+(?::\d+[a-z]?|\/\d+\/\d+)$/i.test(path)
+    ) {
+      return source;
+    }
+
+    source = {
+      ...source,
+      url: 'https://sunnah.com' + path
+    };
+
+    const plain = value => value
+      .replace(/<[^>]*>/g, ' ')
+      .replace(/&nbsp;|&#160;/gi, ' ')
+      .replace(/&amp;/gi, '&')
+      .replace(/&quot;/gi, '"')
+      .replace(/&#39;/gi, "'")
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    const response = await fetch(source.url, {
+      redirect: 'error',
+      signal: AbortSignal.timeout(4000)
+    });
+
+    if (!response.ok) return source;
+
+    const html = await response.text();
+
+    const narrations = [
+      ...html.matchAll(
+        /<div\b[^>]*class=["'][^"']*\btext_details\b[^"']*["'][^>]*>([\s\S]*?)<\/div>/gi
+      )
+    ]
+      .map(m => plain(m[1]))
+      .filter(Boolean);
+
+    if (
+      narrations.length !== 1 ||
+      narrations[0].length < 30
+    ) {
+      return source;
+    }
+
+    const grades = [
+      ...html.matchAll(
+        /<(td|div|span)\b[^>]*class=["'][^"']*\b(?:grade|arabic_grade|english_grade)\b[^"']*["'][^>]*>([\s\S]*?)<\/\1>/gi
+      )
+    ]
+      .map(m => plain(m[2]))
+      .filter(Boolean);
+
+    const grade = [...new Set(grades)].join(' / ');
+
+    return {
+      ...source,
+      content: narrations[0],
+      evidenceQuality: 'page_excerpt',
+      grade: grade || null
+    };
+
+  } catch (error) {
+    return source;
   }
+}
 
   export default async function handler(req, res) {
     if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed.' });
@@ -233,7 +297,16 @@ function classifySource(url) {
                 Authorization: `Bearer ${apiKey.trim()}`
               },
               body: JSON.stringify({
-                query: group.query(searchQuestion, topic.topic).slice(0, 390),
+              query: group.query(
+  group.type === 'Hadith evidence'
+    ? (
+        typeof body.hadithQuery === 'string'
+          ? body.hadithQuery.trim() || searchQuestion
+          : searchQuestion
+      )
+    : searchQuestion,
+  topic.topic
+).slice(0, 390),
                 search_depth: 'advanced',
                 max_results: group.limit,
                 include_domains: group.domains,
