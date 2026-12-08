@@ -11621,6 +11621,16 @@ function bindHistoryPicker(page) {
 
   if (!input) return;
 
+  input.max = dateStr(new Date());
+
+input.addEventListener('input', () => {
+  const today = dateStr(new Date());
+
+  if (input.value > today) {
+    input.value = historyDate(page);
+  }
+});
+
   if (page === 'adhkar' && window.innerWidth <= 880) {
 
   let startX = 0;
