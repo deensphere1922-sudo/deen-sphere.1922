@@ -4496,45 +4496,63 @@ html[data-theme="dark"] {
 /* MOBILE HISTORY CALENDAR */
 
 #mobile-history-calendar {
-  padding: 20px !important;
-  border: 1px solid #e5e7eb !important;
+  background: var(--card) !important;
+  color: var(--tx) !important;
+  border: 1px solid var(--border) !important;
   border-radius: 20px !important;
-  box-shadow: 0 16px 50px rgba(0,0,0,.16);
-  font-family: inherit;
+  padding: 20px !important;
+  box-shadow: 0 16px 50px rgba(0,0,0,.18);
+  font-family: var(--fui);
 }
 
 #mobile-history-calendar::backdrop {
   background: rgba(0,0,0,.30);
-  backdrop-filter: blur(3px);
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 #mobile-history-calendar strong {
   font-size: 17px;
   font-weight: 600;
+  color: var(--tx);
 }
 
 #mobile-history-calendar #cal-prev,
 #mobile-history-calendar #cal-next {
   width: 44px;
   height: 44px;
-  font-size: 30px;
-  border: 0;
-  border-radius: 10px;
-  background: #f3f5f4;
-  color: #16845e;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card-el);
+  color: var(--tx);
   padding: 0;
+}
+
+#mobile-history-calendar button svg {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
 }
 
 #mobile-history-calendar [data-date] {
   height: 40px !important;
   border-radius: 10px !important;
+  color: var(--tx) !important;
   font-weight: 500;
 }
 
+#mobile-history-calendar [data-date][aria-selected="true"] {
+  background: var(--green) !important;
+  color: #fff !important;
+}
+
 #mobile-history-calendar [data-date]:disabled {
-  color: #c9ccca !important;
+  color: var(--tx3) !important;
   background: transparent !important;
-  opacity: 1 !important;
+  opacity: .4 !important;
   pointer-events: none;
 }
 
@@ -4545,22 +4563,21 @@ html[data-theme="dark"] {
 
 #mobile-history-calendar #cal-close,
 #mobile-history-calendar #cal-today {
-  min-height: 42px;
+  min-height: 44px;
   padding: 10px 18px;
-  border: 0;
   border-radius: 10px;
   font-size: 14px;
   font-weight: 600;
 }
 
 #mobile-history-calendar #cal-close {
-  background: #f3f4f4;
-  color: #555;
+  background: var(--card-el);
+  color: var(--tx);
 }
 
 #mobile-history-calendar #cal-today {
-  background: #16845e;
-  color: white !important;
+  background: var(--green);
+  color: #fff !important;
 }
 </style>
       <!-- Code injected by Five-server -->
@@ -11854,7 +11871,8 @@ try {
 
         cells += `
           <button type="button"
-            data-date="${value}"
+           data-date="${value}"
+aria-selected="${selected}"
             ${future ? 'disabled' : ''}
             style="
               height:40px;
@@ -11884,12 +11902,24 @@ try {
           </strong>
 
           <div>
-            <button id="cal-prev" type="button">‹</button>
+           <button id="cal-prev" type="button"
+  aria-label="Previous month">
+  <svg viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" stroke-width="2"
+    stroke-linecap="round" stroke-linejoin="round">
+    <path d="M15 18l-6-6 6-6"/>
+  </svg>
+</button>
 
-            <button id="cal-next" type="button"
-              ${viewingMonth >= currentMonth ? 'disabled' : ''}>
-              ›
-            </button>
+<button id="cal-next" type="button"
+  aria-label="Next month"
+  ${viewingMonth >= currentMonth ? 'disabled' : ''}>
+  <svg viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" stroke-width="2"
+    stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 18l6-6-6-6"/>
+  </svg>
+</button>
           </div>
         </div>
 
@@ -11901,7 +11931,7 @@ try {
           align-items:center;
         ">
           ${['Su','Mo','Tu','We','Th','Fr','Sa']
-            .map(d => `<span style="font-size:12px;color:#777">${d}</span>`)
+            .map(d => `<span style="font-size:12px;color:var(--tx2)">${d}</span>`)
             .join('')}
 
           ${cells}
