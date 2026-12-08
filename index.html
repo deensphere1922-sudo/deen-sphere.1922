@@ -4492,6 +4492,76 @@ html[data-theme="dark"] {
     text-align: center !important;
   }
 }
+
+/* MOBILE HISTORY CALENDAR */
+
+#mobile-history-calendar {
+  padding: 20px !important;
+  border: 1px solid #e5e7eb !important;
+  border-radius: 20px !important;
+  box-shadow: 0 16px 50px rgba(0,0,0,.16);
+  font-family: inherit;
+}
+
+#mobile-history-calendar::backdrop {
+  background: rgba(0,0,0,.30);
+  backdrop-filter: blur(3px);
+}
+
+#mobile-history-calendar strong {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+#mobile-history-calendar #cal-prev,
+#mobile-history-calendar #cal-next {
+  width: 44px;
+  height: 44px;
+  font-size: 30px;
+  border: 0;
+  border-radius: 10px;
+  background: #f3f5f4;
+  color: #16845e;
+  padding: 0;
+}
+
+#mobile-history-calendar [data-date] {
+  height: 40px !important;
+  border-radius: 10px !important;
+  font-weight: 500;
+}
+
+#mobile-history-calendar [data-date]:disabled {
+  color: #c9ccca !important;
+  background: transparent !important;
+  opacity: 1 !important;
+  pointer-events: none;
+}
+
+#mobile-history-calendar #cal-next:disabled {
+  opacity: .3;
+  pointer-events: none;
+}
+
+#mobile-history-calendar #cal-close,
+#mobile-history-calendar #cal-today {
+  min-height: 42px;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+#mobile-history-calendar #cal-close {
+  background: #f3f4f4;
+  color: #555;
+}
+
+#mobile-history-calendar #cal-today {
+  background: #16845e;
+  color: white !important;
+}
 </style>
       <!-- Code injected by Five-server -->
   <script async data-id="five-server" data-file="c:\Users\T0151\Desktop\deensphere1922\index.html" type="application/javascript" src="/fiveserver.js"></script>
@@ -11738,6 +11808,21 @@ try {
     `;
 
     document.body.appendChild(dialog);
+
+    dialog.addEventListener('click', (e) => {
+  if (e.target !== dialog) return;
+
+  const rect = dialog.getBoundingClientRect();
+
+  if (
+    e.clientX < rect.left ||
+    e.clientX > rect.right ||
+    e.clientY < rect.top ||
+    e.clientY > rect.bottom
+  ) {
+    dialog.close();
+  }
+});
 
     dialog.addEventListener('close', () => {
       dialog.remove();
