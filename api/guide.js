@@ -2818,6 +2818,16 @@ async function raceModels(candidates, invoke, clientSignal) {
 }
 
 async function normalizeIslamicQuestion(question, messages) {
+
+    question = String(question || '')
+    .replace(/\bbenifits?\b/gi, 'benefit')
+    .replace(/\bbenifet\b/gi, 'benefit')
+    .replace(/\bfri\b/gi, 'Friday')
+    .replace(/\bthurs?\b/gi, 'Thursday')
+    .replace(/\bmon\b/gi, 'Monday')
+    .replace(/\bjummah\b/gi, "Jumu'ah")
+    .replace(/\s+/g, ' ')
+    .trim();
   if (!question.trim()) {
     return { query: question, clarification: '' };
   }
