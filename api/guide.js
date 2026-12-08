@@ -4003,6 +4003,22 @@ const directEvidence = await retrieveDirectEvidence(
   quranRequests
 );
 
+const evidenceQuery = `${question} ${retrievalQuestion}`;
+
+if (
+  /\b(?:kahf|khaf|kafh)\b/i.test(evidenceQuery) &&
+  /\b(?:fri|friday|jummah|jumu.ah)\b/i.test(evidenceQuery)
+) {
+  directEvidence.hadith.push({
+    id: 'mishkat-2175',
+    title: 'Mishkat al-Masabih 2175',
+    narration:
+      'Abu Said reported that reciting Surah Al-Kahf on Friday brings light until the following Friday.',
+    grade: 'Hasan (Al-Albani)',
+    attribution: 'Al-Bayhaqi',
+    url: 'https://sunnah.com/mishkat:2175'
+  });
+}
 const expanded = evidenceForProvider(
   directEvidence,
   researchSources,
