@@ -596,15 +596,23 @@ export default async function handler(req, res) {
     }
     const snapshot = (await data.doc('widget-export').get()).data();
     if (!snapshot?.value) return res.status(404).json({ error: 'Open Deen Sphere to sync' });
-    // Read the account's actual saved reading position, not the widget snapshot.
-    const progressDoc = await data.doc('quran-progress').get();
-    const progress = progressDoc.data()?.value;
-    const quran = SURAHS[Number(progress?.surah)];
-    const verse = Number(progress?.verse);
+    // The website's audio player writes this document automatically.
+    // Never substitute the reading bookmark or default Al-Fatihah.
+    const audioDoc = (await data.doc('audio-position').get()).data();
+    const audio = audioDoc?.value;
+    const surahNum = Number(audio?.surahNum);
+    const verse = Number(audio?.verse);
+    const meta = SURAHS[surahNum];
     const result = { ...snapshot.value };
-    if (quran && Number.isInteger(verse) && verse >= 1 && verse <= quran.total) {
-      result.quran = { ...quran, verse };
-    }
+    const valid = Number.isInteger(surahNum) && meta &&
+      Number.isInteger(verse) && verse >= 1 && verse <= meta.total;
+    result.quran = valid ? {
+      ...meta, surah: surahNum, verse,
+      seconds: Number.isFinite(audio.seconds) ? Math.max(0,audio.seconds) : null,
+      updatedAt: Number.isFinite(audioDoc.updatedAt) ? audioDoc.updatedAt : null,
+      hasAudioPosition: true
+    } : { name: 'Quran', arabic: '', verse: null, total: 0,
+      updatedAt: null, hasAudioPosition: false };
     return res.status(200).json(result);
   } catch (e) {
     console.error('Widget data read failed:', e.code || 'unknown');
