@@ -11826,6 +11826,27 @@ try {
 
     document.body.appendChild(dialog);
 
+    const backdrop = document.createElement('div');
+
+backdrop.style.cssText = `
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.30);
+  z-index: 99998;
+`;
+
+document.body.insertBefore(backdrop, dialog);
+
+dialog.style.position = 'fixed';
+dialog.style.inset = '0';
+dialog.style.zIndex = '99999';
+
+backdrop.onclick = () => dialog.close();
+
+dialog.addEventListener('close', () => {
+  backdrop.remove();
+});
+
     dialog.addEventListener('click', (e) => {
   if (e.target !== dialog) return;
 
@@ -11984,7 +12005,7 @@ aria-selected="${selected}"
     }
 
     drawCalendar();
-    dialog.showModal();
+dialog.show();
   };
 }
 
