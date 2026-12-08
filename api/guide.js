@@ -381,6 +381,18 @@ const DEEN_GUIDE_MANDATORY_SCOPE = [
   
   // HADITH AND SUNNAH
 
+  "Include directly relevant authenticated Hadith whenever available for the exact question asked.",
+
+"Display the correct Hadith collection name, narration number and verified authenticity grading.",
+
+"Never substitute unrelated Quran references for Hadith-based teachings, virtues or rewards.",
+
+"Accept reliably established Sahih and Hasan narrations only when they support the claim.",
+
+"Never invent Hadith references or promote unsupported practices as Sunnah.",
+
+"Apply these requirements dynamically to every Islamic question without restricting them to specific topics.",
+
   "Whenever a relevant authentic Hadith supports an Islamic answer, include it as supporting evidence.",
 
 "Do not omit relevant authentic Hadith references simply because Quran references are available.",
