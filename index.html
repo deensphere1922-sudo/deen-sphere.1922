@@ -18777,10 +18777,43 @@ function closeYouTubePlayer() {
             return `
           <div class="settings-page">
           <div class="pg-head" style="margin-bottom: 0; padding-bottom: 10px;">
-            <div class="pg-title">Settings</div>
-          </div>
+          <div class="pg-title">Settings</div>
+</div>
 
-          <section class="settings-section">
+<section class="settings-section">
+  <div class="pg-sub" style="font-weight:600;color:var(--tx);">
+    Home Screen Widgets
+  </div>
+
+  <div class="card" style="margin-bottom:16px;padding:16px;">
+
+    <div class="rowtitle">Deen Sphere Widgets</div>
+
+    <div class="rowsub" style="margin:8px 0 16px;">
+      Connect your iPhone Home Screen widgets.
+    </div>
+
+    <button class="btn btn-primary btn-block"
+      onclick="connectDeenWidget()">
+      Connect Widget
+    </button>
+
+    <button class="btn btn-ghost btn-block"
+      style="margin-top:10px;"
+      onclick="refreshDeenWidget()">
+      Sync Widget
+    </button>
+
+    <button class="btn btn-ghost btn-block"
+      style="margin-top:10px;"
+      onclick="disconnectDeenWidget()">
+      Disconnect Widget
+    </button>
+
+  </div>
+</section>
+
+<section class="settings-section">
             <div class="settings-fixed-top">
               <div class="pg-sub" style="font-weight:600;color:var(--tx);margin:0;">Prayer</div>
             </div>
