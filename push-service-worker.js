@@ -593,7 +593,7 @@ if (prayer && kind === 'time') {
   adhanMessage = {
     type: 'PLAY_ADHAN',
     prayer,
-    id: tag || `${prayer}-${Date.now()}`,
+    id: `adhan-${prayer}-${data.targetTime || Date.now()}`,
     receivedAt: Date.now()
   };
 }
