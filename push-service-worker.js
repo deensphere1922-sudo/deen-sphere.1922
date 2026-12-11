@@ -619,9 +619,7 @@ self.addEventListener('push', (event) => {
   // PRAYER LOG — only after its separate check notification.
   if (prayer && kind === 'check') {
 
-    if (!appWindows.length) {
-      await savePendingPrayer(prayer, tag);
-    }
+   await savePendingPrayer(prayer, tag);
 
     for (const client of appWindows) {
       client.postMessage({
