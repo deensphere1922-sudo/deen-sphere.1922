@@ -23250,7 +23250,7 @@ async function recoverAdhanPush() {
   }
 }
 
-setInterval(recoverAdhanPush, 5000);
+setInterval(recoverAdhanPush, 3000);
 
 window.addEventListener('focus', recoverAdhanPush);
 
@@ -23607,6 +23607,12 @@ banner.__cleanup = () => {
           req.onerror = () => resolve();
         });
       }
+
+              setInterval(() => {
+  if (document.visibilityState === 'visible') {
+    consumePendingChecks();
+  }
+}, 3000);      
 
       async function consumePendingChecks() {
         if (window.__openingPrayerFromNotification) return;
