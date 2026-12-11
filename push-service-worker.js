@@ -572,83 +572,68 @@ self.addEventListener('push', (event) => {
   };
 
   event.waitUntil((async () => {
-    const clients = await self.clients.matchAll({
-      type: 'window',
-      includeUncontrolled: true
-    });
 
-    const appWindows = clients.filter((client) =>
-      client.url.startsWith(self.location.origin)
-    );
-    const hasAppWindow = appWindows.length > 0;
-
-    // Save pending check for cold-start recovery (app is closed or in background)
-    if (kind === 'check' && prayer && !hasAppWindow) {
-      await savePendingPrayer(prayer, tag);
-    }    
-
-    let adhanMessage = null;
-
-if (prayer && kind === 'time') {
-  adhanMessage = {
-    type: 'PLAY_ADHAN',
-    prayer,
-    id: `adhan-${prayer}-${data.targetTime || Date.now()}`,
-    receivedAt: Date.now()
-  };
-}
-   // Find currently open application windows.
-const activeWindows = await self.clients.matchAll({
-  type: 'window',
-  includeUncontrolled: true
-});
-
-console.log('[Push] Received:', prayer, kind);
-console.log('[Push] Open windows:', activeWindows.length);
-
-for (const client of activeWindows) {
-  if (new URL(client.url).origin !== self.location.origin) {
-    continue;
-  }
-
-  if (prayer && kind === 'time') {
-   client.postMessage(adhanMessage);
-
-    console.log('[Push] PLAY_ADHAN sent');
-  }
-
-  if (kind === 'check' && prayer) {
-    client.postMessage({
-      type: 'SHOW_PRAYER_MODAL',
-      prayer,
-      title,
-      tag: tag || null
-    });
-  }
-}
-
-if (adhanMessage) {
+  // Display the real push notification FIRST.
   try {
-    const cache = await caches.open('deen-adhan-inbox');
-
-    await cache.put(
-      '/__pending-adhan',
-      new Response(JSON.stringify(adhanMessage))
-    );
+    await self.registration.showNotification(title, options);
   } catch (error) {
-    console.warn('Azaan backup failed:', error);
+    console.error('[Push] Notification failed:', error);
+    return;
   }
-}
 
+  const activeWindows = await self.clients.matchAll({
+    type: 'window',
+    includeUncontrolled: true
+  });
 
-// Display the system push notification.
-try {
-  await self.registration.showNotification(title, options);
-} catch (error) {
-  console.error('[Push] Notification failed:', error);
-}
+  const appWindows = activeWindows.filter(client =>
+    new URL(client.url).origin === self.location.origin
+  );
 
-  })());
+  // AZAAN — only after prayer-time notification.
+  if (prayer && kind === 'time') {
+
+    const adhanMessage = {
+      type: 'PLAY_ADHAN',
+      prayer,
+      id: `adhan-${prayer}-${data.targetTime || Date.now()}`,
+      receivedAt: Date.now()
+    };
+
+    try {
+      const cache = await caches.open('deen-adhan-inbox');
+
+      await cache.put(
+        '/__pending-adhan',
+        new Response(JSON.stringify(adhanMessage))
+      );
+    } catch (error) {
+      console.warn('Azaan backup failed:', error);
+    }
+
+    for (const client of appWindows) {
+      client.postMessage(adhanMessage);
+    }
+  }
+
+  // PRAYER LOG — only after its separate check notification.
+  if (prayer && kind === 'check') {
+
+    if (!appWindows.length) {
+      await savePendingPrayer(prayer, tag);
+    }
+
+    for (const client of appWindows) {
+      client.postMessage({
+        type: 'SHOW_PRAYER_MODAL',
+        prayer,
+        title,
+        tag: tag || null
+      });
+    }
+  }
+
+})());
 });
 
 /* ============================= NOTIFICATION CLICKED ============================= */
