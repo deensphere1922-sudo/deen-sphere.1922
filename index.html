@@ -23724,10 +23724,9 @@ banner.__cleanup = () => {
     }
 
     // 🔒 Pop-up can only ever appear once per prayer per day.
-    if (_alreadyPrompted(key)) {
-      _dismissNotifTag(notifTag);
-      return;
-    }
+   if (_alreadyPrompted(key)) {
+  return;
+}
 
   _openPrayerKey = key;
 
