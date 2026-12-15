@@ -16888,7 +16888,12 @@ async function checkTrackerAchievements() {
 
       /* DO NOT SHOW BEFORE THE PERIOD ENDS */
 
-      if (previous >= boundary) continue;
+     if (previous >= boundary) continue;
+
+if (
+  S.screen === 'tracker' &&
+  (S.trackerRange || 'week') !== item.range
+) continue;
 
       const end = new Date(item.start);
       end.setDate(end.getDate() - 1);
@@ -16970,6 +16975,11 @@ async function checkTrackerAchievements() {
           '#tracker-achievement, #tracker-day-modal, dialog[open]'
         )
       ) return;
+
+          if (
+  S.screen === 'tracker' &&
+  (S.trackerRange || 'week') !== item.range
+) continue;
 
       const shown = showTrackerAchievement(
         item.range,
