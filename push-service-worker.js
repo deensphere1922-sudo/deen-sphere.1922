@@ -539,6 +539,45 @@ async function savePendingPrayer(prayer, tag) {
   }
 }
 
+function adhanInbox(mode, message) {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open('deen-adhan-backup-v1', 1);
+
+    req.onupgradeneeded = () => {
+      req.result.createObjectStore('inbox');
+    };
+
+    req.onerror = () => reject(req.error);
+
+    req.onsuccess = () => {
+      const db = req.result;
+
+      try {
+        const tx = db.transaction('inbox', mode);
+        const store = tx.objectStore('inbox');
+
+        const op = mode === 'readwrite'
+          ? store.put(message, 'latest')
+          : store.get('latest');
+
+        tx.oncomplete = () => {
+          const result = op.result;
+          db.close();
+          resolve(result);
+        };
+
+        tx.onerror = tx.onabort = () => {
+          db.close();
+          reject(tx.error || new Error('Azaan backup failed'));
+        };
+      } catch (e) {
+        db.close();
+        reject(e);
+      }
+    };
+  });
+}
+
 /* ============================= PUSH RECEIVED ============================= */
 
 self.addEventListener('push', (event) => {
