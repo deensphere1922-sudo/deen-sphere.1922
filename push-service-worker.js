@@ -584,110 +584,120 @@ self.addEventListener('push', (event) => {
   if (!event.data) return;
 
   let data = {};
+
   try {
     data = event.data.json();
   } catch (error) {
-    data = { title: 'Deen Sphere', body: event.data.text() };
+    data = {
+      title: 'Deen Sphere',
+      body: event.data.text()
+    };
   }
 
   const title = data.title || 'Deen Sphere';
-  const prayer = String(data.prayer || '').toLowerCase() || null;
-  const kind = data.kind || null;
-  const tag = data.tag || (prayer && kind ? `prayer-${kind}-${prayer}` : undefined);
+  const prayer = String(data.prayer || '').trim().toLowerCase();
+  const kind = String(data.kind || '').trim().toLowerCase();
+
+  const tag = data.tag || (prayer && kind
+    ? `prayer-${kind}-${prayer}` : undefined);
+
+  const receivedAt = Date.now();
+  const day = new Date(receivedAt).toISOString().slice(0, 10);
+
+  const isPrayer = [
+    'fajr', 'dhuhr', 'asr', 'maghrib', 'isha'
+  ].includes(prayer);
+
+  let message = null;
+
+  if (isPrayer && kind === 'time') {
+    message = {
+      type: 'PLAY_ADHAN',
+      prayer,
+      id: `adhan-${prayer}-${day}-${data.targetTime || receivedAt}`,
+      receivedAt
+    };
+  } else if (isPrayer && kind === 'check') {
+    message = {
+      type: 'SHOW_PRAYER_MODAL',
+      prayer,
+      title,
+      tag: tag || null,
+      receivedAt
+    };
+  }
 
   const options = {
     body: data.body || 'You have a new message.',
     icon: '/Deensphere_app_icon.png',
     badge: '/Deensphere_app_icon.png',
     vibrate: [200, 100, 200],
-    tag: tag,
+    tag,
     renotify: false,
     data: {
-      url: data.url || `${self.location.origin}/`,
+      url: data.url || self.location.origin + '/',
       prayer,
       kind,
-      tag: tag || null
+      tag: tag || null,
+      eventMessage: message
     }
   };
 
   event.waitUntil((async () => {
-
-  // Display the real push notification FIRST.
-  try {
-    await self.registration.showNotification(title, options);
-  } catch (error) {
-    console.error('[Push] Notification failed:', error);
-    return;
-  }
-
-    
-
- async function getAppWindows() {
-  try {
-    const windows = await self.clients.matchAll({
-      type: 'window',
-      includeUncontrolled: true
-    });
-
-    return windows.filter(c =>
-      new URL(c.url).origin === self.location.origin
-    );
-  } catch (e) {
-    return [];
-  }
-}
-
-if (prayer && kind === 'time') {
-  const receivedAt = Date.now();
-  const day = new Date(receivedAt).toISOString().slice(0, 10);
-
-  const adhanMessage = {
-    type: 'PLAY_ADHAN',
-    prayer,
-    id: `adhan-${prayer}-${day}-${data.targetTime || receivedAt}`,
-    receivedAt
-  };
-
-  await Promise.allSettled([
-
-    getAppWindows().then(windows => {
-      for (const client of windows) {
-        try {
-          client.postMessage(adhanMessage);
-        } catch (e) {}
-      }
-    }),
-
-    (async () => {
-      const cache = await caches.open('deen-adhan-inbox');
-
-      await cache.put(
-        '/__pending-adhan',
-        new Response(JSON.stringify(adhanMessage))
-      );
-    })(),
-
-    adhanInbox('readwrite', adhanMessage)
-
-  ]);
-}
-  if (prayer && kind === 'check') {
-
-   await savePendingPrayer(prayer, tag);
-
-    const appWindows = await getAppWindows();
-
-    for (const client of appWindows) {
-      client.postMessage({
-        type: 'SHOW_PRAYER_MODAL',
-        prayer,
-        title,
-        tag: tag || null
-      });
+    try {
+      await self.registration.showNotification(title, options);
+    } catch (error) {
+      console.error('[Push] Notification failed:', error);
+      return;
     }
-  }
 
-})());
+    if (!message) return;
+
+    const tasks = [
+      (async () => {
+        const windows = await self.clients.matchAll({
+          type: 'window',
+          includeUncontrolled: true
+        });
+
+        for (const client of windows) {
+          try {
+            if (new URL(client.url).origin === self.location.origin) {
+              client.postMessage(message);
+            }
+          } catch (e) {}
+        }
+      })()
+    ];
+
+    if (message.type === 'PLAY_ADHAN') {
+      tasks.push(
+        (async () => {
+          const cache = await caches.open('deen-adhan-inbox');
+
+          await cache.put(
+            '/__pending-adhan',
+            new Response(JSON.stringify(message))
+          );
+        })(),
+
+        adhanInbox('readwrite', message)
+      );
+    } else {
+      tasks.push(savePendingPrayer(prayer, tag));
+    }
+
+    const results = await Promise.allSettled(tasks);
+
+    for (const result of results) {
+      if (result.status === 'rejected') {
+        console.warn(
+          'Prayer notification backup failed:',
+          result.reason
+        );
+      }
+    }
+  })());
 });
 
 /* ============================= NOTIFICATION CLICKED ============================= */
