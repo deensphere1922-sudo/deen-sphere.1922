@@ -23218,46 +23218,112 @@ document.addEventListener('touchend', unlockAdhan, true);
       //   }
       // }
 
-      function handleAdhanPush(data) {
-  if (!data?.prayer) return;
-  if (document.visibilityState !== 'visible') return;
+   function adhanInbox(mode, message) {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open('deen-adhan-backup-v1', 1);
 
-  if (data.receivedAt &&
-      Date.now() - data.receivedAt > 60000) return;
+    req.onupgradeneeded = () => {
+      req.result.createObjectStore('inbox');
+    };
 
-  const prayer = data.prayer.toLowerCase();
+    req.onerror = () => reject(req.error);
 
-  if (!S?.settings?.notif?.[prayer]) return;
+    req.onsuccess = () => {
+      const db = req.result;
 
-  if (data.id &&
-      localStorage.getItem('last-adhan-push') === data.id) {
-    return;
-  }
+      try {
+        const tx = db.transaction('inbox', mode);
+        const store = tx.objectStore('inbox');
+
+        const op = mode === 'readwrite'
+          ? store.put(message, 'latest')
+          : store.get('latest');
+
+        tx.oncomplete = () => {
+          const result = op.result;
+          db.close();
+          resolve(result);
+        };
+
+        tx.onerror = tx.onabort = () => {
+          db.close();
+          reject(tx.error || new Error('Azaan backup failed'));
+        };
+      } catch (e) {
+        db.close();
+        reject(e);
+      }
+    };
+  });
+}
+
+let pendingAdhanPush = null;
+let lastAdhanPushId = null;
+
+function handleAdhanPush(data) {
+  if (data?.type !== 'PLAY_ADHAN' ||
+      !data.prayer || !data.id) return;
+
+  const age = Date.now() - Number(data.receivedAt);
+
+  if (!Number.isFinite(age) ||
+      age < 0 || age > 60000) return;
+
+  if (pendingAdhanPush &&
+      pendingAdhanPush.receivedAt > data.receivedAt) return;
+
+  pendingAdhanPush = data;
+
+  if (document.visibilityState !== 'visible' ||
+      !S?.settings) return;
+
+  const prayer = String(data.prayer).trim().toLowerCase();
+
+  if (!['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']
+      .includes(prayer)) return;
+
+  if (!getDeviceNotifSettings(
+      S.settings.notif || {})[prayer]) return;
+
+  if (lastAdhanPushId === data.id) return;
+
+  try {
+    if (localStorage.getItem('last-adhan-push') === data.id)
+      return;
+  } catch (e) {}
 
   _playNotificationAdhan(prayer);
 
-  if (data.id &&
-      document.getElementById('in-app-banner')
-        ?.dataset.adhanPrayer === prayer) {
+  if (document.getElementById('in-app-banner')
+      ?.dataset.adhanPrayer === prayer) {
 
-    localStorage.setItem('last-adhan-push', data.id);
+    lastAdhanPushId = data.id;
+
+    try {
+      localStorage.setItem('last-adhan-push', data.id);
+    } catch (e) {}
   }
 }
 
 async function recoverAdhanPush() {
   if (document.visibilityState !== 'visible') return;
 
-  try {
-    const cache = await caches.open('deen-adhan-inbox');
-    const response = await cache.match('/__pending-adhan');
-
-    if (!response) return;
-
-    handleAdhanPush(await response.json());
-
-  } catch (error) {
-    console.warn('Azaan recovery failed:', error);
+  if (pendingAdhanPush) {
+    handleAdhanPush(pendingAdhanPush);
   }
+
+  await Promise.allSettled([
+    adhanInbox('readonly').then(handleAdhanPush),
+
+    (async () => {
+      const cache = await caches.open('deen-adhan-inbox');
+      const response = await cache.match('/__pending-adhan');
+
+      if (response) {
+        handleAdhanPush(await response.json());
+      }
+    })()
+  ]);
 }
 
 setInterval(recoverAdhanPush, 3000);
@@ -23269,10 +23335,10 @@ document.addEventListener(
   recoverAdhanPush
 );
 
-
-     function _playNotificationAdhan(prayer) {
-  if (!S || !S.settings || !S.settings.notif ||
-      !S.settings.notif[prayer]) return;
+function _playNotificationAdhan(prayer) {
+  if (!S?.settings ||
+      !getDeviceNotifSettings(S.settings.notif || {})[prayer])
+    return;
 
   const existing = document.getElementById('in-app-banner');
 
