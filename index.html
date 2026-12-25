@@ -17863,34 +17863,53 @@ ${hasQuranReading ? `
             };
           }
 
-          function cropAndResize(state) {
-            return new Promise((resolve, reject) => {
-              const imgEl = $('#pfp-crop-image');
-              if (!imgEl) return reject('No image element');
+        function cropAndResize(state) {
+  return new Promise((resolve, reject) => {
+    const imgEl = $('#pfp-crop-image');
+    const viewport = $('#pfp-crop-viewport');
 
-              const canvas = document.createElement('canvas');
-              const size = 200;
-              canvas.width = size;
-              canvas.height = size;
-              const ctx = canvas.getContext('2d');
+    if (!imgEl?.naturalWidth || !viewport) {
+      return reject(new Error('Image not ready'));
+    }
 
-              const viewport = $('#pfp-crop-viewport').getBoundingClientRect();
-              const vw = viewport.width;
-              const vh = viewport.height;
-              const totalScale = state.baseScale * state.zoom;
-              const viewportCenterX = vw / 2;
-              const viewportCenterY = vh / 2;
-              const imgCenterX = viewportCenterX + state.offsetX;
-              const imgCenterY = viewportCenterY + state.offsetY;
-              const sx = (imgCenterX - vw / 2) / totalScale;
-              const sy = (imgCenterY - vh / 2) / totalScale;
-              const sWidth = vw / totalScale;
-              const sHeight = vh / totalScale;
+    const viewRect = viewport.getBoundingClientRect();
+    const imgRect = imgEl.getBoundingClientRect();
 
-              ctx.drawImage(imgEl, sx, sy, sWidth, sHeight, 0, 0, size, size);
-              resolve(canvas.toDataURL('image/jpeg', 0.7));
-            });
-          }
+    const scaleX = viewRect.width / viewport.offsetWidth;
+    const scaleY = viewRect.height / viewport.offsetHeight;
+
+    const left = viewRect.left + viewport.clientLeft * scaleX;
+    const top = viewRect.top + viewport.clientTop * scaleY;
+
+    const width = viewport.clientWidth * scaleX;
+    const height = viewport.clientHeight * scaleY;
+
+    if (!width || !height) {
+      return reject(new Error('Invalid crop dimensions'));
+    }
+
+    const canvas = document.createElement('canvas');
+    const size = 200;
+
+    canvas.width = size;
+    canvas.height = size;
+
+    const ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, size, size);
+
+    ctx.drawImage(
+      imgEl,
+      (imgRect.left - left) * size / width,
+      (imgRect.top - top) * size / height,
+      imgRect.width * size / width,
+      imgRect.height * size / height
+    );
+
+    resolve(canvas.toDataURL('image/jpeg', 0.7));
+  });
+}
 
           /* ============================= WEBCAM CAPTURE (DESKTOP) ============================= */
           let _webcamStream = null;
