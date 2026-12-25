@@ -22722,7 +22722,10 @@ try {
           }
 
             // Register the SINGLE service worker (push handlers are imported inside it)
-          const registration = await navigator.serviceWorker.register('/service-worker.js');
+       const registration = await navigator.serviceWorker.register(
+  '/service-worker.js',
+  { updateViaCache: 'none' }
+);
 
           console.log("Push service worker registered:", registration);
 
@@ -23324,6 +23327,56 @@ function handleAdhanPush(data) {
   }
 }
 
+async function recoverDisplayedPrayerNotifications() {
+  if (document.visibilityState !== 'visible') return;
+  if (!('serviceWorker' in navigator)) return;
+
+  const reg = await navigator.serviceWorker.getRegistration();
+
+  if (!reg || typeof reg.getNotifications !== 'function')
+    return;
+
+  const notifications = await reg.getNotifications();
+
+  if (document.visibilityState !== 'visible') return;
+
+  const messages = notifications
+    .map(n => n.data?.eventMessage)
+    .filter(Boolean)
+    .sort((a, b) => b.receivedAt - a.receivedAt);
+
+  const adhan = messages.find(m =>
+    m.type === 'PLAY_ADHAN'
+  );
+
+  if (adhan) handleAdhanPush(adhan);
+
+  if (!S?.profile || !S.settings?.setupDone ||
+      S.screen === 'splash' ||
+      S.screen === 'auth' ||
+      _openPrayerKey ||
+      window.__openingPrayerFromNotification) return;
+
+  const prefs = getDeviceNotifSettings(S.settings.notif || {});
+
+  const check = messages.find(m => {
+    const age = Date.now() - Number(m.receivedAt);
+
+    return m.type === 'SHOW_PRAYER_MODAL' &&
+      ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']
+        .includes(m.prayer) &&
+      Number.isFinite(age) &&
+      age >= 0 &&
+      age <= 3 * 60 * 60 * 1000 &&
+      prefs[m.prayer] === true &&
+      !_alreadyPrompted(m.prayer);
+  });
+
+  if (check) {
+    openPrayerModal(check.prayer, check.tag);
+  }
+}
+
 async function recoverAdhanPush() {
   if (document.visibilityState !== 'visible') return;
 
@@ -23331,8 +23384,9 @@ async function recoverAdhanPush() {
     handleAdhanPush(pendingAdhanPush);
   }
 
-  await Promise.allSettled([
-    adhanInbox('readonly').then(handleAdhanPush),
+ await Promise.allSettled([
+  recoverDisplayedPrayerNotifications(),
+  adhanInbox('readonly').then(handleAdhanPush),
 
     (async () => {
       const cache = await caches.open('deen-adhan-inbox');
