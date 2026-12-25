@@ -675,6 +675,8 @@ if (prayer && kind === 'time') {
 
    await savePendingPrayer(prayer, tag);
 
+    const appWindows = await getAppWindows();
+
     for (const client of appWindows) {
       client.postMessage({
         type: 'SHOW_PRAYER_MODAL',
