@@ -620,42 +620,57 @@ self.addEventListener('push', (event) => {
     return;
   }
 
-  const activeWindows = await self.clients.matchAll({
-    type: 'window',
-    includeUncontrolled: true
-  });
+    
 
-  const appWindows = activeWindows.filter(client =>
-    new URL(client.url).origin === self.location.origin
-  );
+ async function getAppWindows() {
+  try {
+    const windows = await self.clients.matchAll({
+      type: 'window',
+      includeUncontrolled: true
+    });
 
-  // AZAAN — only after prayer-time notification.
-  if (prayer && kind === 'time') {
+    return windows.filter(c =>
+      new URL(c.url).origin === self.location.origin
+    );
+  } catch (e) {
+    return [];
+  }
+}
 
-    const adhanMessage = {
-      type: 'PLAY_ADHAN',
-      prayer,
-      id: `adhan-${prayer}-${data.targetTime || Date.now()}`,
-      receivedAt: Date.now()
-    };
+if (prayer && kind === 'time') {
+  const receivedAt = Date.now();
+  const day = new Date(receivedAt).toISOString().slice(0, 10);
 
-    try {
+  const adhanMessage = {
+    type: 'PLAY_ADHAN',
+    prayer,
+    id: `adhan-${prayer}-${day}-${data.targetTime || receivedAt}`,
+    receivedAt
+  };
+
+  await Promise.allSettled([
+
+    getAppWindows().then(windows => {
+      for (const client of windows) {
+        try {
+          client.postMessage(adhanMessage);
+        } catch (e) {}
+      }
+    }),
+
+    (async () => {
       const cache = await caches.open('deen-adhan-inbox');
 
       await cache.put(
         '/__pending-adhan',
         new Response(JSON.stringify(adhanMessage))
       );
-    } catch (error) {
-      console.warn('Azaan backup failed:', error);
-    }
+    })(),
 
-    for (const client of appWindows) {
-      client.postMessage(adhanMessage);
-    }
-  }
+    adhanInbox('readwrite', adhanMessage)
 
-  // PRAYER LOG — only after its separate check notification.
+  ]);
+}
   if (prayer && kind === 'check') {
 
    await savePendingPrayer(prayer, tag);
