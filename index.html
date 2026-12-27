@@ -23314,17 +23314,13 @@ function handleAdhanPush(data) {
       return;
   } catch (e) {}
 
+   lastAdhanPushId = data.id;
+
+  try {
+    localStorage.setItem('last-adhan-push', data.id);
+  } catch (e) {}
+
   _playNotificationAdhan(prayer);
-
-  if (document.getElementById('in-app-banner')
-      ?.dataset.adhanPrayer === prayer) {
-
-    lastAdhanPushId = data.id;
-
-    try {
-      localStorage.setItem('last-adhan-push', data.id);
-    } catch (e) {}
-  }
 }
 
 async function recoverDisplayedPrayerNotifications() {
@@ -23486,10 +23482,8 @@ function _playNotificationAdhan(prayer) {
     </button>
   `;
 
-  // Display the banner before attempting audio.
+    banner.style.display = 'none';
   document.body.appendChild(banner);
-
- 
 
   const status = banner.querySelector('#adhan-status');
 
@@ -23499,85 +23493,55 @@ function _playNotificationAdhan(prayer) {
     _stopNotificationAdhan();
   };
 
-  let playbackPending = false;
-  let playbackBlocked = false;
+  function failAdhan(error) {
+    if (session !== _adhanPlaybackSession) return;
+    console.warn('Azaan playback:', error);
+    _stopNotificationAdhan();
+  }
 
-  function startAdhan() {
-    if (session !== _adhanPlaybackSession ||
-        playbackPending) return;
+  const timeout = setTimeout(() => {
+    failAdhan(new Error('Azaan startup timed out'));
+  }, 15000);
 
-    playbackPending = true;
+  banner.__cleanup = () => clearTimeout(timeout);
 
-    try {
-      if (audio.src !== adhanUrl) {
-        audio.src = adhanUrl;
+  try {
+    if (audio.src !== adhanUrl) audio.src = adhanUrl;
+
+    audio.currentTime = 0;
+    audio.muted = false;
+    audio.volume = 1;
+    audio.loop = false;
+
+    audio.onplaying = () => {
+      if (session !== _adhanPlaybackSession) return;
+
+      if (audio.muted || audio.volume === 0) {
+        failAdhan(new Error('Audio is muted'));
+        return;
       }
 
-      audio.currentTime = 0;
-      audio.muted = false;
-      audio.volume = 1;
-      audio.loop = false;
+      clearTimeout(timeout);
+      status.textContent = 'Azaan is playing...';
+      banner.style.display = 'flex';
+    };
 
-      audio.onpause = null;
+    audio.onended = () => {
+      if (session === _adhanPlaybackSession)
+        _stopNotificationAdhan();
+    };
 
-      audio.onended = () => {
-        if (session === _adhanPlaybackSession) {
-          _stopNotificationAdhan();
-        }
-      };
+    audio.onerror = () => failAdhan(audio.error);
 
-      audio.onplaying = () => {
-        if (session !== _adhanPlaybackSession) return;
+    audio.onpause = () => {
+      if (session === _adhanPlaybackSession)
+        _stopNotificationAdhan();
+    };
 
-        playbackBlocked = false;
-        status.textContent = 'Azaan is playing...';
-      };
-
-      audio.onerror = () => {
-        if (session !== _adhanPlaybackSession) return;
-
-        status.textContent = 'Azaan audio unavailable';
-      };
-
-      Promise.resolve(audio.play()).catch(err => {
-        if (session !== _adhanPlaybackSession) return;
-
-        playbackBlocked = err.name === 'NotAllowedError';
-
-        status.textContent = 'Azaan audio unavailable';
-
-        console.warn('Azaan playback:', err);
-
-      }).finally(() => {
-        playbackPending = false;
-      });
-
-    } catch (err) {
-      playbackPending = false;
-
-      status.textContent = 'Azaan audio unavailable';
-
-      console.warn('Azaan initialization:', err);
-    }
+    Promise.resolve(audio.play()).catch(failAdhan);
+  } catch (error) {
+    failAdhan(error);
   }
-
-// Retry playback if iOS blocked autoplay.
-const retryAdhan = e => {
-  if (banner.contains(e.target)) return;
-
-  if (e.isTrusted && playbackBlocked) {
-    startAdhan();
-  }
-};
-
-document.addEventListener('click', retryAdhan, true);
-
-banner.__cleanup = () => {
-  document.removeEventListener('click', retryAdhan, true);
-};
-
-  // Attempt automatic playback immediately.
-  startAdhan();
 }
 
 
