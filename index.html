@@ -10056,6 +10056,30 @@ doNavigation();
             if (!content) return;
             content.classList.remove('ds-screen-enter');
             if (!shouldAnimate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            if (content.querySelector('#tracker-overall')) {
+  const sections = [
+    content.querySelector('.tracker-history-pair'),
+    content.querySelector('#tracker-overall'),
+    content.querySelector('.tracker-daybyday-heading'),
+    content.querySelector('#tracker-grid'),
+    content.querySelector('#tracker-cats')?.previousElementSibling,
+    content.querySelector('#tracker-cats')
+  ].filter(Boolean);
+
+  sections.forEach((section, index) => {
+    section.animate(
+      [{ opacity: 0 }, { opacity: 1 }],
+      {
+        duration: 250,
+        delay: index * 80,
+        easing: 'ease-out',
+        fill: 'backwards'
+      }
+    );
+  });
+
+  return;
+}
 
          // DEEN GUIDE — SCREEN ENTRANCE ANIMATION
 const guideScreen = content.querySelector('#deen-guide-screen');
