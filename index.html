@@ -10068,10 +10068,13 @@ doNavigation();
 
   sections.forEach((section, index) => {
     section.animate(
-      [{ opacity: 0 }, { opacity: 1 }],
+     [
+  { opacity: 0.4, transform: 'translateY(4px)' },
+  { opacity: 1, transform: 'translateY(0)' }
+],
       {
-        duration: 250,
-        delay: index * 80,
+       duration: 400,
+delay: index * 100,
         easing: 'ease-out',
         fill: 'backwards'
       }
