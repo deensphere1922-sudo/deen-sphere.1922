@@ -9883,8 +9883,23 @@ if (!window.__deenHandlingPopState) {
               })();
             };
 
-        // TRACKER: Open immediately; refresh data in the background.
-  doNavigation();
+      if (screen === 'tracker') {
+  $$('.navitem[data-nav], .bottomnav button[data-nav]')
+    .forEach(b => {
+      b.classList.toggle('active', b.dataset.nav === 'tracker');
+    });
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      if (_navigationRequestId !== window.__deenNavigationRequest) return;
+      doNavigation();
+    });
+  });
+
+  return;
+}
+
+doNavigation();
           }
           function goBack() {
             const s = S.screen;
@@ -24162,6 +24177,11 @@ body.profile-locked .profile-bookmarks-box {
   max-height: 160px !important;
   overflow-y: auto !important;
 }
+}
+
+.navitem[data-nav],
+.bottomnav button[data-nav] {
+  transition: none !important;
 }
 </style>
 
