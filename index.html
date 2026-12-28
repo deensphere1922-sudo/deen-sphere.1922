@@ -24147,12 +24147,21 @@ _markPrompted(key);
     margin-top: 4px;
   }
 
-  body.profile-locked .content {
-    margin-bottom: calc(140px + env(safe-area-inset-bottom)) !important;
-    padding-bottom: 12px !important;
-    min-height: 0 !important;
-    overflow-y: auto !important;
-  }
+ body.profile-locked .content {
+  margin-bottom: calc(140px + env(safe-area-inset-bottom)) !important;
+  padding-bottom: 12px !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+}
+
+body.profile-locked .profile-bookmarks-box {
+  flex: 1 1 160px !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: 160px !important;
+  overflow-y: auto !important;
+}
 }
 </style>
 
