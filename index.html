@@ -5459,7 +5459,7 @@ if (typeof window !== 'undefined' && window.speechSynthesis) {
                   const el = document.getElementById('profile-quran-progress');
                   if (el) {
                     const sur = SURAHS.find(s => s.num === val.surah);
-                  el.textContent = `Surah ${val.surah}:${val.verse}` + (sur ? ` \u2014 ${sur.translit}` : '');
+                  el.innerHTML = profileProgressHtml(`Surah ${val.surah}:${val.verse}` + (sur ? ` \u2014 ${sur.translit}` : ''));
                   }
                 }
                 return;
@@ -5900,7 +5900,7 @@ if (key === 'routine-struct' && typeof val === 'string') {
                   const el = document.getElementById('profile-quran-progress');
                   if (el) {
                     const sur = SURAHS.find(s => s.num === val.surah);
-                  el.textContent = `Surah ${val.surah}:${val.verse}` + (sur ? ` \u2014 ${sur.translit}` : '');
+                  el.innerHTML = profileProgressHtml(`Surah ${val.surah}:${val.verse}` + (sur ? ` \u2014 ${sur.translit}` : ''));
                   }
                 }
                 return;
@@ -6460,7 +6460,7 @@ if (key === 'routine-struct' && typeof val === 'string') {
         const p = S.quranProgress || { surah: 1, verse: 1 };
         const profile = document.getElementById('profile-quran-progress');
         const meta = SURAHS.find(x => x.num === p.surah);
-        if (profile) profile.textContent = `Surah ${p.surah}:${p.verse}` + (meta ? ` — ${meta.translit}` : '');
+        if (profile) profile.innerHTML = profileProgressHtml(`Surah ${p.surah}:${p.verse}` + (meta ? ` — ${meta.translit}` : ''));
         const open = document.getElementById('profile-open-quran');
         if (open) {
           open.dataset.surah = String(p.surah);
@@ -6734,7 +6734,7 @@ if (key === 'routine-struct' && typeof val === 'string') {
               const profEl = document.getElementById('profile-quran-progress');
               if (profEl) {
                 const surMeta = SURAHS.find(s => s.num === surahNum);
-                if (surMeta) profEl.textContent = `Surah ${surahNum}:${verseNow} \u2014 ${surMeta.translit}`;
+             if (surMeta) profEl.innerHTML = profileProgressHtml(`Surah ${surahNum}:${verseNow} \u2014 ${surMeta.translit}`);
               }
               const now = Date.now();
               _lastQuranSaveAt = now;
@@ -6801,7 +6801,7 @@ if (key === 'routine-struct' && typeof val === 'string') {
             const profEl = document.getElementById('profile-quran-progress');
             if (profEl) {
               const surMeta = SURAHS.find(s => s.num === _currentSurahNum);
-            if (surMeta) profEl.textContent = `Surah ${_currentSurahNum}:${v} \u2014 ${surMeta.translit}`;
+          if (surMeta) profEl.innerHTML = profileProgressHtml(`Surah ${_currentSurahNum}:${v} \u2014 ${surMeta.translit}`);
             }
           }
 
@@ -9028,7 +9028,7 @@ else if (s === 'adhkar') repaintAdhkarFromCache(ds);
                 const el = document.getElementById('profile-quran-progress');
                 if (el) {
                   const sur = SURAHS.find(s => s.num === val.surah);
-                el.textContent = `Surah ${val.surah}:${val.verse}` + (sur ? ` \u2014 ${sur.translit}` : '');
+                el.innerHTML = profileProgressHtml(`Surah ${val.surah}:${val.verse}` + (sur ? ` \u2014 ${sur.translit}` : ''));
                 }
               }
             });
@@ -9775,7 +9775,7 @@ if (!window.__deenHandlingPopState) {
                       const el = document.getElementById('profile-quran-progress');
                       if (el) {
                         const sur = SURAHS.find(s => s.num === fresh.surah);
-                      el.textContent = `Surah ${fresh.surah}:${fresh.verse}` + (sur ? ` \u2014 ${sur.translit}` : '');
+                     el.innerHTML = profileProgressHtml(`Surah ${fresh.surah}:${fresh.verse}` + (sur ? ` \u2014 ${sur.translit}` : ''));
                       }
                     }
                   }
@@ -17442,6 +17442,15 @@ ${hasQuranReading ? `
           `;
         }
       }
+
+      function profileProgressHtml(label) {
+  const [position, ...parts] = label.split(' — ');
+  const name = parts.join(' — ');
+
+  return esc(position) + (name
+    ? `<span class="profile-progress-dash"> — </span><span class="profile-progress-name">${esc(name)}</span>`
+    : '');
+}
           /* ============================= PROFILE ============================= */
                     function renderProfile() {
             const p = S.profile || { name: '', email: '', joined: new Date().toISOString() };
@@ -17483,7 +17492,7 @@ ${hasQuranReading ? `
             <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-width:0;">
               <div style="min-width:0;">
                 <div class="rowsub">Qur’an progress</div>
-                <div id="profile-quran-progress" style="font-weight:700;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${progressLabel}</div>
+                <div id="profile-quran-progress" style="font-weight:700;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${profileProgressHtml(progressLabel)}</div>
               </div>
               <!-- CHANGED: removed data-nav so the global router ignores it -->
               <button class="btn-text" id="profile-open-quran" data-surah="${qp.surah}" data-verse="${qp.verse}" style="align-self:flex-start;flex-shrink:0;font-size:12px;color:var(--green-l);padding:0;">Open →</button>
@@ -17539,7 +17548,7 @@ ${hasQuranReading ? `
                 const el = document.getElementById('profile-quran-progress');
                 if (el) {
                   const sur = SURAHS.find(s => s.num === S.quranProgress.surah);
-                el.textContent = `Surah ${S.quranProgress.surah}:${S.quranProgress.verse}` + (sur ? ` \u2014 ${sur.translit}` : '');
+               el.innerHTML = profileProgressHtml(`Surah ${S.quranProgress.surah}:${S.quranProgress.verse}` + (sur ? ` \u2014 ${sur.translit}` : ''));
                 }
                 const openBtnRefresh = document.getElementById('profile-open-quran');
                 if (openBtnRefresh) {
@@ -24117,7 +24126,34 @@ _markPrompted(key);
   #in-app-banner[data-adhan-prayer] {
     left: 50% !important;
   }
-}                  
+}    
+
+@media (max-width: 880px) {
+  #profile-quran-progress {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    overflow-wrap: anywhere;
+    line-height: 1.4;
+  }
+
+  .profile-progress-dash {
+    display: none;
+  }
+
+  .profile-progress-name {
+    display: block;
+    font-size: 0.9em;
+    margin-top: 4px;
+  }
+
+  body.profile-locked .content {
+    margin-bottom: calc(140px + env(safe-area-inset-bottom)) !important;
+    padding-bottom: 12px !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+  }
+}
 </style>
 
 <script>
