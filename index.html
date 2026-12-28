@@ -10056,7 +10056,8 @@ doNavigation();
             if (!content) return;
             content.classList.remove('ds-screen-enter');
             if (!shouldAnimate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-            if (content.querySelector('#tracker-overall')) {
+          if (content.querySelector('#tracker-overall')) {
+  window.__trackerEntranceUntil = performance.now() + 900;
   const sections = [
     content.querySelector('.tracker-history-pair'),
     content.querySelector('#tracker-overall'),
@@ -13134,7 +13135,41 @@ if (
             });
           }
 
-          function repaintTrackerFromCache() {
+        function repaintTrackerFromCache() {
+  if (S.screen !== 'tracker') return;
+
+  const period = (S.trackerRange || 'week') + '|' + S.trackerPeriodDate;
+
+  if (window.__trackerRenderedPeriod !== period) {
+    clearTimeout(window.__trackerRepaintTimer);
+    window.__trackerRepaintTimer = null;
+    window.__trackerRenderedPeriod = period;
+    repaintTrackerNow();
+    return;
+  }
+
+  if (window.__trackerRepaintTimer != null) return;
+
+  function flush() {
+    window.__trackerRepaintTimer = null;
+    if (S.screen !== 'tracker') return;
+
+    const remaining =
+      (window.__trackerEntranceUntil || 0) - performance.now();
+
+    if (remaining > 0) {
+      window.__trackerRepaintTimer =
+        setTimeout(flush, remaining + 16);
+      return;
+    }
+
+    repaintTrackerNow();
+  }
+
+  window.__trackerRepaintTimer = setTimeout(flush, 16);
+}
+
+function repaintTrackerNow() {
     if (S.screen !== 'tracker') return;
 
     const range = S.trackerRange || 'week';
@@ -16275,6 +16310,9 @@ if (b.disabled && !done) {
           function renderTracker() {
             const range = S.trackerRange || 'week';
             if (!S.trackerPeriodDate) S.trackerPeriodDate = dateStr(new Date());
+
+            window.__trackerRenderedPeriod =
+  range + '|' + S.trackerPeriodDate;
 
             const initialOverall = _buildTrackerOverallHTML(range);
             const initialGrid = _buildTrackerGridHTML(range);
