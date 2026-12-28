@@ -23363,7 +23363,7 @@ async function recoverDisplayedPrayerNotifications() {
         .includes(m.prayer) &&
       Number.isFinite(age) &&
       age >= 0 &&
-      age <= 3 * 60 * 60 * 1000 &&
+     isCurrentPrayerLog(m.prayer, m.receivedAt) &&
       prefs[m.prayer] === true &&
       !_alreadyPrompted(m.prayer);
   });
@@ -23562,7 +23562,12 @@ function _playNotificationAdhan(prayer) {
                 .trim();
             }
             if (prayerName) {
-              openPrayerModal(prayerName, event.data.tag || null);
+            if (isCurrentPrayerLog(
+  prayerName.toLowerCase(),
+  event.data.receivedAt
+)) {
+  openPrayerModal(prayerName, event.data.tag || null);
+}
             }
           }
           if (event.data.type === 'SHOW_BANNER') {
@@ -23776,7 +23781,9 @@ function _playNotificationAdhan(prayer) {
           db.close();
 
           // Ignore stale pending notifications older than three hours.
-          if (Date.now() - (latest.createdAt || 0) > 3 * 60 * 60 * 1000) return;
+        if (!isCurrentPrayerLog(
+  latest.prayer, latest.createdAt
+)) return;
 
           if (window.__openingPrayerFromNotification || _openPrayerKey) return;
 
@@ -23793,6 +23800,39 @@ function _playNotificationAdhan(prayer) {
 
   // POP-UP GUARD: only once per prayer per day.
   // This is what stops the "5 times" duplicate pop-up.
+  function isCurrentPrayerLog(prayer, receivedAt) {
+  try {
+    const now = Date.now();
+    const today = prayerLocalDate();
+    let current = null;
+
+    for (const offset of [-1, 0]) {
+      const day = new Date(today);
+      day.setDate(day.getDate() + offset);
+
+      const times = timesForDate(day);
+
+      for (const key of [
+        'fajr', 'dhuhr', 'asr', 'maghrib', 'isha'
+      ]) {
+        const time = times[key].getTime();
+
+        if (time <= now &&
+            (!current || time > current.time)) {
+          current = { key, time };
+        }
+      }
+    }
+
+    return current &&
+      current.key === prayer &&
+      Number(receivedAt) >= current.time &&
+      Number(receivedAt) <= now;
+
+  } catch (e) {
+    return false;
+  }
+}
   function _promptedKey(prayerKey) {
     return 'prayerPrompted:' + dateStr(new Date()) + ':' + prayerKey;
   }
