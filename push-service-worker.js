@@ -738,7 +738,8 @@ self.addEventListener('notificationclick', (event) => {
           type: 'SHOW_PRAYER_MODAL',
           prayer: prayer || 'fajr',
           title: notification.title || '',
-          tag: data.tag || null
+         tag: data.tag || null,
+receivedAt: data.eventMessage?.receivedAt || notification.timestamp
         });
       }
 
