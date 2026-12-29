@@ -19,3 +19,7 @@ node_modules/
 *-firebase-adminsdk-*.json
 firebase-adminsdk*.json
 secrets/
+# Cloudflare
+.dev.vars
+.dev.vars.*
+.wrangler/
